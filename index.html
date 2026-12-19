@@ -21,6 +21,20 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="doveDef">
+      <ellipse cx="120" cy="188" rx="70" ry="7" fill="#0001"/>
+      <path d="M150 120 Q215 95 232 40 Q200 70 165 80 Z" fill="#DCE6F5" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M40 135 Q10 150 6 175 Q35 168 62 150 Z" fill="#E9EEF7" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="110" cy="125" rx="72" ry="50" fill="#fff" stroke="#9FB3D1" stroke-width="3"/>
+      <circle cx="160" cy="78" r="34" fill="#fff" stroke="#9FB3D1" stroke-width="3"/>
+      <path d="M190 72 L214 80 L190 88 Z" fill="#F5A623" stroke="#C9771A" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="170" cy="70" r="7" fill="#1F2433"/><circle cx="172" cy="68" r="2.5" fill="#fff"/>
+      <ellipse cx="150" cy="88" rx="8" ry="5" fill="#FFC7D4"/>
+      <path d="M70 115 Q110 90 150 120 Q120 150 75 140 Z" fill="#E9EEF7" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M85 122 q12-6 24 0 M90 132 q12-6 24 0" stroke="#9FB3D1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M120 172 v12 M135 172 v12" stroke="#F5A623" stroke-width="5" stroke-linecap="round"/>
+      <path d="M200 30 q8 -14 20 -8 q-6 4 -4 12 q-8 2 -16 -4" fill="#4CAF6A"/>
+    </g></defs></svg>
 
 <style>
 .top{display:flex;align-items:center;gap:16px;padding:22px 0 8px}
@@ -29,10 +43,10 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 .owl{flex:none;width:clamp(84px,16vw,130px)}
 .stars-total{margin-left:auto;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 14px;text-align:center;font-weight:800}
 .stars-total b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:30px;color:#E8A400;line-height:1}
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 18px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0 18px}
 .go{background:#E04A6B;color:#fff;padding:18px 22px;text-align:left;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 #a82a48}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #a82a48}
-.go .big{font-size:clamp(24px,4.5vw,34px)}
+.go .big{font-size:clamp(22px,3.6vw,30px)}
 .go small{display:block;font-size:15px;font-weight:700;opacity:.95}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .th{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:8px;min-height:130px}
@@ -45,24 +59,37 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 .foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:22px 0 8px;color:var(--soft);font-size:14px;font-weight:700}
 .link{background:none;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 6px}
 </style>
-<main class="wrap" id="home">
+<main class="wrap hidden" id="home">
   <header class="top">
-    <svg class="owl" viewBox="0 0 230 220" role="img" aria-label="Plume, le hibou">
-      <path d="M55 60 L70 20 L92 50 Z" fill="#C9772E"/><path d="M175 60 L160 20 L138 50 Z" fill="#C9772E"/>
-      <ellipse cx="115" cy="120" rx="75" ry="85" fill="#E8913A"/><ellipse cx="115" cy="145" rx="48" ry="55" fill="#FFE3B8"/>
-      <circle cx="88" cy="88" r="26" fill="#fff"/><circle cx="142" cy="88" r="26" fill="#fff"/>
-      <circle cx="92" cy="90" r="11" fill="#1F2433"/><circle cx="138" cy="90" r="11" fill="#1F2433"/>
-      <circle cx="96" cy="86" r="4" fill="#fff"/><circle cx="142" cy="86" r="4" fill="#fff"/>
-      <path d="M108 104 L122 104 L115 118 Z" fill="#F5B82E"/>
-      <path d="M42 120 q-18 30 6 58 q10-30 -6 -58" fill="#C9772E"/><path d="M188 120 q30 -40 18 -70" stroke="#C9772E" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <svg class="owl" viewBox="0 0 240 200" role="img" aria-label="Colombine, la colombe">
+      <ellipse cx="120" cy="188" rx="70" ry="7" fill="#0001"/>
+      <path d="M150 120 Q215 95 232 40 Q200 70 165 80 Z" fill="#DCE6F5" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M40 135 Q10 150 6 175 Q35 168 62 150 Z" fill="#E9EEF7" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="110" cy="125" rx="72" ry="50" fill="#fff" stroke="#9FB3D1" stroke-width="3"/>
+      <circle cx="160" cy="78" r="34" fill="#fff" stroke="#9FB3D1" stroke-width="3"/>
+      <path d="M190 72 L214 80 L190 88 Z" fill="#F5A623" stroke="#C9771A" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="170" cy="70" r="7" fill="#1F2433"/><circle cx="172" cy="68" r="2.5" fill="#fff"/>
+      <ellipse cx="150" cy="88" rx="8" ry="5" fill="#FFC7D4"/>
+      <path d="M70 115 Q110 90 150 120 Q120 150 75 140 Z" fill="#E9EEF7" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M85 122 q12-6 24 0 M90 132 q12-6 24 0" stroke="#9FB3D1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M120 172 v12 M135 172 v12" stroke="#F5A623" stroke-width="5" stroke-linecap="round"/>
+      <path d="M200 30 q8 -14 20 -8 q-6 4 -4 12 q-8 2 -16 -4" fill="#4CAF6A"/>
     </svg>
     <div>
-      <h1>Bonjour Ilyes !</h1>
-      <p>On révise tout le CE1 avec Plume.</p>
+      <h1>Bonjour <span id="pname"></span> !</h1>
+      <p>On révise tout le CE1 avec Colombine. <button class="link" id="switchBtn" style="min-height:32px;padding:0 4px">Ce n'est pas moi</button></p>
     </div>
     <div class="stars-total"><b id="totalStars">0</b>étoiles</div>
   </header>
   <section class="hero">
+    <button class="go" id="defiBtn" style="background:#2F6FDB;box-shadow:0 6px 0 #1d4ea3">
+      <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m9 15 2 2 4-4" stroke="#FFD66B" stroke-width="2.6"/></svg>
+      <span><span class="big">Défi du jour</span><small id="defiSub">15 questions, les mêmes pour tout le monde. Un nouveau défi chaque jour !</small></span>
+    </button>
+    <button class="go" id="champBtn" style="background:#F5B82E;color:#1F2433;box-shadow:0 6px 0 #c08a12">
+      <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1F2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+      <span><span class="big">Les champions</span><small>Le classement du défi du jour et le classement général</small></span>
+    </button>
     <button class="go" id="bigBtn">
       <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="#FFD66B"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z"/></svg>
       <span><span class="big">Grande révision</span><small>24 questions : 2 de chaque thème, tout mélangé</small></span>
@@ -74,6 +101,72 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
     <span>10 questions par thème · 3 étoiles = 10 sur 10</span>
     <button class="link" id="parentBtn">Espace parents</button>
   </div>
+</main>
+
+<style>
+.who{max-width:620px;margin:0 auto;padding:16px}
+.wcard{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.wcard h1{font-size:clamp(30px,6vw,44px);text-align:center}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pl{background:var(--bg);color:var(--ink);border:3px solid var(--line);font-weight:800;font-size:19px;padding:12px}
+.pl:hover{border-color:#2F6FDB}
+.new{background:#E04A6B;color:#fff;font-weight:800;font-size:19px}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:800}
+.fld input{font:700 20px Nunito,sans-serif;padding:10px 12px;border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.pins{display:flex;gap:10px;justify-content:center}
+.pins span{width:52px;height:60px;border:3px solid var(--line);border-radius:14px;display:grid;place-items:center;font:800 32px "Baloo 2",Nunito,sans-serif;background:var(--bg)}
+.pins span.on{border-color:#2F6FDB}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
+.pad button{background:var(--bg);color:var(--ink);border:3px solid var(--line);font:800 26px "Baloo 2",Nunito,sans-serif;min-height:60px}
+.msg{min-height:24px;text-align:center;font-weight:800;color:var(--ko)}
+.note{font-size:14px;color:var(--soft);font-weight:700;text-align:center;margin:0}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tabs button{background:var(--bg);color:var(--ink);border:3px solid var(--line);font-weight:800;padding:0 18px}
+.tabs button.on{background:#F5B82E;border-color:#F5B82E;color:#1F2433}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px 14px;font-weight:800;font-size:18px}
+.rk .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-family:"Baloo 2",Nunito,sans-serif}
+.rk.g1 .n{background:#F5B82E;color:#1F2433}.rk.g2 .n{background:#C9CED6;color:#1F2433}.rk.g3 .n{background:#D9954A;color:#fff}
+.rk.me{outline:3px solid #2F6FDB}
+.rk small{display:block;font-size:13px;color:var(--soft)}
+</style>
+<main class="who hidden" id="who">
+  <section class="wcard">
+    <div style="display:flex;justify-content:center"><svg width="120" viewBox="0 0 240 200" aria-hidden="true"><use href="#doveDef"/></svg></div>
+    <h1>Qui es-tu ?</h1>
+    <div class="plist" id="plist"></div>
+    <p class="note" id="plistNote"></p>
+    <button class="new" id="newBtn">Je ne suis pas dans la liste</button>
+  </section>
+</main>
+<main class="who hidden" id="pinScreen">
+  <section class="wcard">
+    <h1 id="pinTitle">Bonjour !</h1>
+    <p class="note" id="pinHelp" style="font-size:17px">Tape ton code secret à 4 chiffres.</p>
+    <div class="pins" id="pins"><span></span><span></span><span></span><span></span></div>
+    <div class="msg" id="pinMsg"></div>
+    <div class="pad" id="pad"></div>
+    <button class="btn2" id="pinBack" style="align-self:center">← Ce n'est pas moi</button>
+  </section>
+</main>
+<main class="who hidden" id="reg">
+  <section class="wcard">
+    <h1>Je m'inscris</h1>
+    <label class="fld">Mon prénom<input id="rFirst" autocomplete="off" maxlength="30"></label>
+    <label class="fld">Mon nom<input id="rLast" autocomplete="off" maxlength="30"></label>
+    <p class="note" style="font-size:16px">Ensuite, tu choisiras un code secret à 4 chiffres.</p>
+    <div class="msg" id="regMsg"></div>
+    <div class="row"><button class="new" id="regNext" style="padding:0 26px">Continuer</button><button class="btn2" id="regBack">Retour</button></div>
+    <p class="note">Pas d'e-mail, rien d'autre. Dans le classement, on affiche le prénom et l'initiale du nom.</p>
+  </section>
+</main>
+<main class="wrap hidden" id="champ">
+  <section class="wcard" style="max-width:720px;margin:10px auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="font-size:36px;text-align:left">Les champions</h1><button class="back" id="champBack">← Accueil</button></div>
+    <div class="tabs"><button id="tabDay" class="on">Défi du jour</button><button id="tabAll">Classement général</button></div>
+    <p class="note" id="champNote"></p>
+    <div class="rank" id="rank"></div>
+  </section>
 </main>
 
 <style>
@@ -140,7 +233,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
       <h2 style="font-size:30px">Espace parents</h2>
       <button class="back" id="parBack">← Accueil</button>
     </div>
-    <p style="margin:0 0 12px;color:var(--soft);font-weight:700">Les résultats restent dans ce navigateur, sur cet appareil.</p>
+    <p style="margin:0 0 12px;color:var(--soft);font-weight:700">Résultats du joueur connecté, enregistrés dans ce navigateur.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>Thème</th><th>Meilleur score</th><th>Essais</th><th>Dernier essai</th></tr></thead><tbody id="parBody"></tbody></table></div>
     <h3 style="font-size:22px;margin:18px 0 8px">Les 10 dernières séances</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Thème</th><th>Score</th></tr></thead><tbody id="histBody"></tbody></table></div>
@@ -151,9 +244,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 <script>
 {
 /* ---------- outils ---------- */
-const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let rnd=Math.random;
+const R=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hashStr=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const $=id=>document.getElementById(id);
 const norm=s=>String(s).trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ');
 const noAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -280,30 +376,122 @@ const END=['e','es','e','ons','ez','ent'];
 function conj(v,i){const r=v.slice(0,-2);return (i===3&&r.endsWith('g'))?r+'eons':r+END[i]}
 function pronOf(v,i){const p=[['je'],['tu'],['il','elle','on'],['nous'],['vous'],['ils','elles']][i];const x=pick(p);return x==='je'&&/^[aeiouéèh]/.test(v)?"j'":x}
 
-/* ---------- sauvegarde ---------- */
-const KEY='ce1-ilyes-v1';
-let store={best:{},tries:{},last:{},hist:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)store=Object.assign(store,s)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+/* ---------- configuration du classement partagé ----------
+   Laisser vide = mode local (classement sur cet appareil seulement).
+   Renseigner l'URL et la clé publique Supabase pour partager le classement. */
+const SB={url:'',key:''};
+
+/* ---------- dates ---------- */
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const stamp=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=p=>`${p.first_name} ${p.last_name?p.last_name[0].toUpperCase()+'.':''}`;
+const cap=s=>s.trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s-])\p{L}/gu,m=>m.toUpperCase());
+
+/* ---------- stockage des joueurs et des scores ---------- */
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pinHash=(id,pin)=>String(hashStr('ce1|'+id+'|'+pin));
+const API=SB.url?{
+  shared:true,
+  async rpc(fn,body){const r=await fetch(`${SB.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+SB.key},body:JSON.stringify(body||{})});
+    const t=await r.text();const j=t?JSON.parse(t):null;if(!r.ok)throw new Error((j&&j.message)||'Erreur serveur');return j},
+  listPlayers(){return this.rpc('list_players')},
+  register(f,l,p){return this.rpc('register_player',{p_first:f,p_last:l,p_pin:p})},
+  checkPin(id,p){return this.rpc('check_pin',{p_id:id,p_pin:p})},
+  submit(id,p,mode,score,total,ms){return this.rpc('submit_score',{p_id:id,p_pin:p,p_mode:mode,p_score:score,p_total:total,p_ms:ms})},
+  dayBoard(){return this.rpc('leaderboard_day')},
+  allBoard(){return this.rpc('leaderboard_all')},
+}:{
+  shared:false,
+  async listPlayers(){return LS.get('ce1-players',[]).map(({id,first_name,last_name})=>({id,first_name,last_name})).sort((a,b)=>a.first_name.localeCompare(b.first_name))},
+  async register(f,l,p){const ps=LS.get('ce1-players',[]);if(ps.some(x=>x.first_name.toLowerCase()===f.toLowerCase()&&x.last_name.toLowerCase()===l.toLowerCase()))throw new Error('Ce nom est déjà inscrit.');
+    const id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);ps.push({id,first_name:f,last_name:l,pin:pinHash(id,p)});LS.set('ce1-players',ps);return id},
+  async checkPin(id,p){const x=LS.get('ce1-players',[]).find(x=>x.id===id);return !!x&&x.pin===pinHash(id,p)},
+  async submit(id,p,mode,score,total,ms){if(!await this.checkPin(id,p))throw new Error('Code faux');const sc=LS.get('ce1-scores',[]);const d=today();
+    if(mode==='defi'&&sc.some(x=>x.pid===id&&x.day===d&&x.mode==='defi'))return false;sc.push({pid:id,day:d,mode,score,total,ms});LS.set('ce1-scores',sc.slice(-3000));return true},
+  async dayBoard(){const d=today(),ps=LS.get('ce1-players',[]),sc=LS.get('ce1-scores',[]).filter(x=>x.day===d&&x.mode==='defi');
+    return sc.map(x=>{const p=ps.find(p=>p.id===x.pid)||{first_name:'?',last_name:''};return {player_id:x.pid,first_name:p.first_name,last_name:p.last_name,score:x.score,total:x.total,ms:x.ms}}).sort((a,b)=>b.score-a.score||a.ms-b.ms)},
+  async allBoard(){const ps=LS.get('ce1-players',[]),sc=LS.get('ce1-scores',[]).filter(x=>x.mode==='defi');const m={};
+    for(const x of sc){m[x.pid]=m[x.pid]||{points:0,days:0};m[x.pid].points+=x.score;m[x.pid].days++}
+    return Object.entries(m).map(([id,v])=>{const p=ps.find(p=>p.id===id)||{first_name:'?',last_name:''};return {player_id:id,first_name:p.first_name,last_name:p.last_name,...v}}).sort((a,b)=>b.points-a.points||a.days-b.days)},
+};
+
+/* ---------- joueur connecté et progression ---------- */
+let me=LS.get('ce1-me',null);
+let store;
+const emptyStore=()=>({best:{},tries:{},last:{},hist:[],defiDone:{}});
+function loadStore(){store=Object.assign(emptyStore(),LS.get('ce1-store-'+(me?me.id:'x'),{}));
+  if(me&&!LS.get('ce1-migrated',false)){const old=LS.get('ce1-ilyes-v1',null);if(old&&/ilyes/i.test(me.first_name)){Object.assign(store,old);LS.set('ce1-migrated',true);save()}}}
+const save=()=>LS.set('ce1-store-'+(me?me.id:'x'),store);
 const starsFor=(s,n)=>s>=n?3:s>=Math.ceil(n*.8)?2:s>=Math.ceil(n*.5)?1:0;
 const starStr=k=>'★'.repeat(k)+`<i>${'★'.repeat(3-k)}</i>`;
 
+/* ---------- écrans ---------- */
+const SCREENS=['who','pinScreen','reg','home','quiz','end','parents','champ'];
+function show(id){for(const s of SCREENS)$(s).classList.toggle('hidden',s!==id);scrollTo(0,0)}
+
+async function renderWho(){
+  show('who');$('plist').innerHTML='<p class="note">Chargement…</p>';$('plistNote').textContent='';
+  try{const ps=await API.listPlayers();
+    $('plist').innerHTML=ps.map(p=>`<button class="pl" data-id="${esc(p.id)}" data-f="${esc(p.first_name)}" data-l="${esc(p.last_name)}">${esc(short(p))}</button>`).join('');
+    $('plistNote').textContent=ps.length?'Touche ton prénom.':'Personne n\'est encore inscrit : inscris-toi !';
+  }catch(e){$('plist').innerHTML='';$('plistNote').textContent='Impossible de charger la liste. Vérifie la connexion internet.'}}
+$('plist').onclick=e=>{const b=e.target.closest('.pl');if(b)askPin({mode:'login',id:b.dataset.id,first_name:b.dataset.f,last_name:b.dataset.l})};
+$('newBtn').onclick=()=>{$('rFirst').value='';$('rLast').value='';$('regMsg').textContent='';show('reg');setTimeout(()=>$('rFirst').focus(),50)};
+$('regBack').onclick=renderWho;
+$('regNext').onclick=()=>{const f=cap($('rFirst').value),l=cap($('rLast').value);
+  if(f.length<2){$('regMsg').textContent='Écris ton prénom.';$('rFirst').focus();return}
+  if(l.length<1){$('regMsg').textContent='Écris ton nom.';$('rLast').focus();return}
+  askPin({mode:'new',first_name:f,last_name:l})};
+for(const id of['rFirst','rLast'])$(id).onkeydown=e=>{if(e.key==='Enter')$('regNext').click()};
+
+let pinCtx=null,pinVal='';
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'Effacer':k}">${k}</button>`).join('');
+function drawPins(){[...$('pins').children].forEach((s,i)=>{s.textContent=i<pinVal.length?'●':'';s.classList.toggle('on',i===pinVal.length)})}
+function askPin(ctx){pinCtx=ctx;pinVal='';$('pinMsg').textContent='';
+  $('pinTitle').textContent=ctx.mode==='login'?`Bonjour ${ctx.first_name} !`:ctx.mode==='new'?`Choisis ton code, ${ctx.first_name}`:'Tape encore ton code';
+  $('pinHelp').textContent=ctx.mode==='login'?'Tape ton code secret à 4 chiffres.':ctx.mode==='new'?'Invente un code secret à 4 chiffres et retiens-le bien !':'Pour vérifier, tape le même code une 2e fois.';
+  $('pinBack').textContent=ctx.mode==='login'?'← Ce n\'est pas moi':'← Retour';drawPins();show('pinScreen')}
+async function pinDone(){const c=pinCtx,p=pinVal;
+  if(c.mode==='new'){askPin({...c,mode:'confirm',pin:p});return}
+  if(c.mode==='confirm'){if(p!==c.pin){$('pinMsg').textContent='Les deux codes ne sont pas pareils. On recommence !';pinVal='';drawPins();setTimeout(()=>askPin({...c,mode:'new'}),1200);return}
+    $('pinMsg').textContent='Inscription…';
+    try{const id=await API.register(c.first_name,c.last_name,p);login({id,first_name:c.first_name,last_name:c.last_name},p)}catch(e){$('pinMsg').textContent=/déjà|duplicate|unique/i.test(e.message)?'Ce prénom et ce nom sont déjà inscrits.':'Erreur : '+e.message;pinVal='';drawPins()}
+    return}
+  $('pinMsg').textContent='Vérification…';
+  try{if(await API.checkPin(c.id,p))login({id:c.id,first_name:c.first_name,last_name:c.last_name},p);else{$('pinMsg').textContent='Ce n\'est pas le bon code. Réessaie !';pinVal='';drawPins()}}
+  catch(e){$('pinMsg').textContent='Impossible de vérifier. Vérifie la connexion internet.';pinVal='';drawPins()}}
+$('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(k==='⌫')pinVal=pinVal.slice(0,-1);else if(k==='OK'){if(pinVal.length===4)pinDone();return}else if(pinVal.length<4)pinVal+=k;
+  drawPins();if(pinVal.length===4)setTimeout(pinDone,150)};
+addEventListener('keydown',e=>{if($('pinScreen').classList.contains('hidden'))return;if(/^\d$/.test(e.key)&&pinVal.length<4){pinVal+=e.key;drawPins();if(pinVal.length===4)setTimeout(pinDone,150)}else if(e.key==='Backspace'){pinVal=pinVal.slice(0,-1);drawPins()}});
+$('pinBack').onclick=()=>pinCtx&&pinCtx.mode!=='login'?show('reg'):renderWho();
+function login(p,pin){me={...p,pin};LS.set('ce1-me',me);loadStore();renderHome()}
+$('switchBtn').onclick=()=>{me=null;LS.set('ce1-me',null);renderWho()};
+
 /* ---------- accueil ---------- */
-function show(id){for(const s of['home','quiz','end','parents'])$(s).classList.toggle('hidden',s!==id);scrollTo(0,0)}
 function renderHome(){
+  $('pname').textContent=me.first_name;
   $('themes').innerHTML=THEMES.map(t=>{const b=store.best[t.id];const k=b==null?0:starsFor(b,10);
     return `<button class="th" style="--c:${t.c}" data-t="${t.id}"><span class="ic">${t.ic}</span><h3>${t.name}</h3><span class="ex">${t.ex}</span><span class="st" aria-label="${k} étoiles sur 3">${starStr(k)}</span></button>`}).join('');
   const tot=THEMES.reduce((s,t)=>s+(store.best[t.id]==null?0:starsFor(store.best[t.id],10)),0)+(store.best.revision==null?0:starsFor(store.best.revision,THEMES.length*2));
   $('totalStars').textContent=tot;
+  const done=store.defiDone[today()];
+  $('defiSub').textContent=done!=null?`Fait aujourd'hui : ${done} / ${DEFI_N}. Tu peux le rejouer pour t'entraîner. Nouveau défi demain !`:`${DEFI_N} questions, les mêmes pour tout le monde. Un nouveau défi chaque jour !`;
   show('home')}
 
 /* ---------- quiz ---------- */
-let Q=[],qi=0,score=0,miss=[],cur=null,mode=null,answered=false;
+const DEFI_N=15;
+let Q=[],qi=0,score=0,miss=[],cur=null,mode=null,answered=false,t0=0;
+function buildDefi(){const d=today();rnd=mulberry(hashStr('defi|'+d));
+  const ts=shuffle(THEMES);const out=[];for(let i=0;i<DEFI_N;i++){const t=ts[i%ts.length];out.push({t,q:pick(t.gen)()})}
+  rnd=Math.random;return out}
 function start(id){
   mode=id;
-  if(id==='revision'){Q=shuffle(THEMES.flatMap(t=>[0,1].map(()=>({t,q:pick(t.gen)()}))))}
+  if(id==='defi')Q=buildDefi();
+  else if(id==='revision'){Q=shuffle(THEMES.flatMap(t=>[0,1].map(()=>({t,q:pick(t.gen)()}))))}
   else{const t=THEMES.find(x=>x.id===id);const gens=t.gen;Q=Array.from({length:10},(_,i)=>({t,q:gens[i%gens.length]()}));Q=shuffle(Q)}
-  qi=0;score=0;miss=[];show('quiz');renderQ()}
+  qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()}
 function renderQ(){
   cur=Q[qi];answered=false;const {t,q}=cur;
   document.documentElement.style.setProperty('--c',t.c);
@@ -336,33 +524,50 @@ function check(choiceIdx){
   $('qcard').append(fb,nb);nb.focus();
 }
 function next(){qi++;if(qi<Q.length)renderQ();else finish()}
-function finish(){
-  const n=Q.length;const k=starsFor(score,n);
+function modeName(m){return m==='defi'?'Défi du jour':m==='revision'?'Grande révision':THEMES.find(t=>t.id===m).name}
+function modeColor(m){return m==='defi'?'#2F6FDB':m==='revision'?'#E04A6B':THEMES.find(t=>t.id===m).c}
+async function finish(){
+  const n=Q.length;const k=starsFor(score,n);const ms=Date.now()-t0;
   store.best[mode]=Math.max(store.best[mode]??0,score);store.tries[mode]=(store.tries[mode]||0)+1;
-  const d=new Date();const ds=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-  store.last[mode]=ds;store.hist.unshift({d:ds,m:mode,s:score,n});store.hist=store.hist.slice(0,30);save();
-  const name=mode==='revision'?'Grande révision':THEMES.find(t=>t.id===mode).name;
+  const ds=stamp();store.last[mode]=ds;store.hist.unshift({d:ds,m:mode,s:score,n});store.hist=store.hist.slice(0,30);
+  const first=mode==='defi'&&store.defiDone[today()]==null;if(mode==='defi'&&first)store.defiDone[today()]=score;save();
   const word=k===3?'Parfait, champion !':k===2?'Très bien joué !':k===1?'C\'est un bon début !':'On recommence ensemble ?';
-  $('endCard').innerHTML=`<h2 style="font-size:30px">${name}</h2><div class="score">${score} / ${n}</div><div class="bigst" aria-label="${k} étoiles">${starStr(k)}</div><div style="font-size:22px;font-weight:800">${word}</div>
-   ${miss.length?`<div class="rev"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">Mes erreurs à revoir</b>${miss.map(m=>`<div>${m.p} — j'ai répondu <em>${m.given}</em>, la bonne réponse est <strong>${m.good}</strong></div>`).join('')}</div>`:''}
-   <div class="row"><button class="valid" id="again" style="--c:${mode==='revision'?'#E04A6B':THEMES.find(t=>t.id===mode).c};background:var(--c)">Rejouer</button><button class="btn2" id="home2">Accueil</button></div>`;
-  $('again').onclick=()=>start(mode);$('home2').onclick=renderHome;show('end')}
+  const mins=Math.floor(ms/60000),secs=Math.round(ms/1000)%60;
+  $('endCard').innerHTML=`<h2 style="font-size:30px">${modeName(mode)}</h2><div class="score">${score} / ${n}</div><div class="bigst" aria-label="${k} étoiles">${starStr(k)}</div><div style="font-size:22px;font-weight:800">${word}</div>
+   ${mode==='defi'?`<div id="defiMsg" style="font-weight:800;color:var(--soft)">${first?`Temps : ${mins} min ${secs} s. J'envoie ton score aux champions…`:'Tu as déjà fait le défi aujourd\'hui : ce score compte pour l\'entraînement, pas pour le classement.'}</div>`:''}
+   ${miss.length?`<div class="rev"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">Mes erreurs à revoir</b>${miss.map(m=>`<div>${m.p} — j'ai répondu <em>${esc(m.given)}</em>, la bonne réponse est <strong>${m.good}</strong></div>`).join('')}</div>`:''}
+   <div class="row"><button class="valid" id="again" style="background:${modeColor(mode)}">Rejouer</button>${mode==='defi'?'<button class="valid" id="seeChamp" style="background:#F5B82E;color:#1F2433">Les champions</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;
+  $('again').onclick=()=>start(mode);$('home2').onclick=renderHome;if($('seeChamp'))$('seeChamp').onclick=()=>renderChamp('day');show('end');
+  if(mode==='defi'&&first){try{const ok=await API.submit(me.id,me.pin,'defi',score,n,ms);$('defiMsg').textContent=ok===false?'Ton score du jour était déjà enregistré.':`Temps : ${mins} min ${secs} s. Ton score est dans le classement des champions !`}
+    catch(e){$('defiMsg').textContent='Le score n\'a pas pu être envoyé (connexion internet ?).'}}
+  else if(mode!=='defi'){API.submit(me.id,me.pin,mode,score,n,ms).catch(()=>{})}
+}
+
+/* ---------- champions ---------- */
+let champTab='day';
+async function renderChamp(tab){champTab=tab||champTab;show('champ');$('tabDay').classList.toggle('on',champTab==='day');$('tabAll').classList.toggle('on',champTab==='all');
+  $('rank').innerHTML='<p class="note">Chargement…</p>';
+  $('champNote').textContent=(champTab==='day'?`Défi du ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} : le meilleur score gagne, puis le plus rapide. Seul le premier essai compte.`:'Chaque bonne réponse au défi du jour rapporte 1 point. On additionne tous les jours.')+(API.shared?'':' (Pour l\'instant, le classement ne contient que les joueurs de cet appareil.)');
+  try{const rows=champTab==='day'?await API.dayBoard():await API.allBoard();
+    $('rank').innerHTML=rows.length?rows.map((r,i)=>`<div class="rk${i<3?' g'+(i+1):''}${me&&r.player_id===me.id?' me':''}"><span class="n">${i+1}</span><span>${esc(short(r))}${champTab==='day'?`<small>${Math.floor(r.ms/60000)} min ${Math.round(r.ms/1000)%60} s</small>`:`<small>${r.days} défi${r.days>1?'s':''}</small>`}</span><span>${champTab==='day'?`${r.score} / ${r.total}`:`${r.points} pts`}</span></div>`).join(''):'<p class="note" style="font-size:17px">Personne n\'a encore fait le défi. Sois le premier champion !</p>'}
+  catch(e){$('rank').innerHTML='<p class="note">Impossible de charger le classement. Vérifie la connexion internet.</p>'}}
+$('tabDay').onclick=()=>renderChamp('day');$('tabAll').onclick=()=>renderChamp('all');$('champBack').onclick=renderHome;
 
 /* ---------- parents ---------- */
 function renderParents(){
-  const rows=[...THEMES.map(t=>[t.id,t.name,10]),['revision','Grande révision',THEMES.length*2]];
+  const rows=[['defi','Défi du jour',DEFI_N],...THEMES.map(t=>[t.id,t.name,10]),['revision','Grande révision',THEMES.length*2]];
   $('parBody').innerHTML=rows.map(([id,nm,n])=>`<tr><td>${nm}</td><td>${store.best[id]==null?'—':store.best[id]+' / '+n}</td><td>${store.tries[id]||0}</td><td>${store.last[id]||'—'}</td></tr>`).join('');
-  $('histBody').innerHTML=store.hist.slice(0,10).map(h=>`<tr><td>${h.d}</td><td>${h.m==='revision'?'Grande révision':(THEMES.find(t=>t.id===h.m)||{}).name}</td><td>${h.s} / ${h.n}</td></tr>`).join('')||'<tr><td colspan="3">Pas encore de séance.</td></tr>';
+  $('histBody').innerHTML=store.hist.slice(0,10).map(h=>`<tr><td>${h.d}</td><td>${modeName(h.m)}</td><td>${h.s} / ${h.n}</td></tr>`).join('')||'<tr><td colspan="3">Pas encore de séance.</td></tr>';
   $('resetMsg').textContent='';show('parents')}
 let resetArm=false;
-$('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('resetMsg').textContent='Clique encore une fois pour confirmer.';return}resetArm=false;store={best:{},tries:{},last:{},hist:[]};save();renderParents();$('resetMsg').textContent='Résultats effacés.'};
+$('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('resetMsg').textContent='Clique encore une fois pour confirmer.';return}resetArm=false;store=emptyStore();save();renderParents();$('resetMsg').textContent='Résultats effacés.'};
 
 /* ---------- événements ---------- */
 $('themes').onclick=e=>{const b=e.target.closest('.th');if(b)start(b.dataset.t)};
-$('bigBtn').onclick=()=>start('revision');
+$('bigBtn').onclick=()=>start('revision');$('defiBtn').onclick=()=>start('defi');$('champBtn').onclick=()=>renderChamp('day');
 $('quitBtn').onclick=renderHome;$('parentBtn').onclick=renderParents;$('parBack').onclick=renderHome;
-window.__ce1={THEMES,fr,conj};
-renderHome();
+window.__ce1={THEMES,fr,conj,buildDefi};
+if(me){loadStore();renderHome()}else renderWho();
 }
 </script>
 </body>
