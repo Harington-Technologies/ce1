@@ -94,7 +94,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
     </button>
     <button class="go" id="bigBtn">
       <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="#FFD66B"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z"/></svg>
-      <span><span class="big">Grande révision</span><small>24 questions : 2 de chaque thème, tout mélangé</small></span>
+      <span><span class="big">Grande révision</span><small>26 questions : 2 de chaque thème, tout mélangé</small></span>
     </button>
   </section>
   <h2 style="font-size:26px;margin-bottom:10px">Choisis un thème</h2>
@@ -376,6 +376,14 @@ const THEMES=[
  ()=>{const a=R(10,40),b=R(3,15),c=R(2,a);return num(`${a} personnes sont dans un bus. Au 1er arrêt, ${b} montent. Au 2e arrêt, ${c} descendent. Combien de personnes maintenant ?`,a+b-c,`Étape 1 : ${a} + ${b} = ${a+b}. Étape 2 : ${a+b} − ${c} = ${a+b-c}.`)},
  ()=>{const k=R(2,5),p=R(2,6);const obj=pick(['paquets de','boîtes de','sachets de']),thing=pick(['yaourts','crayons','bonbons','gâteaux']);return num(`Maman achète ${k} ${obj} ${p} ${thing}. Combien de ${thing} en tout ?`,k*p,`${k} fois ${p} : ${k} × ${p} = ${k*p}.`)},
 ]},
+{id:'anglais',name:'English',ex:'a dog, red, seven',c:'#1F8A70',ic:'EN',gen:[
+ ()=>{const [e,en,fr,pr]=pick(EN_PICS);const bad=shuffle(EN_PICS.filter(x=>x[1]!==en)).slice(0,3).map(x=>x[1]);return choice(`What is it?<small>Comment dit-on en anglais ?</small>`,en,bad,`C'est ${fr}. En anglais on dit « ${en} », qui se prononce « ${pr} ».`,{vis:`<div style="font-size:72px;line-height:1">${e}</div>`})},
+ ()=>{const [en,fr,hex,pr]=pick(EN_COLORS);const bad=shuffle(EN_COLORS.filter(x=>x[0]!==en)).slice(0,3).map(x=>x[0]);return choice(`What colour is it?<small>Quelle est cette couleur en anglais ?</small>`,en,bad,`${fr[0].toUpperCase()+fr.slice(1)} se dit « ${en} » (on prononce « ${pr} »).`,{vis:`<div style="width:90px;height:90px;border-radius:22px;background:${hex};border:3px solid #0002;margin:auto"></div>`})},
+ ()=>{const n=R(1,20);return num(`<span style="color:var(--c)">${EN_NUM[n]}</span><small>Écris ce nombre en chiffres.</small>`,n,`« ${EN_NUM[n]} » veut dire ${n}. ${n>12&&n<20?'Les nombres de 13 à 19 finissent par -teen.':n>=10?'':'Compte sur tes doigts : one, two, three…'}`)},
+ ()=>{const n=R(1,12);const bad=shuffle([...new Set([n-1,n+1,n+2,n+10>20?n-2:n+10].filter(x=>x>=1&&x<=20&&x!==n))]).slice(0,3).map(x=>EN_NUM[x]);return choice(`Comment dit-on <b>${n}</b> en anglais ?`,EN_NUM[n],bad,`${n} se dit « ${EN_NUM[n]} ».`)},
+ ()=>{const [fr,en,e]=pick(EN_WORDS);const pool=EN_WORDS.filter(x=>x[3]===EN_WORDS.find(y=>y[1]===en)[3]&&x[1]!==en);const bad=shuffle(pool).slice(0,3).map(x=>x[1]);return choice(`${e} <b>${fr}</b><small>Comment dit-on en anglais ?</small>`,en,bad,`« ${fr} » se dit « ${en} » en anglais.`)},
+ ()=>{const [sit,good,bad,tip]=pick(EN_TALK);return choice(`${sit}<small>Que dis-tu en anglais ?</small>`,good,bad,tip)},
+]},
 {id:'conjugaison',name:'Conjugaison',ex:'je chante, tu chantes',c:'#D63C5E',ic:'Aa',gen:[
  ()=>{const v=pick(VERBS),i=R(0,5);const p=pronOf(v,i);const a=conj(v,i);return {kind:'text',prompt:`${p} <span style="color:var(--c)">(${v})</span><small>Écris le verbe au présent.</small>`,answer:a,tip:`${p} ${a} : radical « ${v.slice(0,-2)} » + terminaison « ${a.slice(v.length-2)} ».${i===3&&v.endsWith('ger')?' Avec nous, les verbes en -ger gardent un e : nous mangeons.':''}`}},
  ()=>{const v=pick(VERBS.filter(x=>!/^[aeiouéh]/.test(x))),i=pick([1,0,5,2]);const good=conj(v,i);const r=v.slice(0,-2);const bad=[r+'e',r+'es',r+'ent'].filter(x=>x!==good);const p=pronOf(v,i);return choice(`${p} ……… <span style="color:var(--c)">(${v})</span>`,good,bad,'Avec tu, il y a toujours un s. Avec ils / elles, on écrit -ent mais on ne l\'entend pas.')},
@@ -383,6 +391,22 @@ const THEMES=[
  ()=>{const opts=[['nous','chantons'],['vous','dansez'],['tu','regardes'],['ils','jouent'],['je','saute'],['nous','parlons'],['elles','marchent'],['tu','écoutes']];const [g,v]=pick(opts);const all=['je','tu','il','nous','vous','ils'];const gg=g==='elles'?'ils':g;const bad=shuffle(all.filter(x=>x!==gg&&!(g==='je'&&x==='il'))).slice(0,2);return choice(`……… ${v}<small>Quel est le bon pronom ?</small>`,g,bad,`On dit « ${g} ${v} » : la terminaison va avec le pronom.`)},
 ]},
 ];
+const EN_PICS=[['🐶','dog','un chien','dog'],['🐱','cat','un chat','cat'],['🐰','rabbit','un lapin','rab-bit'],['🐦','bird','un oiseau','beurd'],['🐟','fish','un poisson','fich'],['🐴','horse','un cheval','horss'],['🐮','cow','une vache','ca-ou'],['🐷','pig','un cochon','pig'],['🐭','mouse','une souris','ma-ouss'],['🦁','lion','un lion','laï-eun'],['🍎','apple','une pomme','a-peul'],['🍌','banana','une banane','be-na-na'],['🍊','orange','une orange','o-rinj'],['🍓','strawberry','une fraise','stro-bè-ri'],['🍰','cake','un gâteau','kéïk'],['🥛','milk','du lait','milk'],['🍞','bread','du pain','brèd'],['🏠','house','une maison','ha-ouss'],['📖','book','un livre','bouk'],['✏️','pencil','un crayon','pèn-seul'],['⚽','ball','un ballon','bol'],['🚗','car','une voiture','car'],['🚲','bike','un vélo','baïk'],['☀️','sun','le soleil','seun'],['🌳','tree','un arbre','tri'],['🎒','school bag','un cartable','skoul bag']];
+const EN_COLORS=[['red','rouge','#E53935','rèd'],['blue','bleu','#1E66D0','blou'],['green','vert','#2E9D3E','grine'],['yellow','jaune','#F7C600','yè-lo'],['orange','orange','#F57C00','o-rinj'],['pink','rose','#F06CA8','pink'],['purple','violet','#7B3FB8','peur-peul'],['black','noir','#1D1D1D','black'],['white','blanc','#FFFFFF','ouaït'],['brown','marron','#7A4A22','bra-oun'],['grey','gris','#8D8D8D','gréï']];
+const EN_NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const EN_WORDS=[['maman','mum','👩','fam'],['papa','dad','👨','fam'],['frère','brother','👦','fam'],['sœur','sister','👧','fam'],['grand-mère','grandma','👵','fam'],['grand-père','grandpa','👴','fam'],['bébé','baby','👶','fam'],
+ ['la tête','head','🙂','body'],['les yeux','eyes','👀','body'],['le nez','nose','👃','body'],['la bouche','mouth','👄','body'],['les oreilles','ears','👂','body'],['la main','hand','✋','body'],['le pied','foot','🦶','body'],
+ ['lundi','Monday','📅','day'],['mardi','Tuesday','📅','day'],['mercredi','Wednesday','📅','day'],['jeudi','Thursday','📅','day'],['vendredi','Friday','📅','day'],['samedi','Saturday','📅','day'],['dimanche','Sunday','📅','day']];
+const EN_TALK=[['☀️ Tu arrives à l\'école le matin. Tu dis bonjour.','Good morning!',['Good night!','Goodbye!','Thank you!'],'« Good morning » veut dire bonjour, le matin. « Good night » se dit le soir avant d\'aller dormir.'],
+ ['👋 Tu pars de chez ton copain.','Goodbye!',['Hello!','Please!','Good morning!'],'« Goodbye » (ou « Bye! ») veut dire au revoir. « Hello » veut dire bonjour.'],
+ ['🎁 On te donne un cadeau.','Thank you!',['Sorry!','Hello!','Yes!'],'« Thank you » veut dire merci.'],
+ ['🙋 Tu veux savoir le prénom de quelqu\'un.','What\'s your name?',['How old are you?','How are you?','Where is it?'],'« What\'s your name? » veut dire : comment t\'appelles-tu ? On répond « My name is… ».'],
+ ['🧒 On te demande « What\'s your name? »','My name is Léo.',['I am seven.','I\'m fine.','Thank you.'],'Pour donner ton prénom, tu dis « My name is… » : je m\'appelle…'],
+ ['🎂 On te demande « How old are you? »','I am seven.',['My name is Tom.','I\'m fine, thank you.','Good morning.'],'« How old are you? » veut dire : quel âge as-tu ? On répond « I am… » avec son âge.'],
+ ['😊 On te demande « How are you? »','I\'m fine, thank you.',['I am seven.','My name is Léa.','Goodbye.'],'« How are you? » veut dire : comment vas-tu ? On répond « I\'m fine » : je vais bien.'],
+ ['🙏 Tu demandes quelque chose poliment.','Please',['Sorry','Yes','Hello'],'« Please » veut dire s\'il te plaît.'],
+ ['😬 Tu as bousculé quelqu\'un sans faire exprès.','Sorry!',['Thank you!','Please!','Goodbye!'],'« Sorry » veut dire pardon, désolé.'],
+ ['🌙 Tu vas te coucher.','Good night!',['Good morning!','Hello!','See you!'],'« Good night » veut dire bonne nuit.']];
 const VERBS=['chanter','jouer','danser','parler','regarder','sauter','marcher','dessiner','écouter','aimer','manger','nager','ranger','tomber','crier','fermer','travailler','arriver','oublier','glisser','rêver','cuisiner'];
 const END=['e','es','e','ons','ez','ent'];
 function conj(v,i){const r=v.slice(0,-2);return (i===3&&r.endsWith('g'))?r+'eons':r+END[i]}
@@ -572,7 +596,7 @@ function trophies(){const days=Object.values(store.defiDone),st=streak(),b=store
    {id:'s7',name:'Une semaine entière',how:'Le défi 7 jours d\'affilée',ok:st>=7,c:'#E04A6B'},
    {id:'n10',name:'10 défis',how:'Faire 10 défis du jour',ok:days.length>=10,c:'#7E58C2'},
    {id:'n30',name:'30 défis',how:'Faire 30 défis du jour',ok:days.length>=30,c:'#7E58C2'},
-   {id:'rev',name:'Super révision',how:'20 sur 24 à la grande révision',ok:(b.revision??0)>=20,c:'#E04A6B'},
+   {id:'rev',name:'Super révision',how:'22 sur 26 à la grande révision',ok:(b.revision??0)>=22,c:'#E04A6B'},
    ...THEMES.map(t=>({id:'t-'+t.id,name:'Champion : '+t.name,how:'10 sur 10 à ce thème',ok:b[t.id]===10,c:t.c})),
   ]}
 function renderChamp(){show('champ');const ts=trophies(),got=ts.filter(t=>t.ok).length;
