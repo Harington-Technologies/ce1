@@ -296,7 +296,7 @@ function explainSub(a,b){const A=String(a).padStart(3,'0'),B=String(b).padStart(
 /* ---------- générateurs de questions ---------- */
 const numOk=(v,ans)=>{v=String(v).replace(/\s/g,'').replace(',','.');if(!/^\d+(\.\d+)?$/.test(v))return false;return Math.abs(parseFloat(v)-ans)<1e-9};
 const fmtN=n=>{if(typeof n!=='number')return n;let [i,d]=String(+n.toFixed(6)).split('.');if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return d?i+','+d:i};
-const dec=x=>+x.toFixed(6);const D=x=>fmtN(dec(x));
+const dec=x=>+x.toFixed(6);const D=x=>fmtN(dec(x));const E=x=>dec(x).toFixed(2).replace('.',',');
 const num=(prompt,answer,tip,o={})=>({kind:'num',prompt,answer,tip,...o});
 const choice=(prompt,good,bad,tip,o={})=>{const opts=shuffle([good,...bad]);return {kind:'choice',prompt,opts,answer:opts.indexOf(good),good,tip,...o}};
 
@@ -663,9 +663,10 @@ function vConj(v,t,i){
   if(t==='co'){if(ir)return ir.fu+IMP_END[i];return v+IMP_END[i]}
   if(t==='im'){if(ir)return (v==='voir'&&(i===3||i===4)?'voy':ir.im)+IMP_END[i];if(g2)return r2+'ss'+IMP_END[i];return r+IMP_END[i]}
   if(t==='pc'){const pp=ir?ir.pp:g2?r2:r+'é';const etre=(ir&&ir.etre)||ETRE_V1.includes(v);if(etre){const agr=i>=3?'s':'';return ETRE_PR[i]+' '+pp+agr}return AVOIR_PR[i]+' '+pp}
+  if(t==='pq'){const pp=ir?ir.pp:g2?r2:r+'é';const etre=(ir&&ir.etre)||ETRE_V1.includes(v);if(etre)return ['étais','étais','était','étions','étiez','étaient'][i]+' '+pp+(i>=3?'s':'');return ['avais','avais','avait','avions','aviez','avaient'][i]+' '+pp}
   if(t==='ps'){const pl=i===5;if(ir)return ir.ps[pl?1:0];if(g2)return pl?r2+'rent':r2+'t';return pl?r+'èrent':r+'a'}
   if(t==='ip'){const k=i===1?0:i===3?1:2;if(ir)return ir.ip[k];if(g2)return [r2+'s',r2+'ssons',r2+'ssez'][k];return [r+'e',r+'ons',r+'ez'][k]}}
-const TNAME={pr:'au présent',fu:'au futur',im:'à l\'imparfait',pc:'au passé composé',ps:'au passé simple',co:'au conditionnel présent',ip:'à l\'impératif'};
+const TNAME={pq:'au plus-que-parfait',pr:'au présent',fu:'au futur',im:'à l\'imparfait',pc:'au passé composé',ps:'au passé simple',co:'au conditionnel présent',ip:'à l\'impératif'};
 function pron(i,form){const p=PRON[i];return i===0&&/^[aeiouéèêâîy]/.test(form)?"j'":p}
 function conjText(t,verbs,persons=[0,1,2,3,4,5]){const v=pick(verbs),i=pick(persons);const f=vConj(v,t,i);const p=pron(i,f);
   const all=persons.map(k=>`${pron(k,vConj(v,t,k))}${pron(k,vConj(v,t,k)).endsWith("'")?'':' '}${vConj(v,t,k)}`).join(', ');
@@ -674,9 +675,9 @@ function conjChoice(t,verbs,persons=[0,1,2,3,4,5]){const v=pick(verbs),i=pick(pe
   const others=[...new Set(['pr','fu','im','pc','co'].filter(x=>x!==t).map(x=>vConj(v,x,i)))].filter(x=>x!==f);const bad=shuffle(others).slice(0,2);
   return choice(`${p}${p.endsWith("'")?'':' '}……… <span style="color:var(--c)">(${v}, ${TNAME[t]})</span>`,f,bad,`${cap1(v)} ${TNAME[t]} avec « ${PRON[i]} » : ${f}.`)}
 function tenseRecog(tenses,verbs){let v,i,t,f;for(let k=0;k<50;k++){v=pick(verbs);t=pick(tenses);i=t==='ps'?pick([2,5]):R(0,5);f=vConj(v,t,i);if(tenses.every(x=>x===t||vConj(v,x,i)!==f))break}const p=pron(i,f);
-  const names={pr:'présent',fu:'futur',im:'imparfait',pc:'passé composé',ps:'passé simple',co:'conditionnel'};
+  const names={pr:'présent',fu:'futur',im:'imparfait',pc:'passé composé',ps:'passé simple',co:'conditionnel',pq:'plus-que-parfait'};
   return choice(`${p}${p.endsWith("'")?'':' '}${f}<small>À quel temps est le verbe ?</small>`,names[t],shuffle(tenses.filter(x=>x!==t).map(x=>names[x])).slice(0,2),
-   {pr:'Le présent dit ce qui se passe maintenant.',fu:'Le futur dit ce qui va se passer plus tard : on entend souvent « r » avant la terminaison.',im:'L\'imparfait raconte le passé : terminaisons -ais, -ais, -ait, -ions, -iez, -aient.',pc:'Le passé composé a deux mots : avoir ou être + le participe passé.',ps:'Le passé simple sert dans les histoires : il chanta, ils chantèrent.',co:'Le conditionnel : radical du futur + terminaisons de l\'imparfait (je chanterais).'}[t])}
+   {pr:'Le présent dit ce qui se passe maintenant.',fu:'Le futur dit ce qui va se passer plus tard : on entend souvent « r » avant la terminaison.',im:'L\'imparfait raconte le passé : terminaisons -ais, -ais, -ait, -ions, -iez, -aient.',pc:'Le passé composé a deux mots : avoir ou être + le participe passé.',ps:'Le passé simple sert dans les histoires : il chanta, ils chantèrent.',co:'Le conditionnel : radical du futur + terminaisons de l\'imparfait (je chanterais).',pq:'Le plus-que-parfait : avoir ou être à l\'imparfait + le participe passé (j\'avais chanté).'}[t])}
 /* --- CP --- */
 const CP_SONS=[['ou',[],['loup','hibou','poule','roue','mouton'],['lune','lit','vélo','sac','pile']],
  ['on',[],['mouton','ballon','bonbon','maison','pont'],['lune','tasse','vélo','pile','rue']],
@@ -736,6 +737,7 @@ const THEMES_CP=[
  ()=>{const [e,w,b]=pick(CP_MOTS);return choice(`Quel est le bon mot ?`,w,b.slice(0,2),`C'est « ${w} ». Lis bien chaque lettre.`,{vis:`<div style="font-size:72px;line-height:1">${e}</div>`})},
  ()=>{const [e,w]=pick(CP_MOTS);const bad=shuffle(CP_MOTS.filter(x=>x[1]!==w)).slice(0,2).map(x=>x[0]);return choice(`Quelle image va avec le mot <b>${w}</b> ?`,e,bad,`« ${w} » : ${e}.`)},
  ()=>{const p=pick([['Le chat ……… du lait.','boit',['court','vole']],['L\'oiseau ……… dans le ciel.','vole',['nage','boit']],['Le poisson ……… dans l\'eau.','nage',['vole','dort']],['Je ……… mon livre.','lis',['bois','nage']],['Le bébé ……… dans son lit.','dort',['vole','nage']]]);return choice(`${p[0]}<small>Quel mot va dans la phrase ?</small>`,p[1],p[2],`${p[0].replace('………',p[1])} La phrase a du sens.`)},
+ ()=>{const p=pick([['un ballon rond','des ballons ronds',['des ballon ronds','des ballons rond']],['un chat noir','des chats noirs',['des chat noirs','des chats noir']],['une fleur rouge','des fleurs rouges',['des fleur rouges','des fleurs rouge']],['un petit lapin','des petits lapins',['des petit lapins','des petits lapin']],['une jolie robe','des jolies robes',['des jolie robes','des jolies robe']]]);return choice(`${p[0]} → des…<small>Quel groupe est bien écrit ?</small>`,p[1],p[2],`Quand il y en a plusieurs, on ajoute un s qu'on n'entend pas : ${p[1]}.`)},
 ]},
 ];
 /* --- CE2 --- */
@@ -809,13 +811,16 @@ const THEMES_CE2=[
  ()=>{const a=R(120,480),b=R(30,200),c=R(20,150);return num(`Une bibliothèque a ${a} livres. Elle en achète ${b}, puis en donne ${c}. Combien de livres a-t-elle maintenant ?`,a+b-c,`Étape 1 : ${a} + ${b} = ${a+b}. Étape 2 : ${a+b} − ${c} = ${a+b-c}.`)},
  ()=>{const p=R(3,9),q=R(2,5),m=p*q<20?pick([20,50]):50;return num(`J'achète ${q} cahiers à ${p} €. Je paie avec ${m} €. Combien me rend-on ?`,m-p*q,`Prix : ${q} × ${p} = ${p*q} €. Rendu : ${m} − ${p*q} = ${m-p*q} €.`,{suffix:'€'})},
  ()=>{const a=R(80,300),b=R(20,a-30);return num(`Une corde verte mesure ${a} cm et une corde bleue ${b} cm. Quelle est la différence de longueur ?`,a-b,`${a} − ${b} = ${a-b} cm.`,{suffix:'cm'})},
+ ()=>{const a=R(1,9)+R(1,19)*5/100,b=R(1,5)+R(1,19)*5/100;return num(`Un cahier coûte ${E(a)} € et un stylo ${E(b)} €. Combien coûtent-ils ensemble ?`,dec(a+b),`J'ajoute les euros, puis les centimes : ${E(a)} + ${E(b)} = ${E(a+b)} €. 100 centimes = 1 euro.`,{suffix:'€',dec:1})},
+ ()=>{const a=R(2,9)+R(1,19)*5/100;return num(`Un jouet coûte ${E(a)} €. Je paie avec un billet de 10 €. Combien me rend-on ?`,dec(10-a),`De ${E(a)} € à 10 €, il manque ${E(10-a)} € : 10 − ${E(a)} = ${E(10-a)}.`,{suffix:'€',dec:1})},
 ]},
-{id:'ce2_conjugaison',g:'fr',name:'Conjugaison',ex:'présent, futur, imparfait',c:'#D63C5E',ic:'Aa',gen:[
- ()=>conjText('pr',[...V1.slice(0,12),'finir','choisir','grandir','aller','faire','dire','venir','prendre','être','avoir']),
- ()=>conjText('fu',[...V1.slice(0,12),'être','avoir','aller','faire']),
- ()=>conjText('im',[...V1.slice(0,12),'être','avoir','finir']),
- ()=>conjChoice(pick(['pr','fu','im']),[...V1.slice(0,12),'être','avoir','aller']),
- ()=>tenseRecog(['pr','fu','im'],[...V1.slice(0,12),'être','avoir']),
+{id:'ce2_conjugaison',g:'fr',name:'Conjugaison',ex:'présent, imparfait, futur, passé composé',c:'#D63C5E',ic:'Aa',gen:[
+ ()=>conjText('pr',[...V1.slice(0,12),'être','avoir','aller','faire','dire','venir','pouvoir','voir','vouloir','prendre']),
+ ()=>conjText('im',[...V1.slice(0,12),'être','avoir','aller','faire','dire','venir','prendre']),
+ ()=>conjText('fu',[...V1.slice(0,12),'être','avoir','aller','faire','venir','voir','pouvoir']),
+ ()=>conjText('pc',[...V1.slice(0,12),'être','avoir','faire','dire','prendre','voir','aller','venir']),
+ ()=>conjChoice(pick(['pr','fu','im','pc']),[...V1.slice(0,12),'être','avoir','aller','faire']),
+ ()=>tenseRecog(['pr','fu','im','pc'],[...V1.slice(0,12),'être','avoir']),
 ]},
 {id:'ce2_grammaire',g:'fr',name:'Grammaire',ex:'nom, verbe, adjectif, accords',c:'#8E3F9E',ic:'S V',gen:[
  ()=>{const [s,ws]=pick(NAT);const [w,n]=pick(ws);return choice(`${s}<small>Quelle est la nature du mot « ${w} » ?</small>`,n,shuffle(['nom','verbe','adjectif','déterminant'].filter(x=>x!==n)).slice(0,2),NAT_TIP[n])},
@@ -839,23 +844,26 @@ const HOMO_CM=[['……… enfants jouent dans la cour.','Ces',['Ses','C\'est'],
  ['……… il pleut, je prends mon parapluie.','Quand',['Quant','Qu\'en'],'On peut dire « lorsque » : c\'est « quand ».'],['……… à moi, je reste ici.','Quant',['Quand','Qu\'en'],'« Quant à » veut dire « pour ce qui est de ».']];
 const PP=[['Hier, j\'ai ………','mangé',['manger','mangeait'],'On peut remplacer par « vendu » : j\'ai vendu → c\'est le participe passé « é ».'],['Je vais ……… une pomme.','manger',['mangé','mangez'],'On peut remplacer par « vendre » : je vais vendre → infinitif « er ».'],['Il a ……… la porte.','fermé',['fermer','fermait'],'Il a vendu → participe passé : fermé.'],['Elle doit ……… ses devoirs.','terminer',['terminé','terminez'],'Elle doit vendre → infinitif : terminer.'],['Nous avons ……… le match.','gagné',['gagner','gagnez'],'Nous avons vendu → participe passé : gagné.'],['Tu peux ……… la fenêtre ?','fermer',['fermé','fermait'],'Tu peux vendre → infinitif : fermer.']];
 const PP_ETRE=[['Elle est ………. (partir)','partie',['parti','partis'],'Avec être, le participe s\'accorde avec le sujet : elle → partie (féminin).'],['Ils sont ………. (arriver)','arrivés',['arrivé','arrivées'],'Avec être, accord avec le sujet : ils → arrivés (masculin pluriel).'],['Les filles sont ………. (tomber)','tombées',['tombé','tombés'],'Les filles → féminin pluriel : tombées.'],['Mon frère est ………. (venir)','venu',['venue','venus'],'Mon frère → masculin singulier : venu.'],['Lina et Léa sont ………. (aller)','allées',['allés','allé'],'Lina et Léa → féminin pluriel : allées.']];
+const PP_COD=[['Les pommes que j\'ai ……… (cueillir)','cueillies',['cueilli','cueillis'],'Le COD « que » remplace « les pommes » et il est placé AVANT le verbe : on accorde → cueillies.'],['La lettre qu\'il a ……… (écrire)','écrite',['écrit','écrits'],'COD « qu\' » (= la lettre) placé avant : accord au féminin → écrite.'],['Les livres que tu as ……… (lire)','lus',['lu','lues'],'COD « que » (= les livres) placé avant : masculin pluriel → lus.'],['Ces fleurs, je les ai ……… (arroser)','arrosées',['arrosé','arrosés'],'COD « les » (= ces fleurs) placé avant : féminin pluriel → arrosées.'],['J\'ai ……… la porte. (fermer)','fermé',['fermée','fermés'],'Le COD « la porte » est APRÈS le verbe : pas d\'accord avec avoir → fermé.'],['Elle a ……… ses devoirs. (finir)','fini',['finis','finies'],'Le COD « ses devoirs » est après le verbe : pas d\'accord → fini.']];
+const INV=[['Dans la forêt vivent des loups.','vivent','des loups','la forêt'],['Sur la branche chantait un merle.','chantait','un merle','la branche'],['« Viens ici ! » cria le maître.','cria','le maître','ici'],['Au loin apparaissent les montagnes.','apparaissent','les montagnes','Au loin'],['Dans le ciel brillent les étoiles.','brillent','les étoiles','le ciel']];
 const FONC=[['Le chat mange la souris.','la souris','COD','Le chat mange quoi ? la souris : c\'est le complément d\'objet direct (COD).'],['Léa regarde un film.','un film','COD','Léa regarde quoi ? un film : COD.'],['Tom parle à sa mère.','à sa mère','COI','Tom parle à qui ? à sa mère : il y a « à » : c\'est un complément d\'objet indirect (COI).'],['Je pense à mes vacances.','à mes vacances','COI','Je pense à quoi ? à mes vacances : COI.'],['Le soir, nous lisons.','Le soir','CC de temps','Quand ? le soir : complément circonstanciel de temps.'],['Les enfants jouent dans le jardin.','dans le jardin','CC de lieu','Où ? dans le jardin : complément circonstanciel de lieu.'],['Il court rapidement.','rapidement','CC de manière','Comment ? rapidement : complément circonstanciel de manière.'],['Demain, je partirai à Lyon.','à Lyon','CC de lieu','Où ? à Lyon : complément circonstanciel de lieu.'],['Ma tante arrive ce matin.','Ma tante','sujet','Qui est-ce qui arrive ? ma tante : c\'est le sujet.'],['Les oiseaux construisent un nid.','un nid','COD','Ils construisent quoi ? un nid : COD.']];
 const NAT_CM=[...NAT.map(([s,ws])=>[s,ws]),['Le chien court vite.',[['Le','déterminant'],['chien','nom'],['court','verbe'],['vite','adverbe']]],['Elle chante doucement.',[['Elle','pronom'],['chante','verbe'],['doucement','adverbe']]],['Nous lisons souvent des contes.',[['Nous','pronom'],['lisons','verbe'],['souvent','adverbe'],['contes','nom']]],['Ils regardent un film drôle.',[['Ils','pronom'],['regardent','verbe'],['film','nom'],['drôle','adjectif']]]];
 const PHR_TYPES=[['Quelle belle journée !','exclamative'],['Est-ce que tu viens ?','interrogative'],['Ferme la porte.','impérative'],['Le chat dort sur le canapé.','déclarative'],['Où est mon cahier ?','interrogative'],['Range ta chambre.','impérative'],['Comme il est grand !','exclamative'],['Il pleut depuis ce matin.','déclarative']];
 const GEOM_CM1=[['Un angle droit, c\'est comme…','le coin d\'une feuille',['la pointe d\'un crayon','le bord d\'une assiette'],'Le coin d\'une feuille forme un angle droit. On le vérifie avec l\'équerre.'],['Un angle plus petit qu\'un angle droit est…','aigu',['obtus','plat'],'Aigu = plus petit qu\'un angle droit. Obtus = plus grand.'],['Un angle plus grand qu\'un angle droit est…','obtus',['aigu','droit'],'Obtus = plus grand qu\'un angle droit.'],['Deux droites qui ne se croisent jamais sont…','parallèles',['perpendiculaires','sécantes'],'Les droites parallèles ne se croisent jamais, comme les rails d\'un train.'],['Deux droites qui se coupent en formant un angle droit sont…','perpendiculaires',['parallèles','égales'],'Perpendiculaires = elles se coupent à angle droit.'],['Quel quadrilatère a 4 côtés égaux et 4 angles droits ?','le carré',['le rectangle','le losange'],'Le carré : 4 côtés égaux ET 4 angles droits.'],['Quel quadrilatère a 4 côtés égaux mais pas forcément d\'angle droit ?','le losange',['le rectangle','le trapèze'],'Le losange a 4 côtés égaux.'],['Le segment qui va du centre d\'un cercle à son bord s\'appelle…','le rayon',['le diamètre','le côté'],'Le rayon va du centre au cercle. Le diamètre traverse tout le cercle en passant par le centre.'],['Combien de faces a un cube ?','6',['4','8'],'Un cube a 6 faces carrées, 12 arêtes et 8 sommets.'],['Avec quel outil trace-t-on un cercle ?','le compas',['l\'équerre','le rapporteur'],'On trace un cercle avec le compas.']];
 const GEOM_CM2=[...GEOM_CM1,['Un angle droit mesure…','90°',['180°','45°'],'L\'angle droit mesure 90 degrés.'],['Un angle plat mesure…','180°',['90°','360°'],'L\'angle plat mesure 180° : il forme une ligne droite.'],['La somme des angles d\'un triangle vaut…','180°',['90°','360°'],'Dans tout triangle, les trois angles font 180° au total.'],['Un triangle qui a deux côtés égaux est…','isocèle',['équilatéral','rectangle'],'Isocèle : 2 côtés égaux. Équilatéral : 3 côtés égaux.'],['Un triangle qui a trois côtés égaux est…','équilatéral',['isocèle','rectangle'],'Équilatéral : 3 côtés égaux et 3 angles de 60°.']];
 const THEMES_CM1=[
-{id:'cm1_nombres',g:'maths',name:'Les grands nombres',ex:'jusqu\'au milliard, arrondir',c:'#2F6FDB',ic:'1M',gen:[
- ()=>{const n=R(10000,999999999);const k=pick(['millions','milliers']);const v=k==='millions'?Math.floor(n/1e6):Math.floor(n/1000)%1000;return num(`Dans ${fmtN(n)}, quel nombre forme la classe des ${k} ?`,v,`On sépare par groupes de 3 chiffres en partant de la droite : ${fmtN(n)}. La classe des ${k} est ${v}.`)},
- ()=>{const n=R(100000,9999999);const k=pick([[3,'milliers'],[4,'dizaines de milliers'],[5,'centaines de milliers'],[2,'centaines']]);const d=Math.floor(n/10**k[0])%10;return num(`Dans ${fmtN(n)}, quel est le chiffre des ${k[1]} ?`,d,`${fmtN(n)} : je compte les rangs depuis la droite (unités, dizaines, centaines, milliers…). Le chiffre des ${k[1]} est ${d}.`)},
- ()=>{const a=R(100000,999999);let b=a+pick([-100000,-10000,1000,10000,100000,R(-5000,5000)]);if(b<100000||b>999999||b===a)b=a<900000?a+100000:a-100000;return cmpQ(a,b,null,null,`Même nombre de chiffres : je compare de gauche à droite. ${fmtN(a)} ${a<b?'<':'>'} ${fmtN(b)}.`)},
+{id:'cm1_nombres',g:'maths',name:'Les grands nombres',ex:'jusqu\'à 999 999, arrondir',c:'#2F6FDB',ic:'1000',gen:[
+ ()=>{const n=R(10000,999999);return num(`Dans ${fmtN(n)}, quel nombre forme la classe des milliers ?`,Math.floor(n/1000),`On sépare par groupes de 3 chiffres en partant de la droite : ${fmtN(n)}. La classe des milliers est ${Math.floor(n/1000)}.`)},
+ ()=>{const n=R(10000,999999);const k=pick([[3,'milliers'],[4,'dizaines de milliers'],[2,'centaines'],[1,'dizaines']]);const d=Math.floor(n/10**k[0])%10;return num(`Dans ${fmtN(n)}, quel est le chiffre des ${k[1]} ?`,d,`${fmtN(n)} : je compte les rangs depuis la droite (unités, dizaines, centaines, milliers, dizaines de milliers…). Le chiffre des ${k[1]} est ${d}.`)},
+ ()=>{const a=R(10000,999999);let b=a+pick([-10000,-1000,100,1000,10000,R(-5000,5000)]);if(b<10000||b>999999||b===a)b=a<900000?a+10000:a-10000;return cmpQ(a,b,null,null,`Je compte les chiffres, puis je compare de gauche à droite. ${fmtN(a)} ${a<b?'<':'>'} ${fmtN(b)}.`)},
  ()=>{const n=R(1001,99999),p=pick([[100,'à la centaine'],[1000,'au millier']]);const r=Math.round(n/p[0])*p[0];return num(`Arrondis ${fmtN(n)} ${p[1]} près.`,r,`Je regarde le chiffre juste à droite : s'il est 5 ou plus, j'arrondis au-dessus. ${fmtN(n)} ≈ ${fmtN(r)}.`)},
- ()=>{const m=R(1,9),k=R(0,999),u=R(0,999);const n=m*1e6+k*1000+u;return num(`${m} million${m>1?'s':''} ${k} mille ${u} = ?`,n,`${m} millions = ${fmtN(m*1e6)}, ${k} mille = ${fmtN(k*1000)}, plus ${u} : ${fmtN(n)}.`)},
+ ()=>{const k=R(10,999),u=R(0,999);const n=k*1000+u;return num(`${k} mille ${u} = ?`,n,`${k} mille = ${fmtN(k*1000)}, plus ${u} : ${fmtN(n)}.`)},
+ ()=>{const n=R(10000,99999);return choice(`Comment écrit-on ${fmtN(n)} en lettres ?`,frBig(n),[...new Set([frBig(n+1000<100000?n+1000:n-1000),frBig(n%10<9?n+1:n-1),frBig(Math.floor(n/1000)*1000+n%100)])].filter(x=>x!==frBig(n)).slice(0,2),'On met des traits d\'union partout. « Mille » ne prend jamais de s.')},
 ]},
 {id:'cm1_decimaux',g:'maths',name:'Nombres décimaux',ex:'3,25 : dixièmes et centièmes',c:'#23913F',ic:'0,1',gen:[
  ()=>{const a=R(0,20),d=R(1,9);return num(`${a} + ${d}/10 = ?`,dec(a+d/10),`${d}/10, c'est ${d} dixième${d>1?'s':''} : ${a} + 0,${d} = ${D(a+d/10)}.`,{dec:1})},
  ()=>{const a=R(1,9),c=R(1,99);return num(`${a} + ${c}/100 = ?`,dec(a+c/100),`${c}/100, c'est ${c} centième${c>1?'s':''} : 0,${String(c).padStart(2,'0')}. Donc ${D(a+c/100)}.`,{dec:1})},
- ()=>{const x=dec(R(100,9999)/100);const k=pick([['dixièmes',1],['centièmes',2]]);const d=Math.round(x*10**k[1])%10;return num(`Dans ${D(x)}, quel est le chiffre des ${k[0]} ?`,d,`Après la virgule : le 1er chiffre est celui des dixièmes, le 2e celui des centièmes.`)},
+ ()=>{const x=dec(R(100,9999)/100);const k=pick([['dixièmes',1],['centièmes',2]]);const d=Math.floor(x*10**k[1]+1e-6)%10;return num(`Dans ${D(x)}, quel est le chiffre des ${k[0]} ?`,d,`Après la virgule : le 1er chiffre est celui des dixièmes, le 2e celui des centièmes.`)},
  ()=>{const a=dec(R(10,999)/100);let b=dec(R(10,999)/100);if(b===a)b=dec(a+0.1);return cmpQ(a,b,D(a),D(b),`Je compare la partie entière, puis les dixièmes, puis les centièmes. Astuce : ${D(a)} et ${D(b)} → j'écris le même nombre de chiffres après la virgule.`)},
  ()=>{const a=dec(R(11,99)/10),b=dec(R(11,99)/10);return num(`${D(a)} + ${D(b)} = ?`,dec(a+b),`J'aligne les virgules : unités avec unités, dixièmes avec dixièmes. ${D(a)} + ${D(b)} = ${D(a+b)}.`,{dec:1})},
  ()=>{const a=dec(R(50,99)/10),b=dec(R(11,49)/10);return num(`${D(a)} − ${D(b)} = ?`,dec(a-b),`J'aligne les virgules : ${D(a)} − ${D(b)} = ${D(a-b)}.`,{dec:1})},
@@ -867,11 +875,12 @@ const THEMES_CM1=[
  ()=>{const n=pick([2,3,4,5,6,8,10]),k=R(1,n-1);const g=`${k}/${n}`;return choice('Quelle fraction de la bande est coloriée ?',g,[...new Set([`${n}/${k}`,`${n-k}/${n}`,`${k}/${n+1}`])].filter(x=>x!==g).slice(0,2),`${n} parts égales, ${k} coloriées : ${k}/${n}.`,{vis:fracSVG(k,n)})},
  ()=>{const n=R(2,6);let k=R(n+1,2*n+3);if(k%n===0)k++;const e=Math.floor(k/n),r=k%n;return twoNum(`${k}/${n} = ? + ?/${n}`,e,r,[`+`,`/${n}`],`${k}/${n} : dans ${k}, il y a ${e} fois ${n} (${e*n}) et il reste ${r}. Donc ${k}/${n} = ${e} + ${r}/${n}.`)},
 ]},
-{id:'cm1_calcul',g:'maths',name:'Multiplier et diviser',ex:'34 × 26, 156 ÷ 4',c:'#C0367A',ic:'×',gen:[
+{id:'cm1_calcul',g:'maths',name:'Multiplier et calculer',ex:'34 × 26, 156 × 7',c:'#C0367A',ic:'×',gen:[
  ()=>{const a=R(2,9),b=R(2,9);return num(`${a} × ${b} = ?`,a*b,`Table de ${a} : ${a} × ${b} = ${a*b}.`)},
  ()=>{const n=R(2,999),k=pick([10,100,1000]);return num(`${fmtN(n)} × ${fmtN(k)} = ?`,n*k,`Multiplier par ${fmtN(k)} : chaque chiffre avance de ${String(k).length-1} rang${k>10?'s':''}. ${fmtN(n*k)}.`)},
  ()=>{const a=R(12,99),b=R(12,49);return num(`${a} × ${b} = ?`,a*b,`Je décompose : ${a} × ${b%10} = ${a*(b%10)} et ${a} × ${b-b%10} = ${a*(b-b%10)}. Puis ${a*(b%10)} + ${a*(b-b%10)} = ${a*b}.`,{vis:col(a,b,'×')})},
- ()=>{const k=R(2,9),q=R(12,99),r=R(0,k-1);const n=k*q+r;return twoNum(`${n} ÷ ${k} : quotient et reste ?`,q,r,['reste',''],`${k} × ${q} = ${k*q}. ${n} − ${k*q} = ${r}. Donc ${n} = (${k} × ${q}) + ${r}, avec ${r} < ${k}.`)},
+ ()=>{const a=R(102,999),b=R(3,9);return num('Calcule.',a*b,explainMul(a,b),{vis:col(a,b,'×')})},
+ ()=>{const a=R(11,99),b=pick([20,30,40,50]);return num(`Calcule de tête : ${a} × ${b}`,a*b,`× ${b}, c'est × ${b/10} puis × 10 : ${a} × ${b/10} = ${a*b/10}, puis × 10 = ${a*b}.`)},
  ()=>{const k=R(2,9),q=R(11,99);return num(`${k*q} ÷ ${k} = ?`,q,`Je cherche ${k} × ? = ${k*q}. ${k} × ${q} = ${k*q}, donc ${k*q} ÷ ${k} = ${q}.`)},
 ]},
 {id:'cm1_mesures',g:'maths',name:'Mesures, aires et durées',ex:'km, kg, L, cm², h et min',c:'#9B3FB5',ic:'m',gen:[
@@ -887,7 +896,7 @@ const THEMES_CM1=[
  ()=>{const n=R(12,30),p=R(6,15);return num(`Une classe de ${n} élèves part en sortie. Le billet coûte ${p} €. Combien coûte la sortie pour toute la classe ?`,n*p,`${n} × ${p} = ${n*p} €.`,{suffix:'€'})},
  ()=>{const k=R(3,8),q=R(15,60);return num(`On répartit ${k*q} livres sur ${k} étagères, autant sur chacune. Combien de livres par étagère ?`,q,`${k*q} ÷ ${k} = ${q} livres.`)},
  ()=>{const a=R(1200,4800),b=R(300,900),c=R(100,800);return num(`Un village a ${fmtN(a)} habitants. ${b} personnes arrivent et ${c} partent. Combien d'habitants maintenant ?`,a+b-c,`${fmtN(a)} + ${b} = ${fmtN(a+b)}, puis ${fmtN(a+b)} − ${c} = ${fmtN(a+b-c)}.`)},
- ()=>{const p=dec(R(15,95)/10),q=R(2,4);return num(`Un cahier coûte ${D(p)} €. Combien coûtent ${q} cahiers ?`,dec(p*q),`${q} × ${D(p)} = ${D(p*q)} €.`,{suffix:'€',dec:1})},
+ ()=>{const p=dec(R(15,95)/10),q=R(2,4);return num(`Un cahier coûte ${E(p)} €. Combien coûtent ${q} cahiers ?`,dec(p*q),`${q} × ${E(p)} = ${E(p*q)} €.`,{suffix:'€',dec:1})},
 ]},
 {id:'cm1_conjugaison',g:'fr',name:'Conjugaison',ex:'passé composé, imparfait, futur',c:'#D63C5E',ic:'Aa',gen:[
  ()=>conjText('pc',[...V1.slice(0,14),'finir','choisir','faire','dire','prendre','voir','être','avoir','aller','venir']),
@@ -900,15 +909,17 @@ const THEMES_CM1=[
  ()=>{const [s,ws]=pick(NAT_CM);const [w,n]=pick(ws);return choice(`${s}<small>Quelle est la nature du mot « ${w} » ?</small>`,n,shuffle(['nom','verbe','adjectif','déterminant','adverbe','pronom'].filter(x=>x!==n)).slice(0,2),NAT_TIP[n])},
  ()=>{const [s,grp,f,tip]=pick(FONC.filter(x=>['sujet','COD','CC de lieu','CC de temps'].includes(x[2])));return choice(`${s}<small>Quelle est la fonction de « ${grp} » ?</small>`,f,shuffle(['sujet','COD','CC de lieu','CC de temps'].filter(x=>x!==f)).slice(0,2),tip)},
  ()=>{const [s,t]=pick(PHR_TYPES);return choice(`« ${s} »<small>De quel type est cette phrase ?</small>`,t,shuffle(['déclarative','interrogative','exclamative','impérative'].filter(x=>x!==t)).slice(0,2),{déclarative:'Elle donne une information et finit par un point.',interrogative:'Elle pose une question et finit par « ? ».',exclamative:'Elle exprime une émotion et finit par « ! ».',impérative:'Elle donne un ordre ou un conseil.'}[t])},
+ ()=>{const v=pick(['manger','chanter','travailler','finir','gagner','dessiner','jouer','réussir']);const i=pick([0,1,2,3,4,5]);const pc=vConj(v,'pc',i);const [aux,pp]=pc.split(' ');const p=pron(i,pc);const ne=/^[aeiouéè]/.test(aux)?"n'":'ne ';const P=i===0?'je':PRON[i];const g=`${cap1(P)} ${ne}${aux} pas ${pp}.`;return choice(`${cap1(p)}${p.endsWith("'")?'':' '}${pc}.<small>Écris la phrase à la forme négative.</small>`,g,[`${cap1(P)} ${ne}${aux} ${pp} pas.`,`${cap1(p)}${p.endsWith("'")?'':' '}${aux} pas ${pp}.`],`Au passé composé, « ne … pas » entoure l'auxiliaire : ${g}`)},
 ]},
 {id:'cm1_ortho',g:'fr',name:'Orthographe',ex:'ces/ses, ou/où, é/er',c:'#B8452E',ic:'ab',gen:[bank(HOMO_CM),bank(HOMO_CM),bank(PP),bank(HOMO_CE2)]},
 ];
 const THEMES_CM2=[
-{id:'cm2_nombres',g:'maths',name:'Nombres et divisibilité',ex:'milliards, multiples, arrondis',c:'#2F6FDB',ic:'1Md',gen:[
- ()=>{const n=R(1,999)*1e9+R(0,999999999);const k=pick([['milliards',1e9],['millions',1e6],['milliers',1e3]]);const v=Math.floor(n/k[1])%1000;return num(`Dans ${fmtN(n)}, quel nombre forme la classe des ${k[0]} ?`,v,`Je sépare par groupes de 3 chiffres depuis la droite : ${fmtN(n)}. Classe des ${k[0]} : ${v}.`)},
+{id:'cm2_nombres',g:'maths',name:'Nombres et divisibilité',ex:'millions, multiples, arrondis',c:'#2F6FDB',ic:'1M',gen:[
+ ()=>{const n=R(1000000,999999999);const k=pick([['millions',1e6],['milliers',1e3]]);const v=Math.floor(n/k[1])%1000;return num(`Dans ${fmtN(n)}, quel nombre forme la classe des ${k[0]} ?`,v,`Je sépare par groupes de 3 chiffres depuis la droite : ${fmtN(n)}. Classe des ${k[0]} : ${v}.`)},
  ()=>{const d=pick([2,3,5,9,10]);const yes=Math.random()<.5;let n=R(20,999);if(yes)n=n-n%d||d;else if(n%d===0)n+=1;const ok=n%d===0;return choice(`${n} est-il un multiple de ${d} ?`,ok?'oui':'non',[ok?'non':'oui'],{2:'Multiple de 2 : le chiffre des unités est pair (0, 2, 4, 6, 8).',3:`Multiple de 3 : la somme des chiffres est dans la table de 3. Ici : ${String(n).split('').join(' + ')} = ${String(n).split('').reduce((a,b)=>a+ +b,0)}.`,5:'Multiple de 5 : il finit par 0 ou 5.',9:`Multiple de 9 : la somme des chiffres est dans la table de 9. Ici : ${String(n).split('').join(' + ')} = ${String(n).split('').reduce((a,b)=>a+ +b,0)}.`,10:'Multiple de 10 : il finit par 0.'}[d])},
  ()=>{const n=R(100000,9999999),p=pick([[1000,'au millier'],[10000,'à la dizaine de milliers'],[100000,'à la centaine de milliers']]);const r=Math.round(n/p[0])*p[0];return num(`Arrondis ${fmtN(n)} ${p[1]} près.`,r,`Je regarde le chiffre juste à droite du rang demandé : 5 ou plus → j'arrondis au-dessus. ${fmtN(n)} ≈ ${fmtN(r)}.`)},
  ()=>{const a=R(2,12),b=R(2,12);const pr=a*b;return num(`Trouve un diviseur de ${pr} plus petit que ${pr} et plus grand que 1. (Indice : ${pr} = ${a} × ?)`,b,`${a} × ${b} = ${pr}, donc ${b} est un diviseur de ${pr}.`)},
+ ()=>{const m=R(1,999),k=R(0,999),u=R(0,999);const n=m*1e6+k*1000+u;return num(`${m} million${m>1?'s':''} ${k} mille ${u} = ?`,n,`${m} million${m>1?'s':''} = ${fmtN(m*1e6)}, ${k} mille = ${fmtN(k*1000)}, plus ${u} : ${fmtN(n)}.`)},
 ]},
 {id:'cm2_decimaux',g:'maths',name:'Calculer avec les décimaux',ex:'12,5 × 10, 7,25 + 3,8',c:'#23913F',ic:'0,1',gen:[
  ()=>{const a=dec(R(101,9999)/100),b=dec(R(11,999)/100);return num(`${D(a)} + ${D(b)} = ?`,dec(a+b),`J'aligne les virgules et je complète avec des zéros : ${D(a)} + ${D(b)} = ${D(a+b)}.`,{dec:1})},
@@ -917,6 +928,8 @@ const THEMES_CM2=[
  ()=>{const a=dec(R(11,9999)/10),k=pick([10,100]);return num(`${D(a)} ÷ ${k} = ?`,dec(a/k),`Diviser par ${k} : la virgule se décale de ${String(k).length-1} rang${k>10?'s':''} vers la gauche. ${D(a/k)}.`,{dec:1})},
  ()=>{const a=dec(R(11,99)/10),k=R(2,9);return num(`${D(a)} × ${k} = ?`,dec(a*k),`Je calcule ${Math.round(a*10)} × ${k} = ${Math.round(a*10)*k}, puis je remets un chiffre après la virgule : ${D(a*k)}.`,{dec:1})},
  ()=>{const x=dec(R(100,9999)/100);return num(`Arrondis ${D(x)} à l'unité.`,Math.round(x),`Je regarde le chiffre des dixièmes : 5 ou plus → unité au-dessus. ${D(x)} ≈ ${Math.round(x)}.`)},
+ ()=>{const a=R(1,9),m=R(1,999);return num(`${a} + ${m}/1000 = ?`,dec(a+m/1000),`${m}/1000, c'est ${m} millième${m>1?'s':''} : 0,${String(m).padStart(3,'0')}. Donc ${D(a+m/1000)}.`,{dec:1})},
+ ()=>{let x=R(1001,9999);if(x%10===0)x++;x=dec(x/1000);const k=pick([['dixièmes',1],['centièmes',2],['millièmes',3]]);const d=Math.floor(x*10**k[1]+1e-6)%10;return num(`Dans ${D(x)}, quel est le chiffre des ${k[0]} ?`,d,'Après la virgule : dixièmes, puis centièmes, puis millièmes.')},
 ]},
 {id:'cm2_fractions',g:'maths',name:'Fractions',ex:'2/4 = 1/2, 3/5 + 1/5',c:'#0E8A8A',ic:'¾',gen:[
  ()=>{const n=R(2,6),k=R(1,n-1),m=R(2,5);return num(`${k}/${n} = ?/${n*m}`,k*m,`Je multiplie le haut et le bas par ${m} : ${k}/${n} = ${k*m}/${n*m}.`)},
@@ -930,12 +943,13 @@ const THEMES_CM2=[
  ()=>{const k=R(11,19),q=R(10,60),r=R(1,k-1);const n=k*q+r;return twoNum(`${n} ÷ ${k} : quotient et reste ?`,q,r,['reste',''],`${k} × ${q} = ${k*q} et ${n} − ${k*q} = ${r} (plus petit que ${k}).`)},
  ()=>{const a=R(11,99),b=pick([25,50,99,101,11]);return num(`Calcule de tête : ${a} × ${b}`,a*b,{25:`× 25, c'est × 100 puis ÷ 4 : ${a*100} ÷ 4 = ${a*25}.`,50:`× 50, c'est × 100 puis ÷ 2 : ${a*100} ÷ 2 = ${a*50}.`,99:`× 99 = × 100 − ${a} : ${a*100} − ${a} = ${a*99}.`,101:`× 101 = × 100 + ${a} : ${a*100} + ${a} = ${a*101}.`,11:`× 11 = × 10 + ${a} : ${a*10} + ${a} = ${a*11}.`}[b])},
 ]},
-{id:'cm2_proportion',g:'maths',name:'Proportionnalité',ex:'recettes, prix, pourcentages',c:'#E8742A',ic:'%',gen:[
+{id:'cm2_proportion',g:'maths',name:'Proportions et probabilités',ex:'recettes, %, chances',c:'#E8742A',ic:'%',gen:[
  ()=>{const p=R(2,9),q=R(3,8),k=R(2,5);return num(`${q} cahiers coûtent ${p*q} €. Combien coûtent ${q*k} cahiers ?`,p*q*k,`${q*k} cahiers, c'est ${k} fois plus que ${q} : ${p*q} × ${k} = ${p*q*k} €.`,{suffix:'€'})},
  ()=>{const g=R(1,4)*120,n=pick([4,6,8]),m=pick([2,3,12]);return num(`Pour ${n} personnes, il faut ${g} g de farine. Combien pour ${m} personnes ?`,g/n*m,`Pour 1 personne : ${g} ÷ ${n} = ${g/n} g. Pour ${m} : ${g/n} × ${m} = ${g/n*m} g.`,{suffix:'g'})},
  ()=>{const p=pick([10,20,25,50]),n=R(2,20)*20;return num(`Combien font ${p} % de ${n} ?`,n*p/100,{10:`10 % = 1/10 : ${n} ÷ 10 = ${n/10}.`,20:`20 % = 2 × 10 % : ${n/10} × 2 = ${n/5}.`,25:`25 % = 1/4 : ${n} ÷ 4 = ${n/4}.`,50:`50 % = la moitié : ${n} ÷ 2 = ${n/2}.`}[p])},
  ()=>{const v=R(4,12)*10,h=R(2,4);return num(`Une voiture roule à ${v} km/h. Quelle distance parcourt-elle en ${h} heures ?`,v*h,`En 1 heure : ${v} km. En ${h} heures : ${v} × ${h} = ${v*h} km.`,{suffix:'km'})},
  ()=>{const p=R(2,9),q=R(3,9);return num(`${q} stylos coûtent ${p*q} €. Combien coûte 1 stylo ?`,p,`${p*q} ÷ ${q} = ${p} €.`,{suffix:'€'})},
+ bank([['Je lance un dé (faces 1 à 6). Obtenir 7, c\'est…','impossible',['certain','possible'],'Il n\'y a pas de 7 sur un dé : c\'est impossible.'],['Je lance un dé (faces 1 à 6). Obtenir un nombre plus petit que 7, c\'est…','certain',['impossible','peu probable'],'Toutes les faces sont plus petites que 7 : c\'est certain.'],['Je lance un dé (faces 1 à 6). Obtenir 6, c\'est…','possible',['certain','impossible'],'Le 6 peut sortir, mais pas à coup sûr : c\'est possible (1 chance sur 6).'],['Un sac contient 3 billes rouges et 1 bille bleue. Quelle couleur a le plus de chances de sortir ?','rouge',['bleue','les deux pareil'],'3 rouges contre 1 bleue : rouge a plus de chances (3 chances sur 4).'],['Je lance une pièce. J\'ai combien de chances d\'obtenir pile ?','1 chance sur 2',['1 chance sur 4','2 chances sur 1'],'Deux faces possibles : pile ou face. 1 chance sur 2.'],['Une roue a 4 parts égales : 1 jaune et 3 vertes. Chances de tomber sur jaune ?','1 chance sur 4',['1 chance sur 3','3 chances sur 4'],'1 part jaune sur 4 parts : 1 chance sur 4.']]),
 ]},
 {id:'cm2_mesures',g:'maths',name:'Aires, volumes, mesures',ex:'cm², m², cm³, conversions',c:'#9B3FB5',ic:'m²',gen:[
  ()=>{const a=R(2,12),b=R(2,12);return num(`Aire d'un triangle rectangle dont les côtés de l'angle droit mesurent ${a} cm et ${2*b} cm ?`,a*b,`C'est la moitié d'un rectangle : (${a} × ${2*b}) ÷ 2 = ${a*b} cm².`,{suffix:'cm²'})},
@@ -943,21 +957,24 @@ const THEMES_CM2=[
  ()=>{const a=R(2,6),b=R(2,6),c=R(2,6);return num(`Combien de petits cubes de 1 cm³ dans un pavé de ${a} cm × ${b} cm × ${c} cm ?`,a*b*c,`Volume = ${a} × ${b} × ${c} = ${a*b*c} cm³.`,{suffix:'cm³'})},
  ()=>{const p=pick([['km','m',1000],['m','cm',100],['kg','g',1000],['t','kg',1000],['L','mL',1000],['m','mm',1000]]);const v=dec(R(11,99)/10);return num(`${D(v)} ${p[0]} = ? ${p[1]}`,dec(v*p[2]),`1 ${p[0]} = ${fmtN(p[2])} ${p[1]}, donc ${D(v)} ${p[0]} = ${D(v*p[2])} ${p[1]}.`,{dec:1})},
  ()=>{const L=R(5,20),l=R(2,L),c=R(1,l-1);return num(`Un rectangle de ${L} cm sur ${l} cm, auquel on enlève un carré de ${c} cm de côté. Quelle aire reste-t-il ?`,L*l-c*c,`${L} × ${l} = ${L*l} cm². Carré : ${c} × ${c} = ${c*c} cm². Reste : ${L*l} − ${c*c} = ${L*l-c*c} cm².`,{suffix:'cm²'})},
+ ()=>{const m=R(1,5),sec=R(5,55);return num(`${m} min ${sec} s = ? secondes`,m*60+sec,`1 min = 60 s, donc ${m} min = ${m*60} s. ${m*60} + ${sec} = ${m*60+sec} s.`,{suffix:'s'})},
+ ()=>{const t=R(70,290);return twoNum(`${t} secondes = ? min ? s`,Math.floor(t/60),t%60,['min','s'],`Dans ${t}, il y a ${Math.floor(t/60)} fois 60 (${Math.floor(t/60)*60}) et il reste ${t%60} : ${Math.floor(t/60)} min ${t%60} s.`)},
 ]},
 {id:'cm2_geometrie',g:'maths',name:'Géométrie',ex:'angles en degrés, triangles',c:'#9A6B00',ic:'∠',gen:[bank(GEOM_CM2),bank(GEOM_CM2),()=>{const a=R(20,80),b=R(20,150-a);return num(`Dans un triangle, deux angles mesurent ${a}° et ${b}°. Combien mesure le troisième ?`,180-a-b,`La somme des angles vaut 180° : 180 − ${a} − ${b} = ${180-a-b}°.`,{suffix:'°'})}]},
-{id:'cm2_conjugaison',g:'fr',name:'Conjugaison',ex:'passé simple, conditionnel, impératif',c:'#D63C5E',ic:'Aa',gen:[
- ()=>{const v=pick([...V1.slice(0,14),'finir','être','avoir','aller','faire','dire','venir','prendre','voir']),pl=Math.random()<.5;const i=pl?5:2;const f=vConj(v,'ps',i);return {kind:'text',prompt:`${pl?'ils':'il'} ……… <span style="color:var(--c)">(${v})</span><small>Écris le verbe au passé simple.</small>`,answer:f,tip:`Passé simple de ${v} : il ${vConj(v,'ps',2)}, ils ${vConj(v,'ps',5)}.`}},
- ()=>conjText('co',[...V1.slice(0,14),'être','avoir','aller','faire','pouvoir','vouloir']),
- ()=>{const v=pick([...V1.slice(0,12),'finir','être','avoir','aller','faire','venir','prendre']),i=pick([1,3,4]);const f=vConj(v,'ip',i);const who={1:'tu',3:'nous',4:'vous'}[i];return {kind:'text',prompt:`Donne un ordre à « ${who} » : ……… ! <span style="color:var(--c)">(${v})</span><small>Écris le verbe à l'impératif.</small>`,answer:f,tip:`Impératif de ${v} : ${vConj(v,'ip',1)}, ${vConj(v,'ip',3)}, ${vConj(v,'ip',4)}. Pas de pronom sujet à l'impératif.`}},
- ()=>tenseRecog(['pr','fu','im','pc','ps','co'],[...V1.slice(0,14),'être','avoir','faire']),
- ()=>conjText(pick(['fu','pc']),['faire','venir','voir','pouvoir','vouloir','prendre','dire','aller']),
+{id:'cm2_conjugaison',g:'fr',name:'Conjugaison',ex:'passé simple, plus-que-parfait',c:'#D63C5E',ic:'Aa',gen:[
+ ()=>{const v=pick([...V1.slice(0,16),'finir','choisir','grandir','être','avoir']),pl=Math.random()<.5;const i=pl?5:2;const f=vConj(v,'ps',i);return {kind:'text',prompt:`${pl?'ils':'il'} ……… <span style="color:var(--c)">(${v})</span><small>Écris le verbe au passé simple.</small>`,answer:f,tip:`Passé simple de ${v} : il ${vConj(v,'ps',2)}, ils ${vConj(v,'ps',5)}.`}},
+ ()=>conjText('pq',[...V1.slice(0,16),'finir','choisir','être','avoir','aller','venir']),
+ ()=>conjText(pick(['pr','im','fu','pc']),['faire','aller','dire','venir','pouvoir','voir','vouloir','prendre']),
+ ()=>tenseRecog(['pr','fu','im','pc','ps','pq'],[...V1.slice(0,14),'être','avoir','finir']),
+ ()=>conjChoice(pick(['pc','pq','fu']),[...V1.slice(0,14),'finir','être','avoir']),
 ]},
 {id:'cm2_grammaire',g:'fr',name:'Grammaire',ex:'COD, COI, compléments circonstanciels',c:'#8E3F9E',ic:'S V',gen:[
  ()=>{const [s,grp,f,tip]=pick(FONC);return choice(`${s}<small>Quelle est la fonction de « ${grp} » ?</small>`,f,shuffle(['sujet','COD','COI','CC de lieu','CC de temps','CC de manière'].filter(x=>x!==f)).slice(0,2),tip)},
  ()=>{const [s,ws]=pick(NAT_CM);const [w,n]=pick(ws);return choice(`${s}<small>Quelle est la nature du mot « ${w} » ?</small>`,n,shuffle(['nom','verbe','adjectif','déterminant','adverbe','pronom'].filter(x=>x!==n)).slice(0,2),NAT_TIP[n])},
  ()=>{const [s,t]=pick(PHR_TYPES);return choice(`« ${s} »<small>De quel type est cette phrase ?</small>`,t,shuffle(['déclarative','interrogative','exclamative','impérative'].filter(x=>x!==t)).slice(0,2),{déclarative:'Elle donne une information.',interrogative:'Elle pose une question.',exclamative:'Elle exprime une émotion.',impérative:'Elle donne un ordre ou un conseil.'}[t])},
+ ()=>{const [ph,v,sub,bad]=pick(INV);return choice(`${ph}<small>Quel est le sujet du verbe « ${v} » ? (attention, il est après le verbe)</small>`,sub,[bad,v],`Qui est-ce qui ${v} ? → ${sub}. Le sujet est inversé : il est placé après le verbe.`)},
 ]},
-{id:'cm2_ortho',g:'fr',name:'Orthographe',ex:'peu/peut, leur/leurs, accords',c:'#B8452E',ic:'ab',gen:[bank(HOMO_CM),bank(HOMO_CM),bank(PP_ETRE),bank(PP)]},
+{id:'cm2_ortho',g:'fr',name:'Orthographe',ex:'peu/peut, leur/leurs, accords',c:'#B8452E',ic:'ab',gen:[bank(HOMO_CM),bank(HOMO_CM),bank(PP_ETRE),bank(PP),bank(PP_COD)]},
 ];
 
 const SHARED=id=>THEMES_CE1.find(t=>t.id===id);
@@ -1113,7 +1130,7 @@ function renderQ(){
 }
 function check(choiceIdx){
   if(answered)return;const {q}=cur;let ok=false,given='',goodTxt='',accentNote='';
-  if(q.kind==='num'){const v=$('in0').value.replace(/\s/g,'');if(v===''){$('in0').focus();return}given=v;ok=numOk(v,q.answer);goodTxt=fmtN(q.answer)+(q.suffix?' '+q.suffix:'')}
+  if(q.kind==='num'){const v=$('in0').value.replace(/\s/g,'');if(v===''){$('in0').focus();return}given=v;ok=numOk(v,q.answer);goodTxt=(q.suffix==='€'&&!Number.isInteger(q.answer)?E(q.answer):fmtN(q.answer))+(q.suffix?' '+q.suffix:'')}
   if(q.kind==='multi'){const a=$('in0').value.trim(),b=$('in1').value.trim();if(a===''||b===''){($('in0').value?$('in1'):$('in0')).focus();return}given=`${a} ${q.labels[0]} ${b} ${q.labels[1]}`.trim();ok=numOk(a,q.answer[0])&&numOk(b,q.answer[1]);goodTxt=`${fmtN(q.answer[0])} ${q.labels[0]} ${fmtN(q.answer[1])} ${q.labels[1]}`.trim()}
   if(q.kind==='text'){const v=norm($('in0').value);if(!v){$('in0').focus();return}given=v;const g=norm(q.answer);ok=v===g;if(!ok&&noAcc(v)===noAcc(g)){ok=true;accentNote=` Attention à l'accent : on écrit « ${q.answer} ».`}goodTxt=q.answer}
   if(q.kind==='choice'){ok=choiceIdx===q.answer;given=q.opts[choiceIdx];goodTxt=q.good;
