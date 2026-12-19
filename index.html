@@ -21,20 +21,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="doveDef">
-      <ellipse cx="120" cy="188" rx="70" ry="7" fill="#0001"/>
-      <path d="M150 120 Q215 95 232 40 Q200 70 165 80 Z" fill="#DCE6F5" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M40 135 Q10 150 6 175 Q35 168 62 150 Z" fill="#E9EEF7" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
-      <ellipse cx="110" cy="125" rx="72" ry="50" fill="#fff" stroke="#9FB3D1" stroke-width="3"/>
-      <circle cx="160" cy="78" r="34" fill="#fff" stroke="#9FB3D1" stroke-width="3"/>
-      <path d="M190 72 L214 80 L190 88 Z" fill="#F5A623" stroke="#C9771A" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="170" cy="70" r="7" fill="#1F2433"/><circle cx="172" cy="68" r="2.5" fill="#fff"/>
-      <ellipse cx="150" cy="88" rx="8" ry="5" fill="#FFC7D4"/>
-      <path d="M70 115 Q110 90 150 120 Q120 150 75 140 Z" fill="#E9EEF7" stroke="#9FB3D1" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M85 122 q12-6 24 0 M90 132 q12-6 24 0" stroke="#9FB3D1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <path d="M120 172 v12 M135 172 v12" stroke="#F5A623" stroke-width="5" stroke-linecap="round"/>
-      <path d="M200 30 q8 -14 20 -8 q-6 4 -4 12 q-8 2 -16 -4" fill="#4CAF6A"/>
-    </g></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="doveDef"><g transform="translate(15,0) scale(0.909)"><path d="M55 60 L70 20 L92 50 Z" fill="#C9772E"/><path d="M175 60 L160 20 L138 50 Z" fill="#C9772E"/>
+      <ellipse cx="115" cy="120" rx="75" ry="85" fill="#E8913A"/><ellipse cx="115" cy="145" rx="48" ry="55" fill="#FFE3B8"/>
+      <circle cx="88" cy="88" r="26" fill="#fff"/><circle cx="142" cy="88" r="26" fill="#fff"/>
+      <circle cx="92" cy="90" r="11" fill="#1F2433"/><circle cx="138" cy="90" r="11" fill="#1F2433"/>
+      <circle cx="96" cy="86" r="4" fill="#fff"/><circle cx="142" cy="86" r="4" fill="#fff"/>
+      <path d="M108 104 L122 104 L115 118 Z" fill="#F5B82E"/>
+      <path d="M42 120 q-18 30 6 58 q10-30 -6 -58" fill="#C9772E"/><path d="M188 120 q30 -40 18 -70" stroke="#C9772E" stroke-width="14" fill="none" stroke-linecap="round"/></g></g></defs></svg>
 
 <style>
 .top{display:flex;align-items:center;gap:16px;padding:22px 0 8px}
@@ -61,10 +54,10 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 </style>
 <main class="wrap hidden" id="home">
   <header class="top">
-    <svg class="owl" viewBox="0 0 240 200" role="img" aria-label="Colombine, la colombe"><use href="#doveDef"/></svg>
+    <svg class="owl" viewBox="0 0 240 200" role="img" aria-label="Plume, le hibou"><use href="#doveDef"/></svg>
     <div>
       <h1>Bonjour <span id="pname"></span> !</h1>
-      <p>On révise tout le CE1 avec Colombine. <button class="link" id="switchBtn" style="min-height:32px;padding:0 4px">Ce n'est pas moi</button></p>
+      <p>On révise tout le CE1 avec Plume. <button class="link" id="switchBtn" style="min-height:32px;padding:0 4px">Ce n'est pas moi</button></p>
     </div>
     <div class="stars-total"><b id="totalStars">0</b>étoiles</div>
   </header>
@@ -769,10 +762,10 @@ function check(choiceIdx){
   if(ok){fb.innerHTML=`<b>${pick(['Bravo !','Super !','Génial !','Exactement !','Très bien !'])}</b>${accentNote?`<span class="tip">${accentNote}</span>`:''}`;$('qcard').append(fb);addNext();return}
   fb.innerHTML=`<b>Pas tout à fait…</b>Tu as répondu <em>${esc(given)}</em>.`;
   const ex=document.createElement('div');ex.className='expl';
-  ex.innerHTML=`<svg width="64" viewBox="0 0 240 200" aria-hidden="true"><use href="#doveDef"/></svg><div><b>Colombine t'explique</b><p>${q.tip}</p><p class="goodline">La bonne réponse est <strong>${goodTxt}</strong>.</p></div>`;
+  ex.innerHTML=`<svg width="64" viewBox="0 0 240 200" aria-hidden="true"><use href="#doveDef"/></svg><div><b>Plume t'explique</b><p>${q.tip}</p><p class="goodline">La bonne réponse est <strong>${goodTxt}</strong>.</p></div>`;
   const fix=document.createElement('div');fix.className='fix';
   if(q.kind==='choice'){fix.innerHTML='<span><b>À toi de corriger :</b> touche la bonne réponse.</span>';
-    for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;if(i!==choiceIdx){b.disabled=false;b.onclick=()=>{if(i===q.answer){b.classList.add('ok');for(const x of document.querySelectorAll('.ch'))x.disabled=true;fixed()}else{b.classList.add('ko');b.disabled=true;$('fixMsg').textContent='Relis l\'explication de Colombine et essaie encore.'}}}}}
+    for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;if(i!==choiceIdx){b.disabled=false;b.onclick=()=>{if(i===q.answer){b.classList.add('ok');for(const x of document.querySelectorAll('.ch'))x.disabled=true;fixed()}else{b.classList.add('ko');b.disabled=true;$('fixMsg').textContent='Relis l\'explication de Plume et essaie encore.'}}}}}
   else{const inputs=q.kind==='multi'?`<input id="fx0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la première réponse"> ${q.labels[0]} <input id="fx1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la deuxième réponse"> ${q.labels[1]}`:`<input id="fx0" class="${q.kind==='text'?'txt':''}" ${q.kind==='text'?'autocapitalize="off" spellcheck="false"':'inputmode="numeric"'} autocomplete="off" aria-label="Écris la bonne réponse">${q.suffix?q.suffix:''}`;
     fix.innerHTML=`<span><b>À toi de corriger :</b> écris la bonne réponse.</span><div class="ans" style="margin-top:8px">${inputs}</div><button class="valid" id="fixBtn">Je corrige</button>`}
   const msg=document.createElement('div');msg.className='msg';msg.id='fixMsg';
