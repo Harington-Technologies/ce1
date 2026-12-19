@@ -155,7 +155,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
     <p class="note" style="font-size:16px">Ensuite, tu choisiras un code secret à 4 chiffres.</p>
     <div class="msg" id="regMsg"></div>
     <div class="row"><button class="new" id="regNext" style="padding:0 26px">Continuer</button><button class="btn2" id="regBack">Retour</button></div>
-    <p class="note">Pas d'e-mail, rien d'autre.</p>
+    <p class="note">Pas d'e-mail, rien d'autre. Tes étoiles et tes trophées te suivent sur tous les appareils.</p>
   </section>
 </main>
 <main class="wrap hidden" id="champ">
@@ -230,7 +230,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
       <h2 style="font-size:30px">Espace parents</h2>
       <button class="back" id="parBack">← Accueil</button>
     </div>
-    <p style="margin:0 0 12px;color:var(--soft);font-weight:700">Résultats du joueur connecté, enregistrés dans ce navigateur.</p>
+    <p style="margin:0 0 12px;color:var(--soft);font-weight:700">Résultats du joueur connecté. Ils sont sauvegardés en ligne et le suivent sur tous les appareils.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>Thème</th><th>Meilleur score</th><th>Essais</th><th>Dernier essai</th></tr></thead><tbody id="parBody"></tbody></table></div>
     <h3 style="font-size:22px;margin:18px 0 8px">Les 10 dernières séances</h3>
     <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Thème</th><th>Score</th></tr></thead><tbody id="histBody"></tbody></table></div>
@@ -383,23 +383,31 @@ const cap=s=>s.trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s-])\p{L}/
 /* ---------- stockage des joueurs et des scores ---------- */
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pinHash=(id,pin)=>String(hashStr('ce1|'+id+'|'+pin));
+const SB={url:'https://eysyvmafrgicyqbztkzm.supabase.co',key:'sb_publishable_uGbXh9U8l4dCqDsXrxeI1Q_YVVrtBmL'};
+async function rpc(fn,body){const r=await fetch(`${SB.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key},body:JSON.stringify(body||{})});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||'Erreur serveur');return j}
 const API={
-  shared:false,
-  async listPlayers(){return LS.get('ce1-players',[]).map(({id,first_name,last_name})=>({id,first_name,last_name})).sort((a,b)=>a.first_name.localeCompare(b.first_name))},
-  async register(f,l,p){const ps=LS.get('ce1-players',[]);if(ps.some(x=>x.first_name.toLowerCase()===f.toLowerCase()&&x.last_name.toLowerCase()===l.toLowerCase()))throw new Error('Ce nom est déjà inscrit.');
-    const id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);ps.push({id,first_name:f,last_name:l,pin:pinHash(id,p)});LS.set('ce1-players',ps);return id},
-  async checkPin(id,p){const x=LS.get('ce1-players',[]).find(x=>x.id===id);return !!x&&x.pin===pinHash(id,p)},
-  async submit(id,p,mode,score,total,ms){if(!await this.checkPin(id,p))throw new Error('Code faux');const sc=LS.get('ce1-scores',[]);const d=today();
-    if(mode==='defi'&&sc.some(x=>x.pid===id&&x.day===d&&x.mode==='defi'))return false;sc.push({pid:id,day:d,mode,score,total,ms});LS.set('ce1-scores',sc.slice(-3000));return true},
+  listPlayers:()=>rpc('list_players'),
+  register:(f,l,p)=>rpc('register_player',{p_first:f,p_last:l,p_pin:p}),
+  checkPin:(id,p)=>rpc('check_pin',{p_id:id,p_pin:p}),
+  getProgress:(id,p)=>rpc('get_progress',{p_id:id,p_pin:p}),
+  saveProgress:(id,p,data)=>rpc('save_progress',{p_id:id,p_pin:p,p_data:data}),
 };
 
 /* ---------- joueur connecté et progression ---------- */
 let me=LS.get('ce1-me',null);
 let store;
 const emptyStore=()=>({best:{},tries:{},last:{},hist:[],defiDone:{}});
-function loadStore(){store=Object.assign(emptyStore(),LS.get('ce1-store-'+(me?me.id:'x'),{}));
-  if(me&&!LS.get('ce1-migrated',false)){const old=LS.get('ce1-ilyes-v1',null);if(old&&/ilyes/i.test(me.first_name)){Object.assign(store,old);LS.set('ce1-migrated',true);save()}}}
-const save=()=>LS.set('ce1-store-'+(me?me.id:'x'),store);
+function merge(a,b){const m=emptyStore();a=Object.assign(emptyStore(),a||{});b=Object.assign(emptyStore(),b||{});
+  for(const k of new Set([...Object.keys(a.best),...Object.keys(b.best)]))m.best[k]=Math.max(a.best[k]??0,b.best[k]??0);
+  for(const k of new Set([...Object.keys(a.tries),...Object.keys(b.tries)]))m.tries[k]=Math.max(a.tries[k]||0,b.tries[k]||0);
+  m.last={...a.last,...b.last};m.defiDone={...a.defiDone,...b.defiDone};
+  const seen=new Set();m.hist=[...b.hist,...a.hist].filter(h=>{const k=h.d+h.m+h.s;if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);return m}
+function loadStore(){store=Object.assign(emptyStore(),LS.get('ce1-store-'+(me?me.id:'x'),{}))}
+let saveTimer=null;
+const save=()=>{LS.set('ce1-store-'+(me?me.id:'x'),store);if(!me)return;clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>API.saveProgress(me.id,me.pin,store).catch(()=>{}),400)};
+async function syncFromServer(){try{const srv=await API.getProgress(me.id,me.pin);store=merge(srv,store);LS.set('ce1-store-'+me.id,store);await API.saveProgress(me.id,me.pin,store)}catch(e){}}
 const starsFor=(s,n)=>s>=n?3:s>=Math.ceil(n*.8)?2:s>=Math.ceil(n*.5)?1:0;
 const starStr=k=>'★'.repeat(k)+`<i>${'★'.repeat(3-k)}</i>`;
 
@@ -433,17 +441,17 @@ async function pinDone(){const c=pinCtx,p=pinVal;
   if(c.mode==='new'){askPin({...c,mode:'confirm',pin:p});return}
   if(c.mode==='confirm'){if(p!==c.pin){$('pinMsg').textContent='Les deux codes ne sont pas pareils. On recommence !';pinVal='';drawPins();setTimeout(()=>askPin({...c,mode:'new'}),1200);return}
     $('pinMsg').textContent='Inscription…';
-    try{const id=await API.register(c.first_name,c.last_name,p);login({id,first_name:c.first_name,last_name:c.last_name},p)}catch(e){$('pinMsg').textContent=/déjà|duplicate|unique/i.test(e.message)?'Ce prénom et ce nom sont déjà inscrits.':'Erreur : '+e.message;pinVal='';drawPins()}
+    try{const id=await API.register(c.first_name,c.last_name,p);login({id,first_name:c.first_name,last_name:c.last_name},p)}catch(e){$('pinMsg').textContent=/déjà|duplicate|unique|players_name/i.test(e.message)?'Ce prénom et ce nom sont déjà inscrits.':'Erreur : '+e.message;pinVal='';drawPins()}
     return}
   $('pinMsg').textContent='Vérification…';
   try{if(await API.checkPin(c.id,p))login({id:c.id,first_name:c.first_name,last_name:c.last_name},p);else{$('pinMsg').textContent='Ce n\'est pas le bon code. Réessaie !';pinVal='';drawPins()}}
-  catch(e){$('pinMsg').textContent='Impossible de vérifier. Vérifie la connexion internet.';pinVal='';drawPins()}}
+  catch(e){$('pinMsg').textContent=/essais/.test(e.message)?'Trop d\'essais : attends 2 minutes.':'Impossible de vérifier. Vérifie la connexion internet.';pinVal='';drawPins()}}
 $('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
   if(k==='⌫')pinVal=pinVal.slice(0,-1);else if(k==='OK'){if(pinVal.length===4)pinDone();return}else if(pinVal.length<4)pinVal+=k;
   drawPins();if(pinVal.length===4)setTimeout(pinDone,150)};
 addEventListener('keydown',e=>{if($('pinScreen').classList.contains('hidden'))return;if(/^\d$/.test(e.key)&&pinVal.length<4){pinVal+=e.key;drawPins();if(pinVal.length===4)setTimeout(pinDone,150)}else if(e.key==='Backspace'){pinVal=pinVal.slice(0,-1);drawPins()}});
 $('pinBack').onclick=()=>pinCtx&&pinCtx.mode!=='login'?show('reg'):renderWho();
-function login(p,pin){me={...p,pin};LS.set('ce1-me',me);loadStore();renderHome()}
+async function login(p,pin){me={...p,pin};LS.set('ce1-me',me);loadStore();$('pinMsg').textContent='Je récupère tes étoiles…';await syncFromServer();renderHome()}
 $('switchBtn').onclick=()=>{me=null;LS.set('ce1-me',null);renderWho()};
 
 /* ---------- accueil ---------- */
@@ -553,7 +561,7 @@ $('themes').onclick=e=>{const b=e.target.closest('.th');if(b)start(b.dataset.t)}
 $('bigBtn').onclick=()=>start('revision');$('defiBtn').onclick=()=>start('defi');$('champBtn').onclick=renderChamp;
 $('quitBtn').onclick=renderHome;$('parentBtn').onclick=renderParents;$('parBack').onclick=renderHome;
 window.__ce1={THEMES,fr,conj,buildDefi};
-if(me){loadStore();renderHome()}else renderWho();
+if(me){loadStore();renderHome();syncFromServer().then(()=>{if(!$('home').classList.contains('hidden'))renderHome()})}else renderWho();
 }
 </script>
 </body>
