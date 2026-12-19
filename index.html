@@ -57,14 +57,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
     <svg class="owl" viewBox="0 0 240 200" role="img" aria-label="Plume, le hibou"><use href="#doveDef"/></svg>
     <div>
       <h1>Bonjour <span id="pname"></span> !</h1>
-      <p>On révise tout le CE1 avec Plume. <span id="gradeBox" style="font-weight:800"></span> <button class="link" id="switchBtn" style="min-height:32px;padding:0 4px">Ce n'est pas moi</button></p>
+      <p>On révise <span id="gradeWord">le CE1</span> avec Plume. <span id="gradeBox" style="font-weight:800"></span> <button class="link" id="switchBtn" style="min-height:32px;padding:0 4px">Ce n'est pas moi</button></p>
     </div>
     <div class="stars-total"><b id="totalStars">0</b>étoiles</div>
   </header>
   <section class="hero">
     <button class="go" id="defiBtn" style="background:#2F6FDB;box-shadow:0 6px 0 #1d4ea3">
       <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m9 15 2 2 4-4" stroke="#FFD66B" stroke-width="2.6"/></svg>
-      <span><span class="big">Défi du jour</span><small id="defiSub">15 questions, les mêmes pour tout le monde. Un nouveau défi chaque jour !</small></span>
+      <span><span class="big">Défi du jour</span><small id="defiSub">15 questions, les mêmes pour toute ta classe. Un nouveau défi chaque jour !</small></span>
     </button>
     <button class="go" id="voyBtn" style="background:#1F8A70;box-shadow:0 6px 0 #146450">
       <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
@@ -281,7 +281,7 @@ const LEGEND=`<div style="display:flex;flex-wrap:wrap;justify-content:center;gap
 function money(items){return items.map(v=>v>=5?`<span style="display:inline-grid;place-items:center;width:84px;height:46px;border-radius:8px;font:800 20px 'Baloo 2',Nunito,sans-serif;background:${{5:'#C9D1D9',10:'#F4A08A',20:'#9DBDF5',50:'#F7BE6E'}[v]};color:#1F2433;border:2px solid #0003">${v} €</span>`:`<span style="display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;font:800 20px 'Baloo 2',Nunito,sans-serif;background:${v===2?'radial-gradient(#F2C94C 55%,#C9CED6 56%)':'radial-gradient(#C9CED6 55%,#F2C94C 56%)'};color:#1F2433;border:2px solid #0003">${v}</span>`).join('')}
 function shapeSVG(k){const s={tri:'<path d="M10 80 L50 10 L90 80 Z"/>',car:'<rect x="15" y="15" width="70" height="70"/>',rec:'<rect x="5" y="25" width="90" height="50"/>',pen:'<path d="M50 8 L90 37 L75 85 L25 85 L10 37 Z"/>'}[k];
   return `<svg width="130" height="110" viewBox="0 0 100 95" role="img" aria-label="Figure"><g fill="#FFE9A8" stroke="#9A6B00" stroke-width="4" stroke-linejoin="round">${s}</g></svg>`}
-const col=(a,b,s)=>{const d=x=>String(x).padStart(3,' ').split('').map(c=>c===' '?'':c);return `<div class="col"><span></span>${d(a).map(c=>`<span>${c}</span>`).join('')}<span>${s}</span>${d(b).map(c=>`<span>${c}</span>`).join('')}</div>`};
+const col=(a,b,s)=>{const w=Math.max(3,String(a).length,String(b).length);const d=x=>String(x).padStart(w,' ').split('').map(c=>c===' '?'':c);return `<div class="col" style="grid-template-columns:repeat(${w+1},46px)"><span></span>${d(a).map(c=>`<span>${c}</span>`).join('')}<span>${s}</span>${d(b).map(c=>`<span>${c}</span>`).join('')}</div>`};
 
 function explainAdd(a,b){const A=String(a).padStart(3,'0'),B=String(b).padStart(3,'0'),nm=['unités','dizaines','centaines'];let c=0,out=[];
   for(let i=2;i>=0;i--){const x=+A[i],y=+B[i];if(i===0&&a<100&&b<100&&!c)break;const t=x+y+c;const pos=nm[2-i];
@@ -294,6 +294,9 @@ function explainSub(a,b){const A=String(a).padStart(3,'0'),B=String(b).padStart(
     else{out.push(`<b>${pos[0].toUpperCase()+pos.slice(1)}</b> : ${x} − ${y} = ${x-y}.`);br=0}}
   return out.join('<br>')+`<br>Donc ${a} − ${b} = ${a-b}. Je vérifie : ${a-b} + ${b} = ${a}.`}
 /* ---------- générateurs de questions ---------- */
+const numOk=(v,ans)=>{v=String(v).replace(/\s/g,'').replace(',','.');if(!/^\d+(\.\d+)?$/.test(v))return false;return Math.abs(parseFloat(v)-ans)<1e-9};
+const fmtN=n=>{if(typeof n!=='number')return n;let [i,d]=String(+n.toFixed(6)).split('.');if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return d?i+','+d:i};
+const dec=x=>+x.toFixed(6);const D=x=>fmtN(dec(x));
 const num=(prompt,answer,tip,o={})=>({kind:'num',prompt,answer,tip,...o});
 const choice=(prompt,good,bad,tip,o={})=>{const opts=shuffle([good,...bad]);return {kind:'choice',prompt,opts,answer:opts.indexOf(good),good,tip,...o}};
 
@@ -370,7 +373,7 @@ const GEO_BANKS=[
 const VOISINS=['la Belgique','le Luxembourg','l\'Allemagne','la Suisse','l\'Italie','l\'Espagne'],LOIN=['le Japon','le Brésil','le Canada','l\'Australie','le Maroc','la Chine'];
 const EUROPE=['l\'Allemagne','la Pologne','la Suède','la Grèce','le Portugal','la Norvège','la Hongrie','la Roumanie'];
 
-const THEMES=[
+const THEMES_CE1=[
 {id:'nombres',g:'maths',name:'Les nombres',ex:'358 = 300 + 50 + 8',c:'#2F6FDB',ic:'123',gen:[
  ()=>{const n=R(101,999),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;return num('Quel nombre est représenté ?',n,`${c} centaines, ${d} dizaines et ${u} unités : ${n}.`,{vis:blocks(c,d,u)})},
  ()=>{const c=R(1,9),d=R(0,9),u=R(0,9),n=c*100+d*10+u;return num(`(${c} × 100) + (${d} × 10) + (${u} × 1) = ?`,n,`${c*100} + ${d*10} + ${u} = ${n}. Chaque chiffre prend sa place : centaines, dizaines, unités.`)},
@@ -405,7 +408,7 @@ const THEMES=[
  ()=>{const s=R(3,9);let a=R(20,990);a=a-a%10+R(0,s-1);const r=a-s;return num(`${a} − ${s} = ?`,r,`Je recule jusqu'à la dizaine : ${a} − ${a%10} = ${a-a%10}, puis − ${s-a%10} = ${r}.`)},
 ]},
 {id:'dizaines',g:'maths',name:'Dizaines et centaines',ex:'276 − 30, 967 − 500',c:'#23913F',ic:'10',gen:[
- ()=>{const a=R(101,889),t=Math.floor(a/10)%10;const d=R(1,9)*10;const r=a+d;if(r>999)return THEMES.find(t=>t.id==='dizaines').gen[0]();return num(`${a} + ${d} = ?`,r,`${a} = ${Math.floor(a/10)} dizaines et ${a%10} unités. ${Math.floor(a/10)} d + ${d/10} d = ${Math.floor(r/10)} d → ${r}. Les unités ne bougent pas.`)},
+ ()=>{const a=R(101,889),t=Math.floor(a/10)%10;const d=R(1,9)*10;const r=a+d;if(r>999)return THEMES_CE1.find(t=>t.id==='dizaines').gen[0]();return num(`${a} + ${d} = ?`,r,`${a} = ${Math.floor(a/10)} dizaines et ${a%10} unités. ${Math.floor(a/10)} d + ${d/10} d = ${Math.floor(r/10)} d → ${r}. Les unités ne bougent pas.`)},
  ()=>{const a=R(110,999),d=R(1,Math.min(9,Math.floor(a/10)-1))*10;const r=a-d;return num(`${a} − ${d} = ?`,r,`${Math.floor(a/10)} d − ${d/10} d = ${Math.floor(r/10)} d → ${r}. Les unités restent : ${a%10}.`)},
  ()=>{const a=R(52,99),d=R(10-Math.floor(a/10)%10,9)*10;const r=a+d;return num(`${a} + ${d} = ?`,r,`${Math.floor(a/10)} d + ${d/10} d = ${Math.floor(r/10)} d. 10 dizaines = 1 centaine, donc ${r}.`)},
  ()=>{const a=R(101,195),d=R(Math.floor(a/10)%10+1,9)*10;const r=a-d;return num(`${a} − ${d} = ?`,r,`${Math.floor(a/10)} d − ${d/10} d = ${Math.floor(r/10)} d → ${r}.`)},
@@ -612,6 +615,354 @@ $('pinBack').onclick=()=>pinCtx&&pinCtx.mode!=='login'?show('reg'):renderWho();
 async function login(p,pin){me={...p,pin};LS.set('ce1-me',me);loadStore();$('pinMsg').textContent='Je récupère tes étoiles…';await syncFromServer();renderHome()}
 $('switchBtn').onclick=()=>{me=null;LS.set('ce1-me',null);renderWho()};
 
+/* ================= contenus par classe ================= */
+/* --- outils communs --- */
+const PLACES=['unités','dizaines','centaines','milliers','dizaines de milliers','centaines de milliers'];
+function explainAddN(a,b){const A=String(a),B=String(b),n=Math.max(A.length,B.length);let c=0,out=[];
+  for(let i=0;i<n;i++){const x=+(A[A.length-1-i]||0),y=+(B[B.length-1-i]||0),t=x+y+c;
+    out.push(`<b>${cap1(PLACES[i])}</b> : ${x} + ${y}${c?' + 1 (retenue)':''} = ${t}${t>=10&&i<n-1?` → j'écris ${t%10} et je retiens 1`:''}.`);c=t>=10?1:0}
+  return out.join('<br>')+`<br>Donc ${fmtN(a)} + ${fmtN(b)} = ${fmtN(a+b)}.`}
+function explainSubN(a,b){const A=String(a),B=String(b);let br=0,out=[];
+  for(let i=0;i<A.length;i++){const x=+A[A.length-1-i],y=+(B[B.length-1-i]||0);if(i>=B.length&&!br)break;const top=x-br;
+    if(top<y){out.push(`<b>${cap1(PLACES[i])}</b> : ${top} − ${y}, c'est impossible. J'emprunte 1 au rang d'à côté : ${top+10} − ${y} = ${top+10-y}.`);br=1}
+    else{out.push(`<b>${cap1(PLACES[i])}</b> : ${top} − ${y} = ${top-y}${br?' (j\'avais donné 1)':''}.`);br=0}}
+  return out.join('<br>')+`<br>Donc ${fmtN(a)} − ${fmtN(b)} = ${fmtN(a-b)}. Je vérifie : ${fmtN(a-b)} + ${fmtN(b)} = ${fmtN(a)}.`}
+function explainMul(a,b){const A=String(a);let c=0,out=[];
+  for(let i=0;i<A.length;i++){const x=+A[A.length-1-i],t=x*b+c;out.push(`${x} × ${b}${c?` + ${c} (retenue)`:''} = ${t}${i<A.length-1&&t>=10?` → j'écris ${t%10} et je retiens ${Math.floor(t/10)}`:''}.`);c=Math.floor(t/10)}
+  return out.join('<br>')+`<br>Donc ${fmtN(a)} × ${b} = ${fmtN(a*b)}.`}
+function frK(k){let w=fr(k);if(k%100===0&&k>=200)w=w.replace(/s$/,'');if(k%100===80)w=w.replace(/vingts$/,'vingt');return w}
+function frBig(n){if(n<1000)return fr(n);const k=Math.floor(n/1000),r=n%1000;const head=k===1?'mille':frK(k)+'-mille';return r?head+'-'+fr(r):head}
+function fracSVG(k,n,color='#2F6FDB'){const w=Math.min(320,n*44);let s='';for(let i=0;i<n;i++)s+=`<rect x="${2+i*w/n}" y="2" width="${w/n}" height="50" fill="${i<k?color:'#fff'}" stroke="#1F2433" stroke-width="2.5"/>`;return `<svg width="${w+4}" height="54" viewBox="0 0 ${w+4} 54" role="img" aria-label="${k} parts coloriées sur ${n}">${s}</svg>`}
+const dots=(n,color='#E04A6B')=>`<svg width="${Math.min(5,n)*34+4}" height="${Math.ceil(n/5)*34+4}" viewBox="0 0 ${Math.min(5,n)*34+4} ${Math.ceil(n/5)*34+4}" role="img" aria-label="${n} points">`+Array.from({length:n},(_,i)=>`<circle cx="${19+(i%5)*34}" cy="${19+Math.floor(i/5)*34}" r="13" fill="${color}"/>`).join('')+'</svg>';
+const cmpQ=(a,b,sa,sb,tip)=>{const g=a<b?'<':a>b?'>':'=';return choice(`${sa??fmtN(a)} ? ${sb??fmtN(b)}<small>Quel signe faut-il mettre ?</small>`,g,['<','>','='].filter(x=>x!==g),tip||`${sa??fmtN(a)} ${g} ${sb??fmtN(b)}.`)};
+const bank=b=>()=>{const [p,g,bad,tip,o]=pick(b);return choice(p,g,bad,tip,o||{})};
+const twoNum=(prompt,a,b,labels,tip)=>({kind:'multi',prompt,answer:[a,b],labels,tip});
+
+/* --- conjugaison : moteur --- */
+const PRON=['je','tu','il','nous','vous','ils'];
+const V1=['chanter','jouer','danser','parler','regarder','sauter','marcher','dessiner','écouter','aimer','tomber','fermer','travailler','arriver','cuisiner','porter','laver','donner','chercher','trouver','monter','entrer','rester','visiter','préparer','demander','gagner','rêver'];
+const V2=['finir','choisir','grandir','remplir','réussir','obéir','rougir','salir'];
+const IRR={
+ 'être':{pr:['suis','es','est','sommes','êtes','sont'],fu:'ser',im:'ét',pp:'été',ps:['fut','furent'],ip:['sois','soyons','soyez']},
+ 'avoir':{pr:['ai','as','a','avons','avez','ont'],fu:'aur',im:'av',pp:'eu',ps:['eut','eurent'],ip:['aie','ayons','ayez']},
+ 'aller':{pr:['vais','vas','va','allons','allez','vont'],fu:'ir',im:'all',pp:'allé',etre:1,ps:['alla','allèrent'],ip:['va','allons','allez']},
+ 'faire':{pr:['fais','fais','fait','faisons','faites','font'],fu:'fer',im:'fais',pp:'fait',ps:['fit','firent'],ip:['fais','faisons','faites']},
+ 'dire':{pr:['dis','dis','dit','disons','dites','disent'],fu:'dir',im:'dis',pp:'dit',ps:['dit','dirent'],ip:['dis','disons','dites']},
+ 'venir':{pr:['viens','viens','vient','venons','venez','viennent'],fu:'viendr',im:'ven',pp:'venu',etre:1,ps:['vint','vinrent'],ip:['viens','venons','venez']},
+ 'prendre':{pr:['prends','prends','prend','prenons','prenez','prennent'],fu:'prendr',im:'pren',pp:'pris',ps:['prit','prirent'],ip:['prends','prenons','prenez']},
+ 'pouvoir':{pr:['peux','peux','peut','pouvons','pouvez','peuvent'],fu:'pourr',im:'pouv',pp:'pu',ps:['put','purent']},
+ 'vouloir':{pr:['veux','veux','veut','voulons','voulez','veulent'],fu:'voudr',im:'voul',pp:'voulu',ps:['voulut','voulurent']},
+ 'voir':{pr:['vois','vois','voit','voyons','voyez','voient'],fu:'verr',im:'voy',pp:'vu',ps:['vit','virent'],ip:['vois','voyons','voyez']},
+};
+const ETRE_V1=['tomber','arriver','entrer','rester','monter'];
+const IMP_END=['ais','ais','ait','ions','iez','aient'],FUT_END=['ai','as','a','ons','ez','ont'],AVOIR_PR=IRR['avoir'].pr,ETRE_PR=IRR['être'].pr;
+function vConj(v,t,i){
+  const g2=V2.includes(v),ir=IRR[v],r=v.slice(0,-2),r2=v.slice(0,-1);
+  if(t==='pr'){if(ir)return ir.pr[i];if(g2)return [r2+'s',r2+'s',r2+'t',r2+'ssons',r2+'ssez',r2+'ssent'][i];return r+['e','es','e','ons','ez','ent'][i]}
+  if(t==='fu'){if(ir)return ir.fu+FUT_END[i];if(g2)return v+FUT_END[i];return v+FUT_END[i]}
+  if(t==='co'){if(ir)return ir.fu+IMP_END[i];return v+IMP_END[i]}
+  if(t==='im'){if(ir)return (v==='voir'&&(i===3||i===4)?'voy':ir.im)+IMP_END[i];if(g2)return r2+'ss'+IMP_END[i];return r+IMP_END[i]}
+  if(t==='pc'){const pp=ir?ir.pp:g2?r2:r+'é';const etre=(ir&&ir.etre)||ETRE_V1.includes(v);if(etre){const agr=i>=3?'s':'';return ETRE_PR[i]+' '+pp+agr}return AVOIR_PR[i]+' '+pp}
+  if(t==='ps'){const pl=i===5;if(ir)return ir.ps[pl?1:0];if(g2)return pl?r2+'rent':r2+'t';return pl?r+'èrent':r+'a'}
+  if(t==='ip'){const k=i===1?0:i===3?1:2;if(ir)return ir.ip[k];if(g2)return [r2+'s',r2+'ssons',r2+'ssez'][k];return [r+'e',r+'ons',r+'ez'][k]}}
+const TNAME={pr:'au présent',fu:'au futur',im:'à l\'imparfait',pc:'au passé composé',ps:'au passé simple',co:'au conditionnel présent',ip:'à l\'impératif'};
+function pron(i,form){const p=PRON[i];return i===0&&/^[aeiouéèêâîy]/.test(form)?"j'":p}
+function conjText(t,verbs,persons=[0,1,2,3,4,5]){const v=pick(verbs),i=pick(persons);const f=vConj(v,t,i);const p=pron(i,f);
+  const all=persons.map(k=>`${pron(k,vConj(v,t,k))}${pron(k,vConj(v,t,k)).endsWith("'")?'':' '}${vConj(v,t,k)}`).join(', ');
+  return {kind:'text',prompt:`${p}${p.endsWith("'")?'':' '}……… <span style="color:var(--c)">(${v})</span><small>Écris le verbe ${TNAME[t]}.</small>`,answer:f,tip:`${cap1(v)} ${TNAME[t]} : ${all}.`}}
+function conjChoice(t,verbs,persons=[0,1,2,3,4,5]){const v=pick(verbs),i=pick(persons);const f=vConj(v,t,i);const p=pron(i,f);
+  const others=[...new Set(['pr','fu','im','pc','co'].filter(x=>x!==t).map(x=>vConj(v,x,i)))].filter(x=>x!==f);const bad=shuffle(others).slice(0,2);
+  return choice(`${p}${p.endsWith("'")?'':' '}……… <span style="color:var(--c)">(${v}, ${TNAME[t]})</span>`,f,bad,`${cap1(v)} ${TNAME[t]} avec « ${PRON[i]} » : ${f}.`)}
+function tenseRecog(tenses,verbs){let v,i,t,f;for(let k=0;k<50;k++){v=pick(verbs);t=pick(tenses);i=t==='ps'?pick([2,5]):R(0,5);f=vConj(v,t,i);if(tenses.every(x=>x===t||vConj(v,x,i)!==f))break}const p=pron(i,f);
+  const names={pr:'présent',fu:'futur',im:'imparfait',pc:'passé composé',ps:'passé simple',co:'conditionnel'};
+  return choice(`${p}${p.endsWith("'")?'':' '}${f}<small>À quel temps est le verbe ?</small>`,names[t],shuffle(tenses.filter(x=>x!==t).map(x=>names[x])).slice(0,2),
+   {pr:'Le présent dit ce qui se passe maintenant.',fu:'Le futur dit ce qui va se passer plus tard : on entend souvent « r » avant la terminaison.',im:'L\'imparfait raconte le passé : terminaisons -ais, -ais, -ait, -ions, -iez, -aient.',pc:'Le passé composé a deux mots : avoir ou être + le participe passé.',ps:'Le passé simple sert dans les histoires : il chanta, ils chantèrent.',co:'Le conditionnel : radical du futur + terminaisons de l\'imparfait (je chanterais).'}[t])}
+/* --- CP --- */
+const CP_SONS=[['ou',[],['loup','hibou','poule','roue','mouton'],['lune','lit','vélo','sac','pile']],
+ ['on',[],['mouton','ballon','bonbon','maison','pont'],['lune','tasse','vélo','pile','rue']],
+ ['an',[],['maman','enfant','dent','banc','orange'],['lit','moto','vélo','pile','rose']],
+ ['in',[],['lapin','sapin','main','pain','dinde'],['moto','lune','sac','rue','tasse']],
+ ['oi',[],['roi','poisson','étoile','noix','voiture'],['vélo','lune','tasse','pile','sac']],
+ ['ch',[],['chat','vache','cheval','niche','chemise'],['vélo','lune','sac','tapis','rose']],
+ ['é',[],['vélo','bébé','été','café','école'],['lune','sac','pile','moto','rue']],
+ ['eu',[],['feu','jeu','bleu','fleur','cheveu'],['lit','sac','moto','tasse','rue']],
+ ['gn',[],['montagne','araignée','ligne','peigne','champignon'],['vélo','sac','moto','tasse','pile']]];
+const CP_SYL=[['chat',1],['lit',1],['pain',1],['loup',1],['lapin',2],['ballon',2],['gâteau',2],['vélo',2],['cadeau',2],['moto',2],['papillon',3],['ananas',3],['kangourou',3],['domino',3],['chocolat',3],['éléphant',3],['ordinateur',4],['télévision',4]];
+const CP_MOTS=[['🐱','chat',['char','chut']],['🐶','chien',['chine','chaine']],['🐟','poisson',['poison','boisson']],['🍎','pomme',['paume','poule']],['🚲','vélo',['vélos','véla']],['🌙','lune',['lame','lune? non']],['🏠','maison',['raison','saison']],['⚽','ballon',['salon','balle']],['🐰','lapin',['sapin','lutin']],['🌳','arbre',['arche','ombre']],['🍌','banane',['bonbon','panne']],['🐴','cheval',['cheveu','chemin']],['🦁','lion',['lit','lien']],['🎂','gâteau',['bateau','râteau']],['⭐','étoile',['toile','école']],['🐸','grenouille',['nouille','fenouil']]].map(([e,w,b])=>[e,w,b.filter(x=>!x.includes('?'))]);
+CP_MOTS.forEach(m=>{if(m[2].length<2)m[2].push(pick(['tasse','rue','pile'].filter(x=>x!==m[1])))});
+const THEMES_CP=[
+{id:'cp_nombres',g:'maths',name:'Les nombres jusqu\'à 100',ex:'compter, dizaines, comparer',c:'#2F6FDB',ic:'123',gen:[
+ ()=>{const n=R(3,20);return num('Combien y a-t-il de points ?',n,`Je compte en touchant chaque point : il y en a ${n}. Astuce : une ligne pleine fait 5.`,{vis:dots(n)})},
+ ()=>{const d=R(1,9),u=R(0,9);return num('Quel nombre est représenté ?',d*10+u,`${d} barre${d>1?'s':''} de 10 et ${u} cube${u>1?'s':''} : ${d} dizaine${d>1?'s':''} et ${u} unité${u>1?'s':''}, c'est ${d*10+u}.`,{vis:blocks(0,d,u).replace(LEGEND,'')})},
+ ()=>{const a=R(1,99);let b=a+pick([-10,-1,1,10,R(-20,20)]);if(b<0||b>100||b===a)b=Math.min(100,a+3);return cmpQ(a,b,null,null,`Je regarde d'abord les dizaines, puis les unités : ${a} ${a<b?'<':'>'} ${b}.`)},
+ ()=>{const n=R(1,98),s=pick([1,-1]);return num(s>0?`Quel nombre vient juste après ${n} ?`:`Quel nombre vient juste avant ${n+1} ?`,s>0?n+1:n,s>0?`Après ${n}, je compte un de plus : ${n+1}.`:`Avant ${n+1}, je compte un de moins : ${n}.`)},
+ ()=>{const d=R(1,9),u=R(0,9);return num(`${d} dizaines et ${u} unités, c'est quel nombre ?`,d*10+u,`${d} dizaines = ${d*10}, plus ${u} : ${d*10+u}.`)},
+ ()=>{const n=R(11,99);return num(`Dans ${n}, combien y a-t-il de dizaines ?`,Math.floor(n/10),`${n}, c'est ${Math.floor(n/10)} dizaines et ${n%10} unités.`)},
+]},
+{id:'cp_calcul',g:'maths',name:'Additions et soustractions',ex:'7 + 3, 15 − 4',c:'#D9701A',ic:'+',gen:[
+ ()=>{const a=R(1,9),b=R(1,10-a);return num(`${a} + ${b} = ?`,a+b,`Je pars de ${a} et j'avance de ${b} : ${a+b}.`,{vis:dots(a,'#E04A6B')+' '+dots(b,'#2F6FDB')})},
+ ()=>{const a=R(1,9);return num(`${a} + ? = 10`,10-a,`Les amis de 10 : ${a} + ${10-a} = 10.`)},
+ ()=>{const a=R(2,10),b=R(1,a);return num(`${a} − ${b} = ?`,a-b,`J'ai ${a}, j'en enlève ${b} : il en reste ${a-b}.`)},
+ ()=>{const a=R(10,15),b=R(2,9);return num(`${a} + ${b} = ?`,a+b,a%10+b>=10?`${a} + ${10-a%10} = ${a+10-a%10}, puis + ${b-(10-a%10)} = ${a+b}.`:`${a%10} + ${b} = ${a%10+b}, donc ${a} + ${b} = ${a+b}.`)},
+ ()=>{const a=R(11,19),b=R(1,a%10||1);return num(`${a} − ${b} = ?`,a-b,`J'enlève ${b} aux unités : ${a%10} − ${b} = ${a%10-b}. Donc ${a-b}.`)},
+ ()=>{const n=R(1,10);return num(`Le double de ${n} = ?`,2*n,`Le double, c'est ${n} + ${n} = ${2*n}.`)},
+ ()=>{const a=R(1,8)*10+R(0,9);return num(`${a} + 10 = ?`,a+10,`Ajouter 10, c'est ajouter une dizaine : ${a} + 10 = ${a+10}.`)},
+]},
+{id:'cp_problemes',g:'maths',name:'Petits problèmes',ex:'billes, bonbons, voitures',c:'#3049D9',ic:'?',gen:[
+ ()=>{const n=pick(NAMES),a=R(2,9),b=R(1,9);return num(`${n} a ${a} billes. On lui en donne ${b}. Combien de billes a-t-${GIRLS.has(n)?'elle':'il'} maintenant ?`,a+b,`On lui en donne, donc ça augmente : ${a} + ${b} = ${a+b}.`)},
+ ()=>{const n=pick(NAMES),a=R(5,15),b=R(1,a-1);return num(`${n} a ${a} bonbons. ${GIRLS.has(n)?'Elle':'Il'} en mange ${b}. Combien en reste-t-il ?`,a-b,`Il en mange, donc ça diminue : ${a} − ${b} = ${a-b}.`)},
+ ()=>{const a=R(2,6),b=R(2,6);return num(`Dans le garage, il y a ${a} voitures rouges et ${b} voitures bleues. Combien de voitures en tout ?`,a+b,`En tout : ${a} + ${b} = ${a+b}.`)},
+]},
+{id:'cp_heure',g:'maths',name:'L\'heure et la monnaie',ex:'3 h, pièces et billets',c:'#7E58C2',ic:'h',gen:[
+ ()=>{const h=R(1,12);return choice('Quelle heure est-il ?',`${h} h`,shuffle([...new Set([`${h%12+1} h`,`${(h+5)%12+1} h`,`12 h`])].filter(x=>x!==`${h} h`)).slice(0,2),`La grande aiguille bleue est sur le 12 : c'est une heure pile. La petite aiguille rouge montre ${h} : il est ${h} h.`,{vis:clockSVG(h,0)})},
+ ()=>{const items=shuffle([pick([1,2]),pick([1,2]),pick([5,10])]);const s=items.reduce((a,b)=>a+b,0);return num("Combien d'argent y a-t-il ?",s,`${items.join(' + ')} = ${s} €.`,{vis:money(items),suffix:'€'})},
+ ()=>{const p=R(2,9);return num(`Un livre coûte ${p} €. Je paie avec un billet de 10 €. Combien me rend-on ?`,10-p,`De ${p} pour aller à 10, il manque ${10-p} : on me rend ${10-p} €.`,{suffix:'€'})},
+ bank([['Quel jour vient après lundi ?','mardi',['dimanche','jeudi'],'Lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche.'],['Quel jour vient après vendredi ?','samedi',['jeudi','lundi'],'… jeudi, vendredi, samedi, dimanche.'],['Quel jour vient avant mercredi ?','mardi',['jeudi','lundi'],'Lundi, mardi, mercredi…'],['Combien y a-t-il de jours dans une semaine ?','7',['5','10'],'Lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche : 7 jours.']]),
+]},
+{id:'cp_formes',g:'maths',name:'Les formes',ex:'carré, triangle, rond',c:'#9A6B00',ic:'△',gen:[
+ ()=>{const k=pick(['tri','car','rec']);const nm={tri:'un triangle',car:'un carré',rec:'un rectangle'}[k];return choice('Comment s\'appelle cette forme ?',nm,['un triangle','un carré','un rectangle','un rond'].filter(x=>x!==nm).slice(0,2),{tri:'Un triangle a 3 côtés.',car:'Un carré a 4 côtés tous pareils.',rec:'Un rectangle a 4 côtés : 2 longs et 2 courts.'}[k],{vis:shapeSVG(k)})},
+ ()=>{const k=pick(['tri','car','rec']);const n=k==='tri'?3:4;return num('Combien de côtés a cette forme ?',n,`Je compte les côtés : ${n}.`,{vis:shapeSVG(k)})},
+ bank([['Quelle forme n\'a pas de côtés ?','le rond',['le carré','le triangle'],'Le rond (le cercle) est tout arrondi : il n\'a pas de côtés.'],['Quelle forme a 3 côtés ?','le triangle',['le carré','le rond'],'Tri veut dire trois : le triangle a 3 côtés.']]),
+]},
+{id:'cp_sons',g:'fr',name:'Les sons',ex:'ou, on, an, in, ch…',c:'#B8452E',ic:'ou',gen:[
+ ()=>{const [son,,yes,no]=pick(CP_SONS);const g=pick(yes);return choice(`Quel mot contient le son « ${son} » ?`,g,shuffle(no).slice(0,2),`Dans « ${g} », on entend « ${son} ». Dis le mot doucement.`)},
+ ()=>{const [son,,yes,no]=pick(CP_SONS);const g=pick(no);return choice(`Quel mot n'a PAS le son « ${son} » ?`,g,shuffle(yes).slice(0,2),`« ${g} » n'a pas le son « ${son} ». Les autres oui : ${yes.slice(0,3).join(', ')}.`)},
+]},
+{id:'cp_syllabes',g:'fr',name:'Les syllabes',ex:'pa-pi-llon',c:'#C26A1B',ic:'pa',gen:[
+ ()=>{const [w,n]=pick(CP_SYL);return num(`Combien de syllabes dans « ${w} » ?`,n,`Je tape dans mes mains pour chaque morceau du mot : ${n} syllabe${n>1?'s':''}.`)},
+ ()=>{const p=pick([['pa','pi','llon','papillon'],['la','pin','','lapin'],['ba','llon','','ballon'],['vé','lo','','vélo'],['mo','to','','moto'],['ca','deau','','cadeau'],['cho','co','lat','chocolat'],['do','mi','no','domino']]);const w=p[3];const shown=[p[0],p[1],p[2]].filter(Boolean).join(' - ');return choice(`${shown}<small>Quel mot est-ce ?</small>`,w,shuffle(['papillon','lapin','ballon','vélo','moto','cadeau','chocolat','domino'].filter(x=>x!==w)).slice(0,2),`J'assemble les syllabes : ${shown} → ${w}.`)},
+]},
+{id:'cp_mots',g:'fr',name:'Lire des mots',ex:'🐱 chat',c:'#8E3F9E',ic:'Aa',gen:[
+ ()=>{const [e,w,b]=pick(CP_MOTS);return choice(`Quel est le bon mot ?`,w,b.slice(0,2),`C'est « ${w} ». Lis bien chaque lettre.`,{vis:`<div style="font-size:72px;line-height:1">${e}</div>`})},
+ ()=>{const [e,w]=pick(CP_MOTS);const bad=shuffle(CP_MOTS.filter(x=>x[1]!==w)).slice(0,2).map(x=>x[0]);return choice(`Quelle image va avec le mot <b>${w}</b> ?`,e,bad,`« ${w} » : ${e}.`)},
+ ()=>{const p=pick([['Le chat ……… du lait.','boit',['court','vole']],['L\'oiseau ……… dans le ciel.','vole',['nage','boit']],['Le poisson ……… dans l\'eau.','nage',['vole','dort']],['Je ……… mon livre.','lis',['bois','nage']],['Le bébé ……… dans son lit.','dort',['vole','nage']]]);return choice(`${p[0]}<small>Quel mot va dans la phrase ?</small>`,p[1],p[2],`${p[0].replace('………',p[1])} La phrase a du sens.`)},
+]},
+];
+/* --- CE2 --- */
+const NAT=[['Le petit chat dort.',[['Le','déterminant'],['petit','adjectif'],['chat','nom'],['dort','verbe']]],
+ ['Une grande maison brille.',[['Une','déterminant'],['grande','adjectif'],['maison','nom'],['brille','verbe']]],
+ ['Mon frère mange une pomme rouge.',[['Mon','déterminant'],['frère','nom'],['mange','verbe'],['pomme','nom'],['rouge','adjectif']]],
+ ['Les enfants jouent dans la cour.',[['Les','déterminant'],['enfants','nom'],['jouent','verbe'],['cour','nom']]],
+ ['Ce gros chien aboie.',[['Ce','déterminant'],['gros','adjectif'],['chien','nom'],['aboie','verbe']]],
+ ['La maîtresse raconte une belle histoire.',[['La','déterminant'],['maîtresse','nom'],['raconte','verbe'],['belle','adjectif'],['histoire','nom']]],
+ ['Ma sœur dessine un joli bateau.',[['Ma','déterminant'],['sœur','nom'],['dessine','verbe'],['joli','adjectif'],['bateau','nom']]]];
+const NAT_TIP={nom:'Un nom désigne une personne, un animal ou une chose. On peut mettre « le », « la » ou « un » devant.',verbe:'Le verbe dit l\'action ; il change quand on change le temps (hier, demain).',adjectif:'L\'adjectif dit comment est le nom (petit, rouge, joli…).',déterminant:'Le déterminant est le petit mot devant le nom (le, la, un, une, mon, ce…).',adverbe:'L\'adverbe précise le verbe : vite, doucement, souvent… Il ne change jamais.','pronom':'Le pronom remplace un nom : il, elle, nous, ils…'};
+const ACC=[['petit','chat',0],['grand','arbre',0],['joli','bateau',0],['vert','crayon',1],['noir','chien',1],['rond','ballon',1],['beau','gâteau',0],['long','train',0],['bleu','vélo',1],['gentil','garçon',0]];
+const plS=w=>/(eau|eu)$/.test(w)?w+'x':/[sxz]$/.test(w)?w:w+'s';
+const FEM=[['petit','petite'],['grand','grande'],['gentil','gentille'],['beau','belle'],['blanc','blanche'],['gros','grosse'],['heureux','heureuse'],['sportif','sportive'],['vert','verte'],['fort','forte'],['joyeux','joyeuse'],['nouveau','nouvelle']];
+const HOMO_CE2=[['Il ……… un vélo rouge.','a',['à'],'On peut dire « il avait » : c\'est « a » (le verbe avoir).'],['Je vais ……… l\'école.','à',['a'],'On ne peut pas dire « avait » : c\'est « à ».'],['Léa ……… faim.','a',['à'],'Léa avait faim : c\'est « a ».'],['Il habite ……… Paris.','à',['a'],'On ne peut pas dire « avait » : c\'est « à ».'],
+ ['Le ciel ……… bleu.','est',['et'],'On peut dire « était » : c\'est « est » (le verbe être).'],['Tom ……… Léa jouent.','et',['est'],'On peut dire « et puis » : c\'est « et ».'],['Ma sœur ……… malade.','est',['et'],'Ma sœur était malade : c\'est « est ».'],['J\'aime les pommes ……… les poires.','et',['est'],'On peut dire « et puis » : c\'est « et ».'],
+ ['Ils ……… partis.','sont',['son'],'On peut dire « étaient » : c\'est « sont ».'],['Il prend ……… cartable.','son',['sont'],'On peut dire « mon cartable » : c\'est « son ».'],['Les chats ……… gris.','sont',['son'],'Les chats étaient gris : c\'est « sont ».'],['Elle range ……… vélo.','son',['sont'],'On peut dire « mon vélo » : c\'est « son ».'],
+ ['Ils ……… faim.','ont',['on'],'On peut dire « avaient » : c\'est « ont ».'],['……… va au parc.','On',['Ont'],'On peut dire « il va au parc » : c\'est « on ».'],['Les élèves ……… fini.','ont',['on'],'Les élèves avaient fini : c\'est « ont ».'],['Demain, ……… part en vacances.','on',['ont'],'On peut dire « il part » : c\'est « on ».']];
+const THEMES_CE2=[
+{id:'ce2_nombres',g:'maths',name:'Les nombres jusqu\'à 10 000',ex:'4 527 = 4 000 + 500 + 20 + 7',c:'#2F6FDB',ic:'1000',gen:[
+ ()=>{const m=R(1,9),c=R(0,9),d=R(0,9),u=R(0,9),n=m*1000+c*100+d*10+u;const pl=(x,w)=>`${x} ${w}${x>1?'s':''}`;return num(`${pl(m,'millier')}, ${pl(c,'centaine')}, ${pl(d,'dizaine')} et ${pl(u,'unité')} = ?`,n,`${m*1000} + ${c*100} + ${d*10} + ${u} = ${fmtN(n)}.`)},
+ ()=>{const n=R(1000,9999),k=pick([0,1,2,3]);const nm=['unités','dizaines','centaines','milliers'][k];const dg=Math.floor(n/10**k)%10;return num(`Dans ${fmtN(n)}, quel est le chiffre des ${nm} ?`,dg,`${fmtN(n)} : ${Math.floor(n/1000)} milliers, ${Math.floor(n/100)%10} centaines, ${Math.floor(n/10)%10} dizaines, ${n%10} unités.`)},
+ ()=>{const a=R(1000,9999);let b=a+pick([-1000,-100,-10,10,100,1000,R(-500,500)]);if(b<1000||b>9999||b===a)b=a<9000?a+1000:a-1000;return cmpQ(a,b,null,null,`Je compare d'abord les milliers, puis les centaines, les dizaines et les unités : ${fmtN(a)} ${a<b?'<':'>'} ${fmtN(b)}.`)},
+ ()=>{const n=R(1000,8999),s=pick([1000,100,10]);return num(`${fmtN(n)} + ${s} = ?`,n+s,`Ajouter ${s}, c'est ajouter 1 ${s===1000?'millier':s===100?'centaine':'dizaine'} : ${fmtN(n+s)}.`)},
+ ()=>{const n=R(1001,9999);const g=frBig(n);const b1=frBig(n+100<=9999?n+100:n-100),b2=frBig(Math.floor(n/1000)*1000+(n%100)),b3=frBig(n%10<9?n+1:n-1);return choice(`Comment écrit-on ${fmtN(n)} en lettres ?`,g,[...new Set([b1,b2,b3])].filter(x=>x!==g).slice(0,2),`On met des traits d'union partout. « Mille » ne prend jamais de s.`)},
+ ()=>{const n=R(1000,9999);return num(`Combien y a-t-il de centaines en tout dans ${fmtN(n)} ?`,Math.floor(n/100),`${fmtN(n)} = ${Math.floor(n/100)} centaines et ${n%100} unités.`)},
+]},
+{id:'ce2_calcul',g:'maths',name:'Calcul mental et tables',ex:'7 × 8, 36 + ? = 100',c:'#D9701A',ic:'×',gen:[
+ ()=>{const a=R(2,9),b=R(2,10);return num(`${a} × ${b} = ?`,a*b,`Table de ${a} : ${Array.from({length:b},(_,i)=>(i+1)*a).join(', ')}. Donc ${a} × ${b} = ${a*b}.`)},
+ ()=>{const a=R(2,9),b=R(2,9);return num(`${a} × ? = ${a*b}`,b,`Je cherche dans la table de ${a} : ${a} × ${b} = ${a*b}.`)},
+ ()=>{const n=R(2,99),k=pick([10,100]);return num(`${n} × ${k} = ?`,n*k,`Multiplier par ${k}, c'est ajouter ${k===10?'un zéro':'deux zéros'} : ${fmtN(n*k)}.`)},
+ ()=>{const n=R(11,89);return num(`${n} + ? = 100`,100-n,`De ${n} à ${n+10-n%10}, il faut ${10-n%10}. De ${n+10-n%10} à 100, il faut ${100-(n+10-n%10)}. Total : ${100-n}.`)},
+ ()=>{const n=R(11,99);return num(`Le double de ${n} = ?`,2*n,`Double de ${n-n%10} = ${2*(n-n%10)}, double de ${n%10} = ${2*(n%10)}. Total : ${2*n}.`)},
+ ()=>{const n=R(6,50)*2;return num(`La moitié de ${n} = ?`,n/2,`${n/2} + ${n/2} = ${n}, donc la moitié de ${n} est ${n/2}.`)},
+]},
+{id:'ce2_ops',g:'maths',name:'Opérations posées',ex:'3 456 + 2 789, 47 × 6',c:'#C0367A',ic:'±',gen:[
+ ()=>{const a=R(1000,5999),b=R(1000,3999);return num('Calcule.',a+b,explainAddN(a,b),{vis:col(a,b,'+')})},
+ ()=>{const a=R(3000,9999),b=R(1000,a-500);return num('Calcule.',a-b,explainSubN(a,b),{vis:col(a,b,'−')})},
+ ()=>{const a=R(12,99),b=R(2,9);return num('Calcule.',a*b,explainMul(a,b),{vis:col(a,b,'×')})},
+ ()=>{const a=R(102,399),b=R(2,5);return num('Calcule.',a*b,explainMul(a,b),{vis:col(a,b,'×')})},
+]},
+{id:'ce2_division',g:'maths',name:'Partager et diviser',ex:'24 bonbons pour 4 enfants',c:'#0E8A8A',ic:'÷',gen:[
+ ()=>{const k=R(2,9),q=R(2,9);const thing=pick(['bonbons','billes','images','gâteaux']);return num(`On partage ${k*q} ${thing} entre ${k} enfants. Combien chacun en reçoit-il ?`,q,`Je cherche ${k} × ? = ${k*q}. Comme ${k} × ${q} = ${k*q}, chacun reçoit ${q} ${thing}.`)},
+ ()=>{const k=R(2,9),q=R(2,9),r=R(1,k-1);return twoNum(`On range ${k*q+r} œufs dans des boîtes de ${k}. Combien de boîtes pleines ? Combien d'œufs restent ?`,q,r,['boîtes et il reste','œufs'],`${k} × ${q} = ${k*q}. ${k*q+r} − ${k*q} = ${r}. Donc ${q} boîtes pleines et ${r} œuf${r>1?'s':''} en trop (${r} < ${k}).`)},
+ ()=>{const k=R(2,9),q=R(2,10);return num(`Dans ${k*q}, combien de fois ${k} ?`,q,`${k} × ${q} = ${k*q}, donc il y a ${q} fois ${k} dans ${k*q}.`)},
+]},
+{id:'ce2_heure',g:'maths',name:'L\'heure et les durées',ex:'8 h 25, durée en minutes',c:'#7E58C2',ic:'h',gen:[
+ ()=>{const h=R(1,12),m=R(1,11)*5;const g=`${h} h ${String(m).padStart(2,'0')}`;const bad=[`${h} h ${String(((m/5)%12)||12).padStart(2,'0')}`,`${h%12+1} h ${String(m).padStart(2,'0')}`,`${h} h ${String((m+30)%60).padStart(2,'0')}`].filter(x=>x!==g);return choice('Quelle heure est-il ?',g,[...new Set(bad)].slice(0,2),`La petite aiguille rouge est entre ${h} et ${h%12+1} : il est ${h} h passées. La grande aiguille bleue montre ${m/5} : ${m/5} × 5 = ${m} minutes.`,{vis:clockSVG(h,m)})},
+ ()=>{const h=R(8,17),m1=R(0,5)*5,d=R(1,(55-m1)/5)*5;return num(`Un dessin animé commence à ${h} h ${String(m1).padStart(2,'0')} et dure ${d} minutes. À quelle heure finit-il ? (écris seulement les minutes après ${h} h)`,m1+d,`${m1} + ${d} = ${m1+d} minutes : il finit à ${h} h ${m1+d}.`,{suffix:'min'})},
+ ()=>{const h=R(1,3),m=R(1,11)*5;return num(`${h} h ${m} min = ? minutes`,h*60+m,`1 h = 60 min, donc ${h} h = ${h*60} min. ${h*60} + ${m} = ${h*60+m} minutes.`,{suffix:'min'})},
+ ()=>{const h=R(8,15),a=R(0,3)*15,d=R(1,2)*60+R(0,3)*15;const e=h*60+a+d;return twoNum(`Je pars à ${h} h ${String(a).padStart(2,'0')}. J'arrive à ${Math.floor(e/60)} h ${String(e%60).padStart(2,'0')}. Combien de temps a duré le trajet ?`,Math.floor(d/60),d%60,['h','min'],`De ${h} h ${String(a).padStart(2,'0')} à ${Math.floor(e/60)} h ${String(e%60).padStart(2,'0')} : ${Math.floor(d/60)} h et ${d%60} min.`)},
+ bank([['1 heure = ? minutes','60',['100','30'],'Il faut 60 minutes pour faire une heure.'],['1 minute = ? secondes','60',['100','10'],'1 minute = 60 secondes.'],['Un quart d\'heure = ?','15 minutes',['25 minutes','10 minutes'],'60 ÷ 4 = 15 : un quart d\'heure, c\'est 15 minutes.'],['Une journée = ?','24 heures',['12 heures','60 heures'],'Une journée entière dure 24 heures.']]),
+]},
+{id:'ce2_mesures',g:'maths',name:'Mesures',ex:'km, m, cm, kg, g, L',c:'#9B3FB5',ic:'m',gen:[
+ ()=>{const k=R(1,9);return num(`${k} km = ? m`,k*1000,`1 km = 1 000 m, donc ${k} km = ${fmtN(k*1000)} m.`)},
+ ()=>{const k=R(1,9);return num(`${k} kg = ? g`,k*1000,`1 kg = 1 000 g, donc ${k} kg = ${fmtN(k*1000)} g.`)},
+ ()=>{const k=R(1,9);return num(`${k} cm = ? mm`,k*10,`1 cm = 10 mm, donc ${k} cm = ${k*10} mm.`)},
+ ()=>{const k=R(1,9);return num(`${k} L = ? cL`,k*100,`1 L = 100 cL, donc ${k} L = ${k*100} cL.`)},
+ ()=>{const L=R(3,15),l=R(2,L-1);return num(`Un rectangle mesure ${L} cm de long et ${l} cm de large. Quel est son périmètre ?`,2*(L+l),`Le périmètre, c'est le tour : ${L} + ${l} + ${L} + ${l} = ${2*(L+l)} cm.`,{suffix:'cm'})},
+ ()=>{const c=R(2,12);return num(`Un carré a des côtés de ${c} cm. Quel est son périmètre ?`,4*c,`4 côtés de ${c} cm : 4 × ${c} = ${4*c} cm.`,{suffix:'cm'})},
+ ()=>{const a=R(1,4)*1000+R(1,9)*100,b=R(1,4)*1000+R(1,9)*100;return cmpQ(a,b,`${fmtN(a)} g`,`${Math.floor(b/1000)} kg ${b%1000} g`,`Même unité : ${Math.floor(b/1000)} kg ${b%1000} g = ${fmtN(b)} g. Donc ${fmtN(a)} g ${a<b?'<':a>b?'>':'='} ${fmtN(b)} g.`)},
+]},
+{id:'ce2_fractions',g:'maths',name:'Les fractions',ex:'1/2, 1/4, 3/4',c:'#23913F',ic:'½',gen:[
+ ()=>{const n=pick([2,3,4,5,6,8]),k=R(1,n-1);const g=`${k}/${n}`;const bad=[...new Set([`${n}/${k}`,`${k}/${n+1}`,`${n-k}/${n}`])].filter(x=>x!==g).slice(0,2);return choice('Quelle fraction de la bande est coloriée ?',g,bad,`La bande est partagée en ${n} parts égales (en bas). ${k} sont coloriées (en haut) : ${k}/${n}.`,{vis:fracSVG(k,n)})},
+ ()=>{const n=R(2,12)*2;return num(`La moitié de ${n} = ?`,n/2,`La moitié, c'est partager en 2 : ${n} ÷ 2 = ${n/2}.`)},
+ ()=>{const n=R(2,10)*4;return num(`Le quart de ${n} = ?`,n/4,`Le quart, c'est partager en 4 : ${n} ÷ 4 = ${n/4}.`)},
+ bank([['Quelle fraction est la plus grande ?','1/2',['1/4','1/3'],'Plus on partage en beaucoup de parts, plus chaque part est petite : 1/2 > 1/3 > 1/4.'],['Combien de quarts dans une unité ?','4',['2','10'],'4 quarts font une unité : 4/4 = 1.'],['Combien de demis dans une unité ?','2',['4','1'],'2 demis font une unité : 2/2 = 1.']]),
+]},
+{id:'ce2_problemes',g:'maths',name:'Problèmes',ex:'plusieurs étapes',c:'#3049D9',ic:'?',gen:[
+ ()=>{const k=R(3,9),p=R(4,12);return num(`Une boîte contient ${p} crayons. Combien de crayons dans ${k} boîtes ?`,k*p,`${k} boîtes de ${p} : ${k} × ${p} = ${k*p} crayons.`)},
+ ()=>{const a=R(120,480),b=R(30,200),c=R(20,150);return num(`Une bibliothèque a ${a} livres. Elle en achète ${b}, puis en donne ${c}. Combien de livres a-t-elle maintenant ?`,a+b-c,`Étape 1 : ${a} + ${b} = ${a+b}. Étape 2 : ${a+b} − ${c} = ${a+b-c}.`)},
+ ()=>{const p=R(3,9),q=R(2,5),m=p*q<20?pick([20,50]):50;return num(`J'achète ${q} cahiers à ${p} €. Je paie avec ${m} €. Combien me rend-on ?`,m-p*q,`Prix : ${q} × ${p} = ${p*q} €. Rendu : ${m} − ${p*q} = ${m-p*q} €.`,{suffix:'€'})},
+ ()=>{const a=R(80,300),b=R(20,a-30);return num(`Une corde verte mesure ${a} cm et une corde bleue ${b} cm. Quelle est la différence de longueur ?`,a-b,`${a} − ${b} = ${a-b} cm.`,{suffix:'cm'})},
+]},
+{id:'ce2_conjugaison',g:'fr',name:'Conjugaison',ex:'présent, futur, imparfait',c:'#D63C5E',ic:'Aa',gen:[
+ ()=>conjText('pr',[...V1.slice(0,12),'finir','choisir','grandir','aller','faire','dire','venir','prendre','être','avoir']),
+ ()=>conjText('fu',[...V1.slice(0,12),'être','avoir','aller','faire']),
+ ()=>conjText('im',[...V1.slice(0,12),'être','avoir','finir']),
+ ()=>conjChoice(pick(['pr','fu','im']),[...V1.slice(0,12),'être','avoir','aller']),
+ ()=>tenseRecog(['pr','fu','im'],[...V1.slice(0,12),'être','avoir']),
+]},
+{id:'ce2_grammaire',g:'fr',name:'Grammaire',ex:'nom, verbe, adjectif, accords',c:'#8E3F9E',ic:'S V',gen:[
+ ()=>{const [s,ws]=pick(NAT);const [w,n]=pick(ws);return choice(`${s}<small>Quelle est la nature du mot « ${w} » ?</small>`,n,shuffle(['nom','verbe','adjectif','déterminant'].filter(x=>x!==n)).slice(0,2),NAT_TIP[n])},
+ ()=>{const [a,n,after]=pick(ACC);const gp=(x,y)=>after?`les ${y} ${x}`:`les ${x} ${y}`;const g=gp(plS(a),plS(n));return choice('Quel groupe est bien accordé ?',g,[gp(a,plS(n)),gp(plS(a),n)],`Au pluriel, le nom et l'adjectif prennent un s${/(eau|eu)$/.test(a+n)?' (ou un x pour les mots en -eau et -eu)':''} : ${g}.`)},
+ ()=>{const [m,f]=pick(FEM);const bad=[...new Set([m,/x$/.test(m)?m.slice(0,-1)+'se':m+'e',/[sx]$/.test(m)?m+'e':m+'s'])].filter(x=>x!==f).slice(0,2);return choice(`un garçon ${m} → une fille ………`,f,bad,`Au féminin, ${m} devient ${f}.`)},
+ ()=>{const [s,sub,v,rest]=pick(GRAM_SV);return choice(`${s}<small>Quel est le sujet du verbe « ${v} » ?</small>`,sub,[v,rest],`Qui est-ce qui ${v} ? C'est « ${sub} » : c'est le sujet.`)},
+]},
+{id:'ce2_ortho',g:'fr',name:'Orthographe',ex:'a / à, et / est, son / sont',c:'#B8452E',ic:'ab',gen:[
+ ()=>{const [s,g,b,tip]=pick(HOMO_CE2);return choice(s,g,b,tip)},
+ ()=>{const [s,g,b,tip]=pick(HOMO_CE2);return choice(s,g,b,tip)},
+ ()=>{const [w,bad,ph]=pick(ORTHO_INV);return choice(`Quel mot est bien écrit ?<small>${ph.replace(w,'………')}</small>`,w,bad,`« ${w} » est un mot invariable : il s'écrit toujours de la même façon.`)},
+]},
+];
+/* --- CM1 / CM2 --- */
+const HOMO_CM=[['……… enfants jouent dans la cour.','Ces',['Ses','C\'est'],'On peut dire « cet enfant » au singulier : c\'est « ces » (démonstratif).'],['Il range ……… affaires.','ses',['ces','c\'est'],'On peut dire « son affaire » : ce sont les siennes, c\'est « ses ».'],['……… mon meilleur ami.','C\'est',['Ces','S\'est'],'On peut dire « cela est » : c\'est « c\'est ».'],['Il ……… blessé au genou.','s\'est',['c\'est','ces'],'Verbe « se blesser » : il s\'est blessé.'],
+ ['Tu veux du jus ……… de l\'eau ?','ou',['où'],'On peut dire « ou bien » : c\'est « ou » sans accent.'],['……… habites-tu ?','Où',['Ou'],'On parle d\'un lieu : c\'est « où » avec un accent.'],
+ ['Pose ton sac ………','là',['la','l\'a'],'On parle d\'un endroit : « là » avec un accent.'],['Il ……… vue hier.','l\'a',['la','là'],'On peut dire « il l\'avait vue » : c\'est « l\'a ».'],['Elle ferme ……… porte.','la',['là','l\'a'],'C\'est un déterminant devant le nom porte : « la ».'],
+ ['Il ……… lave les mains.','se',['ce'],'Verbe « se laver » : on peut dire « je me lave » : c\'est « se ».'],['……… livre est passionnant.','Ce',['Se'],'On peut dire « ce livre-ci » : c\'est « ce » (démonstratif).'],
+ ['Il ……… venir demain.','peut',['peu','peux'],'On peut dire « pouvait » : c\'est le verbe pouvoir, avec il → « peut ».'],['Je ……… t\'aider.','peux',['peu','peut'],'Verbe pouvoir avec je : « je peux ».'],['Il a mangé un ……… de pain.','peu',['peut','peux'],'« Un peu » veut dire une petite quantité : « peu ».'],
+ ['Je ……… donne un cadeau. (à mes amis)','leur',['leurs'],'Devant un verbe, « leur » (= à eux) ne prend jamais de s.'],['Ils prennent ……… vélos.','leurs',['leur'],'Devant un nom au pluriel, « leurs » prend un s.'],
+ ['……… il pleut, je prends mon parapluie.','Quand',['Quant','Qu\'en'],'On peut dire « lorsque » : c\'est « quand ».'],['……… à moi, je reste ici.','Quant',['Quand','Qu\'en'],'« Quant à » veut dire « pour ce qui est de ».']];
+const PP=[['Hier, j\'ai ………','mangé',['manger','mangeait'],'On peut remplacer par « vendu » : j\'ai vendu → c\'est le participe passé « é ».'],['Je vais ……… une pomme.','manger',['mangé','mangez'],'On peut remplacer par « vendre » : je vais vendre → infinitif « er ».'],['Il a ……… la porte.','fermé',['fermer','fermait'],'Il a vendu → participe passé : fermé.'],['Elle doit ……… ses devoirs.','terminer',['terminé','terminez'],'Elle doit vendre → infinitif : terminer.'],['Nous avons ……… le match.','gagné',['gagner','gagnez'],'Nous avons vendu → participe passé : gagné.'],['Tu peux ……… la fenêtre ?','fermer',['fermé','fermait'],'Tu peux vendre → infinitif : fermer.']];
+const PP_ETRE=[['Elle est ………. (partir)','partie',['parti','partis'],'Avec être, le participe s\'accorde avec le sujet : elle → partie (féminin).'],['Ils sont ………. (arriver)','arrivés',['arrivé','arrivées'],'Avec être, accord avec le sujet : ils → arrivés (masculin pluriel).'],['Les filles sont ………. (tomber)','tombées',['tombé','tombés'],'Les filles → féminin pluriel : tombées.'],['Mon frère est ………. (venir)','venu',['venue','venus'],'Mon frère → masculin singulier : venu.'],['Lina et Léa sont ………. (aller)','allées',['allés','allé'],'Lina et Léa → féminin pluriel : allées.']];
+const FONC=[['Le chat mange la souris.','la souris','COD','Le chat mange quoi ? la souris : c\'est le complément d\'objet direct (COD).'],['Léa regarde un film.','un film','COD','Léa regarde quoi ? un film : COD.'],['Tom parle à sa mère.','à sa mère','COI','Tom parle à qui ? à sa mère : il y a « à » : c\'est un complément d\'objet indirect (COI).'],['Je pense à mes vacances.','à mes vacances','COI','Je pense à quoi ? à mes vacances : COI.'],['Le soir, nous lisons.','Le soir','CC de temps','Quand ? le soir : complément circonstanciel de temps.'],['Les enfants jouent dans le jardin.','dans le jardin','CC de lieu','Où ? dans le jardin : complément circonstanciel de lieu.'],['Il court rapidement.','rapidement','CC de manière','Comment ? rapidement : complément circonstanciel de manière.'],['Demain, je partirai à Lyon.','à Lyon','CC de lieu','Où ? à Lyon : complément circonstanciel de lieu.'],['Ma tante arrive ce matin.','Ma tante','sujet','Qui est-ce qui arrive ? ma tante : c\'est le sujet.'],['Les oiseaux construisent un nid.','un nid','COD','Ils construisent quoi ? un nid : COD.']];
+const NAT_CM=[...NAT.map(([s,ws])=>[s,ws]),['Le chien court vite.',[['Le','déterminant'],['chien','nom'],['court','verbe'],['vite','adverbe']]],['Elle chante doucement.',[['Elle','pronom'],['chante','verbe'],['doucement','adverbe']]],['Nous lisons souvent des contes.',[['Nous','pronom'],['lisons','verbe'],['souvent','adverbe'],['contes','nom']]],['Ils regardent un film drôle.',[['Ils','pronom'],['regardent','verbe'],['film','nom'],['drôle','adjectif']]]];
+const PHR_TYPES=[['Quelle belle journée !','exclamative'],['Est-ce que tu viens ?','interrogative'],['Ferme la porte.','impérative'],['Le chat dort sur le canapé.','déclarative'],['Où est mon cahier ?','interrogative'],['Range ta chambre.','impérative'],['Comme il est grand !','exclamative'],['Il pleut depuis ce matin.','déclarative']];
+const GEOM_CM1=[['Un angle droit, c\'est comme…','le coin d\'une feuille',['la pointe d\'un crayon','le bord d\'une assiette'],'Le coin d\'une feuille forme un angle droit. On le vérifie avec l\'équerre.'],['Un angle plus petit qu\'un angle droit est…','aigu',['obtus','plat'],'Aigu = plus petit qu\'un angle droit. Obtus = plus grand.'],['Un angle plus grand qu\'un angle droit est…','obtus',['aigu','droit'],'Obtus = plus grand qu\'un angle droit.'],['Deux droites qui ne se croisent jamais sont…','parallèles',['perpendiculaires','sécantes'],'Les droites parallèles ne se croisent jamais, comme les rails d\'un train.'],['Deux droites qui se coupent en formant un angle droit sont…','perpendiculaires',['parallèles','égales'],'Perpendiculaires = elles se coupent à angle droit.'],['Quel quadrilatère a 4 côtés égaux et 4 angles droits ?','le carré',['le rectangle','le losange'],'Le carré : 4 côtés égaux ET 4 angles droits.'],['Quel quadrilatère a 4 côtés égaux mais pas forcément d\'angle droit ?','le losange',['le rectangle','le trapèze'],'Le losange a 4 côtés égaux.'],['Le segment qui va du centre d\'un cercle à son bord s\'appelle…','le rayon',['le diamètre','le côté'],'Le rayon va du centre au cercle. Le diamètre traverse tout le cercle en passant par le centre.'],['Combien de faces a un cube ?','6',['4','8'],'Un cube a 6 faces carrées, 12 arêtes et 8 sommets.'],['Avec quel outil trace-t-on un cercle ?','le compas',['l\'équerre','le rapporteur'],'On trace un cercle avec le compas.']];
+const GEOM_CM2=[...GEOM_CM1,['Un angle droit mesure…','90°',['180°','45°'],'L\'angle droit mesure 90 degrés.'],['Un angle plat mesure…','180°',['90°','360°'],'L\'angle plat mesure 180° : il forme une ligne droite.'],['La somme des angles d\'un triangle vaut…','180°',['90°','360°'],'Dans tout triangle, les trois angles font 180° au total.'],['Un triangle qui a deux côtés égaux est…','isocèle',['équilatéral','rectangle'],'Isocèle : 2 côtés égaux. Équilatéral : 3 côtés égaux.'],['Un triangle qui a trois côtés égaux est…','équilatéral',['isocèle','rectangle'],'Équilatéral : 3 côtés égaux et 3 angles de 60°.']];
+const THEMES_CM1=[
+{id:'cm1_nombres',g:'maths',name:'Les grands nombres',ex:'jusqu\'au milliard, arrondir',c:'#2F6FDB',ic:'1M',gen:[
+ ()=>{const n=R(10000,999999999);const k=pick(['millions','milliers']);const v=k==='millions'?Math.floor(n/1e6):Math.floor(n/1000)%1000;return num(`Dans ${fmtN(n)}, quel nombre forme la classe des ${k} ?`,v,`On sépare par groupes de 3 chiffres en partant de la droite : ${fmtN(n)}. La classe des ${k} est ${v}.`)},
+ ()=>{const n=R(100000,9999999);const k=pick([[3,'milliers'],[4,'dizaines de milliers'],[5,'centaines de milliers'],[2,'centaines']]);const d=Math.floor(n/10**k[0])%10;return num(`Dans ${fmtN(n)}, quel est le chiffre des ${k[1]} ?`,d,`${fmtN(n)} : je compte les rangs depuis la droite (unités, dizaines, centaines, milliers…). Le chiffre des ${k[1]} est ${d}.`)},
+ ()=>{const a=R(100000,999999);let b=a+pick([-100000,-10000,1000,10000,100000,R(-5000,5000)]);if(b<100000||b>999999||b===a)b=a<900000?a+100000:a-100000;return cmpQ(a,b,null,null,`Même nombre de chiffres : je compare de gauche à droite. ${fmtN(a)} ${a<b?'<':'>'} ${fmtN(b)}.`)},
+ ()=>{const n=R(1001,99999),p=pick([[100,'à la centaine'],[1000,'au millier']]);const r=Math.round(n/p[0])*p[0];return num(`Arrondis ${fmtN(n)} ${p[1]} près.`,r,`Je regarde le chiffre juste à droite : s'il est 5 ou plus, j'arrondis au-dessus. ${fmtN(n)} ≈ ${fmtN(r)}.`)},
+ ()=>{const m=R(1,9),k=R(0,999),u=R(0,999);const n=m*1e6+k*1000+u;return num(`${m} million${m>1?'s':''} ${k} mille ${u} = ?`,n,`${m} millions = ${fmtN(m*1e6)}, ${k} mille = ${fmtN(k*1000)}, plus ${u} : ${fmtN(n)}.`)},
+]},
+{id:'cm1_decimaux',g:'maths',name:'Nombres décimaux',ex:'3,25 : dixièmes et centièmes',c:'#23913F',ic:'0,1',gen:[
+ ()=>{const a=R(0,20),d=R(1,9);return num(`${a} + ${d}/10 = ?`,dec(a+d/10),`${d}/10, c'est ${d} dixième${d>1?'s':''} : ${a} + 0,${d} = ${D(a+d/10)}.`,{dec:1})},
+ ()=>{const a=R(1,9),c=R(1,99);return num(`${a} + ${c}/100 = ?`,dec(a+c/100),`${c}/100, c'est ${c} centième${c>1?'s':''} : 0,${String(c).padStart(2,'0')}. Donc ${D(a+c/100)}.`,{dec:1})},
+ ()=>{const x=dec(R(100,9999)/100);const k=pick([['dixièmes',1],['centièmes',2]]);const d=Math.round(x*10**k[1])%10;return num(`Dans ${D(x)}, quel est le chiffre des ${k[0]} ?`,d,`Après la virgule : le 1er chiffre est celui des dixièmes, le 2e celui des centièmes.`)},
+ ()=>{const a=dec(R(10,999)/100);let b=dec(R(10,999)/100);if(b===a)b=dec(a+0.1);return cmpQ(a,b,D(a),D(b),`Je compare la partie entière, puis les dixièmes, puis les centièmes. Astuce : ${D(a)} et ${D(b)} → j'écris le même nombre de chiffres après la virgule.`)},
+ ()=>{const a=dec(R(11,99)/10),b=dec(R(11,99)/10);return num(`${D(a)} + ${D(b)} = ?`,dec(a+b),`J'aligne les virgules : unités avec unités, dixièmes avec dixièmes. ${D(a)} + ${D(b)} = ${D(a+b)}.`,{dec:1})},
+ ()=>{const a=dec(R(50,99)/10),b=dec(R(11,49)/10);return num(`${D(a)} − ${D(b)} = ?`,dec(a-b),`J'aligne les virgules : ${D(a)} − ${D(b)} = ${D(a-b)}.`,{dec:1})},
+]},
+{id:'cm1_fractions',g:'maths',name:'Les fractions',ex:'3/4 de 20, 1/2 = 0,5',c:'#0E8A8A',ic:'¾',gen:[
+ ()=>{const n=pick([2,3,4,5,10]),k=R(1,n-1),q=R(2,10)*n;return num(`Combien font ${k}/${n} de ${q} ?`,q/n*k,`1/${n} de ${q} = ${q} ÷ ${n} = ${q/n}. Donc ${k}/${n} = ${k} × ${q/n} = ${q/n*k}.`)},
+ ()=>{const n=R(3,10),a=R(1,n),b=R(1,n);return cmpQ(a,b,`${a}/${n}`,`${b}/${n}`,`Même dénominateur : je compare les numérateurs. ${a}/${n} ${a<b?'<':a>b?'>':'='} ${b}/${n}.`)},
+ bank([['1/2 = ?','0,5',['0,2','1,2'],'1/2 = 5/10 = 0,5.'],['1/4 = ?','0,25',['0,4','1,4'],'1/4 = 25/100 = 0,25.'],['3/4 = ?','0,75',['0,34','3,4'],'3/4 = 75/100 = 0,75.'],['3/10 = ?','0,3',['3,10','0,03'],'3/10, c\'est 3 dixièmes : 0,3.'],['7/100 = ?','0,07',['0,7','7,100'],'7/100, c\'est 7 centièmes : 0,07.'],['10/10 = ?','1',['10','0,10'],'10 dixièmes font une unité.']]),
+ ()=>{const n=pick([2,3,4,5,6,8,10]),k=R(1,n-1);const g=`${k}/${n}`;return choice('Quelle fraction de la bande est coloriée ?',g,[...new Set([`${n}/${k}`,`${n-k}/${n}`,`${k}/${n+1}`])].filter(x=>x!==g).slice(0,2),`${n} parts égales, ${k} coloriées : ${k}/${n}.`,{vis:fracSVG(k,n)})},
+ ()=>{const n=R(2,6);let k=R(n+1,2*n+3);if(k%n===0)k++;const e=Math.floor(k/n),r=k%n;return twoNum(`${k}/${n} = ? + ?/${n}`,e,r,[`+`,`/${n}`],`${k}/${n} : dans ${k}, il y a ${e} fois ${n} (${e*n}) et il reste ${r}. Donc ${k}/${n} = ${e} + ${r}/${n}.`)},
+]},
+{id:'cm1_calcul',g:'maths',name:'Multiplier et diviser',ex:'34 × 26, 156 ÷ 4',c:'#C0367A',ic:'×',gen:[
+ ()=>{const a=R(2,9),b=R(2,9);return num(`${a} × ${b} = ?`,a*b,`Table de ${a} : ${a} × ${b} = ${a*b}.`)},
+ ()=>{const n=R(2,999),k=pick([10,100,1000]);return num(`${fmtN(n)} × ${fmtN(k)} = ?`,n*k,`Multiplier par ${fmtN(k)} : chaque chiffre avance de ${String(k).length-1} rang${k>10?'s':''}. ${fmtN(n*k)}.`)},
+ ()=>{const a=R(12,99),b=R(12,49);return num(`${a} × ${b} = ?`,a*b,`Je décompose : ${a} × ${b%10} = ${a*(b%10)} et ${a} × ${b-b%10} = ${a*(b-b%10)}. Puis ${a*(b%10)} + ${a*(b-b%10)} = ${a*b}.`,{vis:col(a,b,'×')})},
+ ()=>{const k=R(2,9),q=R(12,99),r=R(0,k-1);const n=k*q+r;return twoNum(`${n} ÷ ${k} : quotient et reste ?`,q,r,['reste',''],`${k} × ${q} = ${k*q}. ${n} − ${k*q} = ${r}. Donc ${n} = (${k} × ${q}) + ${r}, avec ${r} < ${k}.`)},
+ ()=>{const k=R(2,9),q=R(11,99);return num(`${k*q} ÷ ${k} = ?`,q,`Je cherche ${k} × ? = ${k*q}. ${k} × ${q} = ${k*q}, donc ${k*q} ÷ ${k} = ${q}.`)},
+]},
+{id:'cm1_mesures',g:'maths',name:'Mesures, aires et durées',ex:'km, kg, L, cm², h et min',c:'#9B3FB5',ic:'m',gen:[
+ ()=>{const p=pick([['km','m',1000],['m','cm',100],['m','mm',1000],['kg','g',1000],['L','mL',1000],['L','cL',100],['cm','mm',10]]);const v=R(2,25);return num(`${v} ${p[0]} = ? ${p[1]}`,v*p[2],`1 ${p[0]} = ${fmtN(p[2])} ${p[1]}, donc ${v} ${p[0]} = ${fmtN(v*p[2])} ${p[1]}.`)},
+ ()=>{const p=pick([['m','km',1000],['cm','m',100],['g','kg',1000],['cL','L',100]]);const v=R(2,9);return num(`${fmtN(v*p[2])} ${p[0]} = ? ${p[1]}`,v,`${fmtN(p[2])} ${p[0]} = 1 ${p[1]}, donc ${fmtN(v*p[2])} ${p[0]} = ${v} ${p[1]}.`)},
+ ()=>{const L=R(3,15),l=R(2,L);return num(`Quelle est l'aire d'un rectangle de ${L} cm sur ${l} cm ?`,L*l,`Aire = longueur × largeur = ${L} × ${l} = ${L*l} cm².`,{suffix:'cm²'})},
+ ()=>{const L=R(4,30),l=R(2,L);return num(`Quel est le périmètre d'un rectangle de ${L} m sur ${l} m ?`,2*(L+l),`Périmètre = (${L} + ${l}) × 2 = ${2*(L+l)} m.`,{suffix:'m'})},
+ ()=>{const m=R(70,250);return twoNum(`${m} minutes = ? h ? min`,Math.floor(m/60),m%60,['h','min'],`60 min = 1 h. Dans ${m}, il y a ${Math.floor(m/60)} fois 60 (${Math.floor(m/60)*60}) et il reste ${m%60} : ${Math.floor(m/60)} h ${m%60} min.`)},
+ ()=>{const h=R(8,15),a=R(0,11)*5,d=R(35,170);const e=h*60+a+d;return twoNum(`Un film commence à ${h} h ${String(a).padStart(2,'0')} et dure ${d} minutes. À quelle heure finit-il ?`,Math.floor(e/60),e%60,['h','min'],`${d} min = ${Math.floor(d/60)} h ${d%60} min. ${h} h ${String(a).padStart(2,'0')} + ${Math.floor(d/60)} h ${d%60} min = ${Math.floor(e/60)} h ${String(e%60).padStart(2,'0')}.`)},
+]},
+{id:'cm1_geometrie',g:'maths',name:'Géométrie',ex:'angles, droites, figures',c:'#9A6B00',ic:'∠',gen:[bank(GEOM_CM1),bank(GEOM_CM1),()=>{const r=R(2,12);return num(`Un cercle a un rayon de ${r} cm. Quel est son diamètre ?`,2*r,`Le diamètre vaut 2 fois le rayon : 2 × ${r} = ${2*r} cm.`,{suffix:'cm'})}]},
+{id:'cm1_problemes',g:'maths',name:'Problèmes',ex:'plusieurs étapes',c:'#3049D9',ic:'?',gen:[
+ ()=>{const n=R(12,30),p=R(6,15);return num(`Une classe de ${n} élèves part en sortie. Le billet coûte ${p} €. Combien coûte la sortie pour toute la classe ?`,n*p,`${n} × ${p} = ${n*p} €.`,{suffix:'€'})},
+ ()=>{const k=R(3,8),q=R(15,60);return num(`On répartit ${k*q} livres sur ${k} étagères, autant sur chacune. Combien de livres par étagère ?`,q,`${k*q} ÷ ${k} = ${q} livres.`)},
+ ()=>{const a=R(1200,4800),b=R(300,900),c=R(100,800);return num(`Un village a ${fmtN(a)} habitants. ${b} personnes arrivent et ${c} partent. Combien d'habitants maintenant ?`,a+b-c,`${fmtN(a)} + ${b} = ${fmtN(a+b)}, puis ${fmtN(a+b)} − ${c} = ${fmtN(a+b-c)}.`)},
+ ()=>{const p=dec(R(15,95)/10),q=R(2,4);return num(`Un cahier coûte ${D(p)} €. Combien coûtent ${q} cahiers ?`,dec(p*q),`${q} × ${D(p)} = ${D(p*q)} €.`,{suffix:'€',dec:1})},
+]},
+{id:'cm1_conjugaison',g:'fr',name:'Conjugaison',ex:'passé composé, imparfait, futur',c:'#D63C5E',ic:'Aa',gen:[
+ ()=>conjText('pc',[...V1.slice(0,14),'finir','choisir','faire','dire','prendre','voir','être','avoir','aller','venir']),
+ ()=>conjText('im',[...V1.slice(0,14),'finir','faire','dire','prendre','être','avoir','aller']),
+ ()=>conjText('fu',[...V1.slice(0,14),'finir','faire','venir','voir','pouvoir','être','avoir','aller']),
+ ()=>conjText('pr',['faire','dire','venir','prendre','pouvoir','vouloir','voir','aller','finir','choisir']),
+ ()=>tenseRecog(['pr','fu','im','pc'],[...V1.slice(0,14),'être','avoir','faire']),
+]},
+{id:'cm1_grammaire',g:'fr',name:'Grammaire',ex:'nature, fonction, phrases',c:'#8E3F9E',ic:'S V',gen:[
+ ()=>{const [s,ws]=pick(NAT_CM);const [w,n]=pick(ws);return choice(`${s}<small>Quelle est la nature du mot « ${w} » ?</small>`,n,shuffle(['nom','verbe','adjectif','déterminant','adverbe','pronom'].filter(x=>x!==n)).slice(0,2),NAT_TIP[n])},
+ ()=>{const [s,grp,f,tip]=pick(FONC.filter(x=>['sujet','COD','CC de lieu','CC de temps'].includes(x[2])));return choice(`${s}<small>Quelle est la fonction de « ${grp} » ?</small>`,f,shuffle(['sujet','COD','CC de lieu','CC de temps'].filter(x=>x!==f)).slice(0,2),tip)},
+ ()=>{const [s,t]=pick(PHR_TYPES);return choice(`« ${s} »<small>De quel type est cette phrase ?</small>`,t,shuffle(['déclarative','interrogative','exclamative','impérative'].filter(x=>x!==t)).slice(0,2),{déclarative:'Elle donne une information et finit par un point.',interrogative:'Elle pose une question et finit par « ? ».',exclamative:'Elle exprime une émotion et finit par « ! ».',impérative:'Elle donne un ordre ou un conseil.'}[t])},
+]},
+{id:'cm1_ortho',g:'fr',name:'Orthographe',ex:'ces/ses, ou/où, é/er',c:'#B8452E',ic:'ab',gen:[bank(HOMO_CM),bank(HOMO_CM),bank(PP),bank(HOMO_CE2)]},
+];
+const THEMES_CM2=[
+{id:'cm2_nombres',g:'maths',name:'Nombres et divisibilité',ex:'milliards, multiples, arrondis',c:'#2F6FDB',ic:'1Md',gen:[
+ ()=>{const n=R(1,999)*1e9+R(0,999999999);const k=pick([['milliards',1e9],['millions',1e6],['milliers',1e3]]);const v=Math.floor(n/k[1])%1000;return num(`Dans ${fmtN(n)}, quel nombre forme la classe des ${k[0]} ?`,v,`Je sépare par groupes de 3 chiffres depuis la droite : ${fmtN(n)}. Classe des ${k[0]} : ${v}.`)},
+ ()=>{const d=pick([2,3,5,9,10]);const yes=Math.random()<.5;let n=R(20,999);if(yes)n=n-n%d||d;else if(n%d===0)n+=1;const ok=n%d===0;return choice(`${n} est-il un multiple de ${d} ?`,ok?'oui':'non',[ok?'non':'oui'],{2:'Multiple de 2 : le chiffre des unités est pair (0, 2, 4, 6, 8).',3:`Multiple de 3 : la somme des chiffres est dans la table de 3. Ici : ${String(n).split('').join(' + ')} = ${String(n).split('').reduce((a,b)=>a+ +b,0)}.`,5:'Multiple de 5 : il finit par 0 ou 5.',9:`Multiple de 9 : la somme des chiffres est dans la table de 9. Ici : ${String(n).split('').join(' + ')} = ${String(n).split('').reduce((a,b)=>a+ +b,0)}.`,10:'Multiple de 10 : il finit par 0.'}[d])},
+ ()=>{const n=R(100000,9999999),p=pick([[1000,'au millier'],[10000,'à la dizaine de milliers'],[100000,'à la centaine de milliers']]);const r=Math.round(n/p[0])*p[0];return num(`Arrondis ${fmtN(n)} ${p[1]} près.`,r,`Je regarde le chiffre juste à droite du rang demandé : 5 ou plus → j'arrondis au-dessus. ${fmtN(n)} ≈ ${fmtN(r)}.`)},
+ ()=>{const a=R(2,12),b=R(2,12);const pr=a*b;return num(`Trouve un diviseur de ${pr} plus petit que ${pr} et plus grand que 1. (Indice : ${pr} = ${a} × ?)`,b,`${a} × ${b} = ${pr}, donc ${b} est un diviseur de ${pr}.`)},
+]},
+{id:'cm2_decimaux',g:'maths',name:'Calculer avec les décimaux',ex:'12,5 × 10, 7,25 + 3,8',c:'#23913F',ic:'0,1',gen:[
+ ()=>{const a=dec(R(101,9999)/100),b=dec(R(11,999)/100);return num(`${D(a)} + ${D(b)} = ?`,dec(a+b),`J'aligne les virgules et je complète avec des zéros : ${D(a)} + ${D(b)} = ${D(a+b)}.`,{dec:1})},
+ ()=>{const a=dec(R(500,9999)/100),b=dec(R(11,a*100-1)/100);return num(`${D(a)} − ${D(b)} = ?`,dec(a-b),`J'aligne les virgules : ${D(a)} − ${D(b)} = ${D(a-b)}.`,{dec:1})},
+ ()=>{const a=dec(R(11,9999)/100),k=pick([10,100,1000]);return num(`${D(a)} × ${k} = ?`,dec(a*k),`Multiplier par ${k} : la virgule se décale de ${String(k).length-1} rang${k>10?'s':''} vers la droite. ${D(a*k)}.`,{dec:1})},
+ ()=>{const a=dec(R(11,9999)/10),k=pick([10,100]);return num(`${D(a)} ÷ ${k} = ?`,dec(a/k),`Diviser par ${k} : la virgule se décale de ${String(k).length-1} rang${k>10?'s':''} vers la gauche. ${D(a/k)}.`,{dec:1})},
+ ()=>{const a=dec(R(11,99)/10),k=R(2,9);return num(`${D(a)} × ${k} = ?`,dec(a*k),`Je calcule ${Math.round(a*10)} × ${k} = ${Math.round(a*10)*k}, puis je remets un chiffre après la virgule : ${D(a*k)}.`,{dec:1})},
+ ()=>{const x=dec(R(100,9999)/100);return num(`Arrondis ${D(x)} à l'unité.`,Math.round(x),`Je regarde le chiffre des dixièmes : 5 ou plus → unité au-dessus. ${D(x)} ≈ ${Math.round(x)}.`)},
+]},
+{id:'cm2_fractions',g:'maths',name:'Fractions',ex:'2/4 = 1/2, 3/5 + 1/5',c:'#0E8A8A',ic:'¾',gen:[
+ ()=>{const n=R(2,6),k=R(1,n-1),m=R(2,5);return num(`${k}/${n} = ?/${n*m}`,k*m,`Je multiplie le haut et le bas par ${m} : ${k}/${n} = ${k*m}/${n*m}.`)},
+ ()=>{const n=R(3,12),a=R(1,n-2),b=R(1,n-a-1);return num(`${a}/${n} + ${b}/${n} = ?/${n}`,a+b,`Même dénominateur : j'ajoute les numérateurs. ${a} + ${b} = ${a+b}, donc ${a+b}/${n}.`)},
+ ()=>{const n=pick([2,3,4,5,6,8,10]),k=R(1,n-1),q=R(3,15)*n;return num(`Combien font ${k}/${n} de ${q} ?`,q/n*k,`${q} ÷ ${n} = ${q/n}, puis × ${k} = ${q/n*k}.`)},
+ bank([['Quelle fraction est égale à 1/2 ?','4/8',['2/3','1/4'],'4/8 : 4 est la moitié de 8, donc 4/8 = 1/2.'],['Quelle fraction est égale à 3/4 ?','6/8',['3/8','4/3'],'3/4 = 6/8 (on multiplie haut et bas par 2).'],['Simplifie 10/20','1/2',['10/2','2/10'],'10 et 20 se divisent par 10 : 10/20 = 1/2.'],['Simplifie 6/9','2/3',['3/6','6/3'],'6 et 9 se divisent par 3 : 6/9 = 2/3.'],['0,75 = ?','3/4',['7/5','75/10'],'0,75 = 75/100 = 3/4.'],['Quelle fraction est plus grande que 1 ?','7/5',['4/5','5/7'],'7/5 : le numérateur est plus grand que le dénominateur, donc c\'est plus que 1.']]),
+]},
+{id:'cm2_calcul',g:'maths',name:'Multiplier et diviser',ex:'346 × 27, 864 ÷ 12',c:'#C0367A',ic:'×',gen:[
+ ()=>{const a=R(102,999),b=R(12,59);return num(`${a} × ${b} = ?`,a*b,`${a} × ${b%10} = ${fmtN(a*(b%10))} et ${a} × ${b-b%10} = ${fmtN(a*(b-b%10))}. Total : ${fmtN(a*b)}.`,{vis:col(a,b,'×')})},
+ ()=>{const k=R(11,25),q=R(12,60);return num(`${fmtN(k*q)} ÷ ${k} = ?`,q,`Je cherche ${k} × ? = ${fmtN(k*q)}. ${k} × ${q} = ${fmtN(k*q)}.`)},
+ ()=>{const k=R(11,19),q=R(10,60),r=R(1,k-1);const n=k*q+r;return twoNum(`${n} ÷ ${k} : quotient et reste ?`,q,r,['reste',''],`${k} × ${q} = ${k*q} et ${n} − ${k*q} = ${r} (plus petit que ${k}).`)},
+ ()=>{const a=R(11,99),b=pick([25,50,99,101,11]);return num(`Calcule de tête : ${a} × ${b}`,a*b,{25:`× 25, c'est × 100 puis ÷ 4 : ${a*100} ÷ 4 = ${a*25}.`,50:`× 50, c'est × 100 puis ÷ 2 : ${a*100} ÷ 2 = ${a*50}.`,99:`× 99 = × 100 − ${a} : ${a*100} − ${a} = ${a*99}.`,101:`× 101 = × 100 + ${a} : ${a*100} + ${a} = ${a*101}.`,11:`× 11 = × 10 + ${a} : ${a*10} + ${a} = ${a*11}.`}[b])},
+]},
+{id:'cm2_proportion',g:'maths',name:'Proportionnalité',ex:'recettes, prix, pourcentages',c:'#E8742A',ic:'%',gen:[
+ ()=>{const p=R(2,9),q=R(3,8),k=R(2,5);return num(`${q} cahiers coûtent ${p*q} €. Combien coûtent ${q*k} cahiers ?`,p*q*k,`${q*k} cahiers, c'est ${k} fois plus que ${q} : ${p*q} × ${k} = ${p*q*k} €.`,{suffix:'€'})},
+ ()=>{const g=R(1,4)*120,n=pick([4,6,8]),m=pick([2,3,12]);return num(`Pour ${n} personnes, il faut ${g} g de farine. Combien pour ${m} personnes ?`,g/n*m,`Pour 1 personne : ${g} ÷ ${n} = ${g/n} g. Pour ${m} : ${g/n} × ${m} = ${g/n*m} g.`,{suffix:'g'})},
+ ()=>{const p=pick([10,20,25,50]),n=R(2,20)*20;return num(`Combien font ${p} % de ${n} ?`,n*p/100,{10:`10 % = 1/10 : ${n} ÷ 10 = ${n/10}.`,20:`20 % = 2 × 10 % : ${n/10} × 2 = ${n/5}.`,25:`25 % = 1/4 : ${n} ÷ 4 = ${n/4}.`,50:`50 % = la moitié : ${n} ÷ 2 = ${n/2}.`}[p])},
+ ()=>{const v=R(4,12)*10,h=R(2,4);return num(`Une voiture roule à ${v} km/h. Quelle distance parcourt-elle en ${h} heures ?`,v*h,`En 1 heure : ${v} km. En ${h} heures : ${v} × ${h} = ${v*h} km.`,{suffix:'km'})},
+ ()=>{const p=R(2,9),q=R(3,9);return num(`${q} stylos coûtent ${p*q} €. Combien coûte 1 stylo ?`,p,`${p*q} ÷ ${q} = ${p} €.`,{suffix:'€'})},
+]},
+{id:'cm2_mesures',g:'maths',name:'Aires, volumes, mesures',ex:'cm², m², cm³, conversions',c:'#9B3FB5',ic:'m²',gen:[
+ ()=>{const a=R(2,12),b=R(2,12);return num(`Aire d'un triangle rectangle dont les côtés de l'angle droit mesurent ${a} cm et ${2*b} cm ?`,a*b,`C'est la moitié d'un rectangle : (${a} × ${2*b}) ÷ 2 = ${a*b} cm².`,{suffix:'cm²'})},
+ ()=>{const c=R(2,9);return num(`Aire d'un carré de ${c} m de côté ?`,c*c,`${c} × ${c} = ${c*c} m².`,{suffix:'m²'})},
+ ()=>{const a=R(2,6),b=R(2,6),c=R(2,6);return num(`Combien de petits cubes de 1 cm³ dans un pavé de ${a} cm × ${b} cm × ${c} cm ?`,a*b*c,`Volume = ${a} × ${b} × ${c} = ${a*b*c} cm³.`,{suffix:'cm³'})},
+ ()=>{const p=pick([['km','m',1000],['m','cm',100],['kg','g',1000],['t','kg',1000],['L','mL',1000],['m','mm',1000]]);const v=dec(R(11,99)/10);return num(`${D(v)} ${p[0]} = ? ${p[1]}`,dec(v*p[2]),`1 ${p[0]} = ${fmtN(p[2])} ${p[1]}, donc ${D(v)} ${p[0]} = ${D(v*p[2])} ${p[1]}.`,{dec:1})},
+ ()=>{const L=R(5,20),l=R(2,L),c=R(1,l-1);return num(`Un rectangle de ${L} cm sur ${l} cm, auquel on enlève un carré de ${c} cm de côté. Quelle aire reste-t-il ?`,L*l-c*c,`${L} × ${l} = ${L*l} cm². Carré : ${c} × ${c} = ${c*c} cm². Reste : ${L*l} − ${c*c} = ${L*l-c*c} cm².`,{suffix:'cm²'})},
+]},
+{id:'cm2_geometrie',g:'maths',name:'Géométrie',ex:'angles en degrés, triangles',c:'#9A6B00',ic:'∠',gen:[bank(GEOM_CM2),bank(GEOM_CM2),()=>{const a=R(20,80),b=R(20,150-a);return num(`Dans un triangle, deux angles mesurent ${a}° et ${b}°. Combien mesure le troisième ?`,180-a-b,`La somme des angles vaut 180° : 180 − ${a} − ${b} = ${180-a-b}°.`,{suffix:'°'})}]},
+{id:'cm2_conjugaison',g:'fr',name:'Conjugaison',ex:'passé simple, conditionnel, impératif',c:'#D63C5E',ic:'Aa',gen:[
+ ()=>{const v=pick([...V1.slice(0,14),'finir','être','avoir','aller','faire','dire','venir','prendre','voir']),pl=Math.random()<.5;const i=pl?5:2;const f=vConj(v,'ps',i);return {kind:'text',prompt:`${pl?'ils':'il'} ……… <span style="color:var(--c)">(${v})</span><small>Écris le verbe au passé simple.</small>`,answer:f,tip:`Passé simple de ${v} : il ${vConj(v,'ps',2)}, ils ${vConj(v,'ps',5)}.`}},
+ ()=>conjText('co',[...V1.slice(0,14),'être','avoir','aller','faire','pouvoir','vouloir']),
+ ()=>{const v=pick([...V1.slice(0,12),'finir','être','avoir','aller','faire','venir','prendre']),i=pick([1,3,4]);const f=vConj(v,'ip',i);const who={1:'tu',3:'nous',4:'vous'}[i];return {kind:'text',prompt:`Donne un ordre à « ${who} » : ……… ! <span style="color:var(--c)">(${v})</span><small>Écris le verbe à l'impératif.</small>`,answer:f,tip:`Impératif de ${v} : ${vConj(v,'ip',1)}, ${vConj(v,'ip',3)}, ${vConj(v,'ip',4)}. Pas de pronom sujet à l'impératif.`}},
+ ()=>tenseRecog(['pr','fu','im','pc','ps','co'],[...V1.slice(0,14),'être','avoir','faire']),
+ ()=>conjText(pick(['fu','pc']),['faire','venir','voir','pouvoir','vouloir','prendre','dire','aller']),
+]},
+{id:'cm2_grammaire',g:'fr',name:'Grammaire',ex:'COD, COI, compléments circonstanciels',c:'#8E3F9E',ic:'S V',gen:[
+ ()=>{const [s,grp,f,tip]=pick(FONC);return choice(`${s}<small>Quelle est la fonction de « ${grp} » ?</small>`,f,shuffle(['sujet','COD','COI','CC de lieu','CC de temps','CC de manière'].filter(x=>x!==f)).slice(0,2),tip)},
+ ()=>{const [s,ws]=pick(NAT_CM);const [w,n]=pick(ws);return choice(`${s}<small>Quelle est la nature du mot « ${w} » ?</small>`,n,shuffle(['nom','verbe','adjectif','déterminant','adverbe','pronom'].filter(x=>x!==n)).slice(0,2),NAT_TIP[n])},
+ ()=>{const [s,t]=pick(PHR_TYPES);return choice(`« ${s} »<small>De quel type est cette phrase ?</small>`,t,shuffle(['déclarative','interrogative','exclamative','impérative'].filter(x=>x!==t)).slice(0,2),{déclarative:'Elle donne une information.',interrogative:'Elle pose une question.',exclamative:'Elle exprime une émotion.',impérative:'Elle donne un ordre ou un conseil.'}[t])},
+]},
+{id:'cm2_ortho',g:'fr',name:'Orthographe',ex:'peu/peut, leur/leurs, accords',c:'#B8452E',ic:'ab',gen:[bank(HOMO_CM),bank(HOMO_CM),bank(PP_ETRE),bank(PP)]},
+];
+
+const SHARED=id=>THEMES_CE1.find(t=>t.id===id);
+const GRADE_THEMES={CP:[...THEMES_CP,SHARED('anglais'),SHARED('temps')],CE1:THEMES_CE1,CE2:[...THEMES_CE2,...['anglais','temps','geo'].map(SHARED)],CM1:[...THEMES_CM1,...['anglais','temps','geo'].map(SHARED)],CM2:[...THEMES_CM2,...['anglais','temps','geo'].map(SHARED)]};
+
 /* ---------- voyage du jour : un pays du monde + un lieu de France ---------- */
 // [drapeau, pays, capitale, continent, langue, symbole, faits]
 const PAYS=[
@@ -714,8 +1065,8 @@ function renderVoyage(){const {p,l}=todayVoyage();const [fl,nom,capi,cont,lang,s
   $('voyGo').onclick=()=>start('voyage');$('voyHome').onclick=renderHome;show('voyage')}
 
 /* ---------- accueil ---------- */
-function renderHome(){
-  $('pname').textContent=me.first_name;
+function renderHome(){applyGrade();
+  $('pname').textContent=me.first_name;$('gradeWord').textContent=(me.grade==='CP'?'le ':'le ')+(me.grade||'CE1');
   $('gradeBox').innerHTML=`Ma classe : <select class="gsel" id="gradeSel" aria-label="Ma classe">${me.grade?'':'<option value="">à choisir</option>'}${['CP','CE1','CE2','CM1','CM2'].map(g=>`<option${g===me.grade?' selected':''}>${g}</option>`).join('')}</select>`;
   $('gradeSel').onchange=async e=>{const g=e.target.value;if(!g)return;try{if(await API.setGrade(me.id,me.pin,g)){me.grade=g;LS.set('ce1-me',me);renderHome()}}catch(err){$('gradeBox').textContent='Impossible d\'enregistrer la classe : vérifie la connexion internet.'}};
   {const {p,l}=todayVoyage();$('voySub').textContent=`Aujourd'hui : ${p[0]} ${cap1(p[1])} et ${cap1(l[1])}`+((store.voyages||{})[today()]!=null?' · fait ✓':'')}
@@ -725,16 +1076,18 @@ function renderHome(){
   const tot=THEMES.reduce((s,t)=>s+(store.best[t.id]==null?0:starsFor(store.best[t.id],10)),0)+(store.best.revision==null?0:starsFor(store.best.revision,REV_N));
   $('totalStars').textContent=tot;
   const done=store.defiDone[today()];
-  $('defiSub').textContent=done!=null?`Fait aujourd'hui : ${done} / ${DEFI_N}. Tu peux le rejouer pour t'entraîner. Nouveau défi demain !`:`${DEFI_N} questions, les mêmes pour tout le monde. Un nouveau défi chaque jour !`;
+  $('defiSub').textContent=done!=null?`Fait aujourd'hui : ${done} / ${DEFI_N}. Tu peux le rejouer pour t'entraîner. Nouveau défi demain !`:`${DEFI_N} questions, les mêmes pour tous les ${me.grade||"CE1"}. Un nouveau défi chaque jour !`;
   const got=trophies().filter(t=>t.ok).length;$('trophySub').textContent=got?`${got} trophée${got>1?'s':''} gagné${got>1?'s':''} · série de ${streak()} jour${streak()>1?'s':''}`:'Gagne des trophées en révisant chaque jour';
   show('home')}
 
 /* ---------- quiz ---------- */
 const DEFI_N=15;
 let Q=[],qi=0,score=0,miss=[],cur=null,mode=null,answered=false,t0=0;
-function buildDefi(){const d=today();rnd=mulberry(hashStr('defi|'+d));
+function buildDefi(){const d=today();rnd=mulberry(hashStr('defi|'+((me&&me.grade)||'CE1')+'|'+d));
   const ts=shuffle(THEMES);const out=[];for(let i=0;i<DEFI_N;i++){const t=ts[i%ts.length];out.push({t,q:pick(t.gen)()})}
   rnd=Math.random;return out}
+let THEMES=THEMES_CE1;
+function applyGrade(){const g=(me&&me.grade)||'CE1';THEMES=GRADE_THEMES[g]||THEMES_CE1}
 const REV_N=24;
 function start(id){
   mode=id;
@@ -748,7 +1101,7 @@ function renderQ(){
   document.documentElement.style.setProperty('--c',t.c);
   $('barFill').style.width=(qi/Q.length*100)+'%';$('qCount').textContent=`${qi+1} / ${Q.length}`;
   let ans='';
-  if(q.kind==='num')ans=`<div class="ans"><input id="in0" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Ta réponse">${q.suffix?q.suffix:''}</div><button class="valid" id="valid">Valider</button>`;
+  if(q.kind==='num')ans=`<div class="ans"><input id="in0" inputmode="${q.dec?'decimal':'numeric'}" autocomplete="off" aria-label="Ta réponse">${q.suffix?q.suffix:''}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='text')ans=`<div class="ans"><input id="in0" class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"></div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='multi')ans=`<div class="ans"><input id="in0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Première réponse"> ${q.labels[0]} <input id="in1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Deuxième réponse"> ${q.labels[1]}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='choice')ans=`<div class="choices">${q.opts.map((o,i)=>`<button class="ch" data-i="${i}">${o}</button>`).join('')}</div>`;
@@ -760,8 +1113,8 @@ function renderQ(){
 }
 function check(choiceIdx){
   if(answered)return;const {q}=cur;let ok=false,given='',goodTxt='',accentNote='';
-  if(q.kind==='num'){const v=$('in0').value.replace(/\s/g,'');if(v===''){$('in0').focus();return}given=v;ok=parseInt(v,10)===q.answer&&/^\d+$/.test(v);goodTxt=q.answer+(q.suffix?' '+q.suffix:'')}
-  if(q.kind==='multi'){const a=$('in0').value.trim(),b=$('in1').value.trim();if(a===''||b===''){($('in0').value?$('in1'):$('in0')).focus();return}given=`${a} m et ${b} cm`;ok=+a===q.answer[0]&&+b===q.answer[1];goodTxt=`${q.answer[0]} m et ${q.answer[1]} cm`}
+  if(q.kind==='num'){const v=$('in0').value.replace(/\s/g,'');if(v===''){$('in0').focus();return}given=v;ok=numOk(v,q.answer);goodTxt=fmtN(q.answer)+(q.suffix?' '+q.suffix:'')}
+  if(q.kind==='multi'){const a=$('in0').value.trim(),b=$('in1').value.trim();if(a===''||b===''){($('in0').value?$('in1'):$('in0')).focus();return}given=`${a} ${q.labels[0]} ${b} ${q.labels[1]}`.trim();ok=numOk(a,q.answer[0])&&numOk(b,q.answer[1]);goodTxt=`${fmtN(q.answer[0])} ${q.labels[0]} ${fmtN(q.answer[1])} ${q.labels[1]}`.trim()}
   if(q.kind==='text'){const v=norm($('in0').value);if(!v){$('in0').focus();return}given=v;const g=norm(q.answer);ok=v===g;if(!ok&&noAcc(v)===noAcc(g)){ok=true;accentNote=` Attention à l'accent : on écrit « ${q.answer} ».`}goodTxt=q.answer}
   if(q.kind==='choice'){ok=choiceIdx===q.answer;given=q.opts[choiceIdx];goodTxt=q.good;
     for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;b.disabled=true;if(ok&&i===q.answer)b.classList.add('ok');else if(i===choiceIdx)b.classList.add('ko')}}
@@ -776,13 +1129,13 @@ function check(choiceIdx){
   const fix=document.createElement('div');fix.className='fix';
   if(q.kind==='choice'){fix.innerHTML='<span><b>À toi de corriger :</b> touche la bonne réponse.</span>';
     for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;if(i!==choiceIdx){b.disabled=false;b.onclick=()=>{if(i===q.answer){b.classList.add('ok');for(const x of document.querySelectorAll('.ch'))x.disabled=true;fixed()}else{b.classList.add('ko');b.disabled=true;$('fixMsg').textContent='Relis l\'explication de Plume et essaie encore.'}}}}}
-  else{const inputs=q.kind==='multi'?`<input id="fx0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la première réponse"> ${q.labels[0]} <input id="fx1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la deuxième réponse"> ${q.labels[1]}`:`<input id="fx0" class="${q.kind==='text'?'txt':''}" ${q.kind==='text'?'autocapitalize="off" spellcheck="false"':'inputmode="numeric"'} autocomplete="off" aria-label="Écris la bonne réponse">${q.suffix?q.suffix:''}`;
+  else{const inputs=q.kind==='multi'?`<input id="fx0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la première réponse"> ${q.labels[0]} <input id="fx1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la deuxième réponse"> ${q.labels[1]}`:`<input id="fx0" class="${q.kind==='text'?'txt':''}" ${q.kind==='text'?'autocapitalize="off" spellcheck="false"':(q.dec?'inputmode="decimal"':'inputmode="numeric"')} autocomplete="off" aria-label="Écris la bonne réponse">${q.suffix?q.suffix:''}`;
     fix.innerHTML=`<span><b>À toi de corriger :</b> écris la bonne réponse.</span><div class="ans" style="margin-top:8px">${inputs}</div><button class="valid" id="fixBtn">Je corrige</button>`}
   const msg=document.createElement('div');msg.className='msg';msg.id='fixMsg';
   $('qcard').append(fb,ex,fix,msg);
   if(q.kind!=='choice'){const go=()=>{let good=false;
-      if(q.kind==='num')good=parseInt($('fx0').value.replace(/\s/g,''),10)===q.answer;
-      if(q.kind==='multi')good=+$('fx0').value===q.answer[0]&&+$('fx1').value===q.answer[1];
+      if(q.kind==='num')good=numOk($('fx0').value.replace(/\s/g,''),q.answer);
+      if(q.kind==='multi')good=numOk($('fx0').value.replace(/\s/g,''),q.answer[0])&&numOk($('fx1').value.replace(/\s/g,''),q.answer[1]);
       if(q.kind==='text')good=noAcc(norm($('fx0').value))===noAcc(norm(q.answer));
       if(good){for(const i of fix.querySelectorAll('input'))i.readOnly=true;$('fixBtn').remove();fixed()}
       else{$('fixMsg').textContent='Pas encore : recopie la bonne réponse écrite en vert.';$('fx0').focus()}};
@@ -847,7 +1200,7 @@ $('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('resetMsg').textContent
 $('themes').onclick=e=>{const b=e.target.closest('.th');if(b)start(b.dataset.t)};
 $('bigBtn').onclick=()=>start('revision');$('defiBtn').onclick=()=>start('defi');$('champBtn').onclick=renderChamp;$('voyBtn').onclick=renderVoyage;
 $('quitBtn').onclick=renderHome;$('parentBtn').onclick=renderParents;$('parBack').onclick=renderHome;
-window.__ce1={THEMES,fr,conj,buildDefi,buildVoyage,PAYS,LIEUX,todayVoyage};
+window.__ce1={get cur(){return cur},get THEMES(){return THEMES},GRADE_THEMES:()=>GRADE_THEMES,setGrade:g=>{THEMES=GRADE_THEMES[g]},fr,conj,buildDefi,buildVoyage,PAYS,LIEUX,todayVoyage};
 if(me){loadStore();renderHome();syncFromServer().then(()=>{if(!$('home').classList.contains('hidden'))renderHome()})}else renderWho();
 }
 </script>
