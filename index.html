@@ -88,16 +88,20 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
       <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m9 15 2 2 4-4" stroke="#FFD66B" stroke-width="2.6"/></svg>
       <span><span class="big">Défi du jour</span><small id="defiSub">15 questions, les mêmes pour tout le monde. Un nouveau défi chaque jour !</small></span>
     </button>
+    <button class="go" id="voyBtn" style="background:#1F8A70;box-shadow:0 6px 0 #146450">
+      <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+      <span><span class="big">Voyage du jour</span><small id="voySub">Un pays du monde et un coin de France</small></span>
+    </button>
     <button class="go" id="champBtn" style="background:#F5B82E;color:#1F2433;box-shadow:0 6px 0 #c08a12">
       <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1F2433" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
       <span><span class="big">Mes trophées</span><small id="trophySub">Gagne des trophées en révisant chaque jour</small></span>
     </button>
     <button class="go" id="bigBtn">
       <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="#FFD66B"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z"/></svg>
-      <span><span class="big">Grande révision</span><small>26 questions : 2 de chaque thème, tout mélangé</small></span>
+      <span><span class="big">Grande révision</span><small>24 questions : un peu de chaque thème, tout mélangé</small></span>
     </button>
   </section>
-  <h2 style="font-size:26px;margin-bottom:10px">Choisis un thème</h2>
+  <h2 style="font-size:26px;margin-bottom:4px">Choisis un thème</h2>
   <section class="grid" id="themes"></section>
   <div class="foot">
     <span>10 questions par thème · 3 étoiles = 10 sur 10</span>
@@ -158,6 +162,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
     <p class="note">Pas d'e-mail, rien d'autre. Tes étoiles et tes trophées te suivent sur tous les appareils.</p>
   </section>
 </main>
+<style>
+.vcard{background:var(--bg);border:3px solid var(--line);border-left:10px solid var(--vc);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.vhead{display:flex;align-items:center;gap:12px}.vhead h2{font-size:clamp(24px,5vw,32px);margin:0}.vhead small{font-weight:800;color:var(--soft)}
+.vflag{font-size:52px;line-height:1}.vsym{font-size:44px;margin-left:auto;line-height:1}
+.vinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.vinfo div{background:var(--card);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.vinfo small{color:var(--soft);font-weight:800}
+.vcard ul{margin:0;padding-left:22px;font-weight:700;font-size:18px;display:flex;flex-direction:column;gap:4px}
+.ghead{grid-column:1/-1;font-size:20px;margin:12px 0 0;display:flex;align-items:center;gap:8px}
+</style>
+<main class="wrap hidden" id="voyage"><section class="wcard" id="voyCard" style="max-width:760px;margin:10px auto"></section></main>
 <main class="wrap hidden" id="champ">
   <section class="wcard" style="max-width:760px;margin:10px auto">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="font-size:36px;text-align:left">Mes trophées</h1><button class="back" id="champBack">← Accueil</button></div>
@@ -300,16 +313,92 @@ function explainSub(a,b){const A=String(a).padStart(3,'0'),B=String(b).padStart(
 const num=(prompt,answer,tip,o={})=>({kind:'num',prompt,answer,tip,...o});
 const choice=(prompt,good,bad,tip,o={})=>{const opts=shuffle([good,...bad]);return {kind:'choice',prompt,opts,answer:opts.indexOf(good),good,tip,...o}};
 
+/* ---------- données des leçons (cahier d'Ilyes) ---------- */
+const ORTHO_CL=[['après','pr'],['près de','pr'],['premier','pr'],['propre','pr'],['prendre','pr'],['la prune','pr'],['le prince','pr'],['la surprise','pr'],['la prairie','pr'],['le préau','pr'],['la prudence','pr'],['le pré','pr'],
+ ['un arbre','br'],['des branches','br'],['un bras','br'],['ma chambre','br'],['des nombres','br'],['la brioche','br'],['la brosse','br'],["l'abricot",'br'],['le bruit','br'],['un timbre','br'],['la brume','br'],['la brise','br'],
+ ['un frelon','fr'],['un fruit','fr'],['un coffre','fr'],['mon frère','fr'],['du fromage','fr'],["j'ai froid",'fr'],
+ ['le sucre','cr'],["l'écriture",'cr'],['crier','cr'],['mercredi','cr'],['la récréation','cr'],
+ ["l'ogre",'gr'],["l'ogresse",'gr'],['la griffe','gr'],['une grotte','gr'],['grand-père','gr'],['grand-mère','gr'],['gris','gr'],['gros','gr'],
+ ['un poivron','vr'],['la chèvre','vr'],['un livre','vr'],['pauvre','vr'],['vrai','vr'],['ouvrir','vr'],
+ ['le plan','pl'],['pleurer','pl'],['il pleut','pl'],['une plaie','pl'],['la planète','pl'],['une plume','pl'],['la plongée','pl'],['la plage','pl'],['une plante','pl'],['la pluie','pl'],
+ ['blanc','bl'],['bleu','bl'],['blond','bl'],['du blé','bl'],['le hublot','bl'],['un blouson','bl'],['du sable','bl'],['une table','bl'],['un tableau','bl'],
+ ['un flan','fl'],['un trèfle','fl'],['une flaque','fl'],['une fleur','fl'],['un flocon','fl'],
+ ['la classe','cl'],['mon oncle','cl'],['le climat','cl'],['une boucle','cl'],['un cycliste','cl'],
+ ['mes ongles','gl'],['une règle','gl'],['de la glace','gl'],['un igloo','gl']];
+const ORTHO_K=[['du café','c'],['un carrefour','c'],["l'école",'c'],['un collier','c'],['la cuisine','c'],['un cube','c'],['la boutique','qu'],['le quai','qu'],["l'équipe",'qu'],['quatorze','qu'],['qui ?','qu'],['quand ?','qu'],['chaque','qu'],['magique','qu'],['le koala','k'],['le kiwi','k'],['un kilogramme','k']];
+const ORTHO_AI=[['la peine','ei'],['la reine','ei'],['une baleine','ei'],['un peignoir','ei'],['la neige','ei'],['un peigne','ei'],['seize','ei'],['treize','ei'],["l'air",'ai'],['le maire','ai'],['des maisons','ai'],['la caisse','ai'],['la craie','ai'],['la dizaine','ai'],['la fraise','ai'],["l'éclair",'ai'],["l'aigle",'ai'],['jamais','ai'],['faire','ai'],['un anniversaire','ai'],['du lait','ai'],['une semaine','ai'],['vrai','ai']];
+const ORTHO_OI=[['loin','oin'],['un point','oin'],['un témoin','oin'],['le soin','oin'],['moins','oin'],['un coin','oin'],['un lion','ion'],['un pion','ion'],['un camion','ion'],['la passion','ion'],['une mission','ion'],['la voile','oi'],['trois','oi'],['le bois','oi'],['la joie','oi'],['le manoir','oi'],['le trio','io'],['un chiot','io'],['le chariot','io'],['la brioche','io']];
+const ORTHO_TI=[['la récréation','tion'],["l'addition",'tion'],['la soustraction','tion'],["l'action",'tion'],['la potion','tion'],["l'émotion",'tion'],["l'équitation",'tion'],['la fabrication','tion'],['une inscription','tion'],['une autorisation','tion'],['la patience','ti'],["l'acrobatie",'ti'],['le martien','ti'],["l'initiale",'ti'],
+ ['un signe','gn'],['un compagnon','gn'],['un champignon','gn'],['un cygne','gn'],['la montagne','gn'],['une châtaigne','gn'],['un peigne','gn'],['une signature','gn']];
+const ORTHO_INV=[['beaucoup',['baucoup','beaucou'],'Les crayons auront beaucoup de travail demain.'],['sous',['sou','soue'],'Nous marchons sous les platanes.'],['trop',['tro','trôp'],'Papa et maman ne sont pas trop fâchés.'],['comme',['come','comm'],'Agrafeuse mange des feuilles comme une gloutonne.'],['derrière',['derière','derrièr'],'Compas marche derrière Cartouche.'],['jamais',['jamè','jamai'],'Je ne mange jamais de piment.'],['parce que',['parsque','parce-que'],'Je reste à la maison parce que je suis malade.'],['après',['aprè','après de'],'Je joue après l\'école.']];
+const GRAM_SV=[['Laura range la bibliothèque.','Laura','range','la bibliothèque'],['Lucas téléphone à sa mamie.','Lucas','téléphone','à sa mamie'],['La maîtresse lit une histoire.','La maîtresse','lit','une histoire'],['Le chat mange sa pâtée.','Le chat','mange','sa pâtée'],['Mes cousins jouent au ballon.','Mes cousins','jouent','au ballon'],['Les oiseaux chantent dans l\'arbre.','Les oiseaux','chantent','dans l\'arbre'],['Papa prépare le repas.','Papa','prépare','le repas'],['Inès dessine une fleur.','Inès','dessine','une fleur'],['Le bus arrive à la gare.','Le bus','arrive','à la gare'],['Les enfants visitent le musée.','Les enfants','visitent','le musée'],['Mon frère regarde un dessin animé.','Mon frère','regarde','un dessin animé']];
+const GRAM_Q=[['……… va Paul ? — Il va à l\'école.','Où','La réponse est un lieu (à l\'école) : on demande avec « Où ».'],['……… a mangé le biscuit ? — C\'est Tom.','Qui','La réponse est une personne (Tom) : on demande avec « Qui ».'],['……… pourras-tu venir chez moi ? — Samedi.','Quand','La réponse est un moment (samedi) : on demande avec « Quand ».'],['……… veux-tu une glace ? — Parce qu\'il fait chaud.','Pourquoi','La réponse commence par « parce que » : on demande avec « Pourquoi ».'],['……… as-tu fait pour arriver si vite ? — J\'ai couru.','Comment','La réponse explique la façon de faire : on demande avec « Comment ».'],['……… veux-tu ? — Un gâteau.','Que','La réponse est une chose (un gâteau) : on demande avec « Que ».'],['……… habites-tu ? — À Bois-Colombes.','Où','La réponse est un lieu : on demande avec « Où ».'],['……… arrive le train ? — À 9 h.','Quand','La réponse est une heure : on demande avec « Quand ».']];
+const GRAM_PH=['Est-ce que tu aimes les légumes ?','Où va Paul ?','À quelle heure commence le film ?','Qui a mangé le biscuit ?','Pourquoi veux-tu une glace ?','Tu aimes les légumes.','Paul va au parc.','Le film commence à 18 h.','Tom a mangé le biscuit.','Je veux une glace.'];
+const VOC_FAM={passer:['passoire','passage','passeport','passerelle','surpasser','dépasser','passant','passé'],chausse:['chaussure','chausson','chaussette','chausser','rechausser','chaussée','rez-de-chaussée']};
+const VOC_INTRUS={passer:['pastèque','papillon','pâte','paysage','parapluie'],chausse:['chaud','chameau','château','chose','chaussé']};
+VOC_INTRUS.chausse=['chaud','chameau','château','chose','chat'];
+const VOC_CONTR=[['entrer','sortir'],['devant','derrière'],['à gauche','à droite'],['sur','sous'],['dans','hors de']];
+const VOC_LIEU=[['Le chat est ……… le tapis.','sur','🐱 Le chat est assis dessus.'],['Les livres sont ……… le sac.','dans','📚 Les livres sont à l\'intérieur.'],['Ils sont ……… l\'arbre.','sous','🌳 Ils sont à l\'ombre, en dessous des branches.'],['Nous sommes ……… le mur.','contre','🧱 Nous touchons le mur.'],['Tu es ……… moi.','derrière','🚶 Tu marches dans mon dos.'],['La voiture est ……… la maison.','devant','🚗 La voiture est face à la porte d\'entrée.'],['Les livres sont ……… sac.','hors du','📚 Les livres sont sortis, ils ne sont plus dedans.']];
+const VOC_RED=[{qui:'L\'homme',fait:'descend',ou:'à la gare'},{qui:'L\'écolier',fait:'court',ou:'vers l\'école'},{qui:'Les rats',fait:'se faufilent',ou:'au milieu de la foule'},{qui:'Le chat',fait:'grimpe',ou:'sur le toit'},{qui:'Le cycliste',fait:'monte',ou:'en haut de la colline'},{qui:'Les enfants',fait:'passent',ou:'devant la boulangerie'},{qui:'Les oiseaux',fait:'se posent',ou:'sur la branche'},{qui:'La souris',fait:'s\'échappe',ou:'hors de la cuisine'},{qui:'Un homme',fait:'marche',ou:'entre les lampadaires',first:true},{qui:'Les pigeons',fait:'volent',ou:'autour de la tour',first:true},{qui:'Mon chien',fait:'court',ou:'loin de la maison'}];
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS=['31 jours','28 ou 29 jours','31 jours','30 jours','31 jours','30 jours','31 jours','31 jours','30 jours','31 jours','30 jours','31 jours'];
+const MOIS_FETES=[['👑','On mange la galette des rois.',0],['🥞','On fait sauter des crêpes pour la Chandeleur.',1],['🐟','On colle des poissons dans le dos : poisson d\'avril !',3],['🌼','On offre du muguet le 1er mai.',4],['🎆','On regarde le feu d\'artifice du 14 juillet.',6],['🏖️','On fait des châteaux de sable pendant les grandes vacances, le mois après juillet.',7],['🎒','C\'est la rentrée des classes.',8],['🎃','On se déguise en sorcière pour Halloween, à la fin du mois.',9],['🎄','On fête Noël le 25.',11]];
+const GEO_BANKS=[
+ [['La Terre est ronde. Plus exactement, c\'est…','une boule',['un cercle','un carré'],'La Terre est ronde : c\'est une boule.'],
+  ['La Terre est surtout recouverte par…','les océans et les mers',['les forêts','les déserts'],'Il y a beaucoup d\'eau : on surnomme la Terre « la planète bleue ».'],
+  ['Quel est le surnom de la Terre ?','la planète bleue',['la planète rouge','la planète verte'],'La Terre est recouverte en grande partie par les océans et les mers : c\'est la planète bleue.'],
+  ['La maquette de la Terre en forme de boule s\'appelle…','un globe',['un planisphère','une boussole'],'Le globe est une boule qui représente la Terre.'],
+  ['La carte qui montre toute la Terre d\'un seul coup d\'œil s\'appelle…','un planisphère',['un globe','un plan de ville'],'Le planisphère montre toute la Terre à plat, d\'un seul coup d\'œil.']],
+ [['Le sommet de la Terre s\'appelle…','le pôle Nord',['le pôle Sud','l\'équateur'],'En haut : le pôle Nord. En bas : le pôle Sud.'],
+  ['À l\'autre extrémité de la Terre, en bas, se trouve…','le pôle Sud',['le pôle Nord','l\'équateur'],'En haut le pôle Nord, en bas le pôle Sud.'],
+  ['La ligne imaginaire qui sépare la Terre en deux moitiés s\'appelle…','l\'équateur',['le pôle Nord','un fleuve'],'L\'équateur coupe la Terre en deux : ce sont les deux hémisphères.'],
+  ['Les deux moitiés de la Terre s\'appellent…','les hémisphères',['les continents','les pôles'],'Au-dessus de l\'équateur : l\'hémisphère Nord. En dessous : l\'hémisphère Sud.']],
+ [['Combien de continents compte la Terre ?','5',['3','12'],'La Terre compte 5 continents : l\'Amérique, l\'Europe, l\'Afrique, l\'Asie et l\'Océanie. Et au pôle Sud, il y a l\'Antarctique.'],
+  ['Lequel est un continent ?','l\'Afrique',['la France','Paris'],'Les 5 continents : l\'Amérique, l\'Europe, l\'Afrique, l\'Asie, l\'Océanie. La France est un pays, Paris une ville.'],
+  ['Quel continent recouvert de glace se trouve au pôle Sud ?','l\'Antarctique',['l\'Océanie','l\'Europe'],'Au pôle Sud se trouve l\'Antarctique, recouvert de glace. Au pôle Nord, il n\'y a pas de continent, seulement de la glace.'],
+  ['L\'Océanie est composée d\'un ensemble d\'îles. La plus grande est…','l\'Australie',['la Corse','l\'Islande'],'La plus grande île de l\'Océanie est l\'Australie.'],
+  ['Sur quel continent se trouve la France ?','l\'Europe',['l\'Afrique','l\'Asie'],'La France est en Europe.'],
+  ['Au pôle Nord, il y a…','seulement de la glace',['un continent','une grande forêt'],'Au pôle Nord, il n\'y a pas de continent, seulement de la glace.']],
+ [['La forme de la France ressemble à…','un hexagone',['un cercle','un triangle'],'La France ressemble à un hexagone, une figure à 6 côtés. On la surnomme l\'hexagone.'],
+  ['Quelle est la capitale de la France ?','Paris',['Lyon','Marseille'],'La capitale de la France est Paris.'],
+  ['Quelles sont les couleurs du drapeau français ?','bleu, blanc, rouge',['vert, blanc, rouge','noir, jaune, rouge'],'Le drapeau français est bleu, blanc, rouge.'],
+  ['Quelle mer borde la France au sud ?','la mer Méditerranée',['la mer du Nord','la Manche'],'Au sud, la mer Méditerranée. À l\'ouest, l\'océan Atlantique. Au nord, la Manche et la mer du Nord.'],
+  ['Quel océan borde la France à l\'ouest ?','l\'océan Atlantique',['l\'océan Pacifique','l\'océan Indien'],'À l\'ouest de la France, il y a l\'océan Atlantique.'],
+  ['En France, le chef de l\'État est…','un Président',['un roi','un maire'],'La France est une République : le chef de l\'État est un Président.'],
+  ['Quelle ville est célèbre pour sa moutarde ?','Dijon',['Nice','Brest'],'Sur la carte des spécialités : la moutarde de Dijon.'],
+  ['Quelle ville est célèbre pour son nougat ?','Montélimar',['Lille','Caen'],'Sur la carte des spécialités : le nougat de Montélimar.'],
+  ['Quelle ville est célèbre pour son jambon ?','Bayonne',['Grenoble','Strasbourg'],'Sur la carte des spécialités : le jambon de Bayonne.'],
+  ['Quelle spécialité vient de Paris sur la carte de ton cahier ?','la baguette',['la moutarde','le nougat'],'Paris : la baguette de pain.']],
+ [['Combien la France compte-t-elle de grands fleuves principaux ?','5',['2','10'],'5 grands fleuves : la Loire, la Seine, le Rhône, la Garonne et le Rhin.'],
+  ['Lequel est un grand fleuve de France ?','la Loire',['le Nil','l\'Amazone'],'Les 5 grands fleuves de France : la Loire, la Seine, le Rhône, la Garonne et le Rhin.'],
+  ['Quel fleuve passe à Paris ?','la Seine',['le Rhône','la Garonne'],'La Seine passe à Paris.'],
+  ['Quel fleuve passe à Lyon et Marseille ?','le Rhône',['la Seine','la Loire'],'Le Rhône passe à Lyon et se jette dans la mer Méditerranée, près de Marseille.'],
+  ['Quel fleuve passe à Bordeaux ?','la Garonne',['le Rhin','la Seine'],'La Garonne passe à Bordeaux.'],
+  ['Quel fleuve passe à Nantes ?','la Loire',['la Garonne','le Rhône'],'La Loire passe à Nantes et se jette dans l\'océan Atlantique.'],
+  ['Quel fleuve passe à Strasbourg ?','le Rhin',['la Loire','la Seine'],'Le Rhin passe à Strasbourg, à la frontière avec l\'Allemagne.'],
+  ['Un fleuve se jette…','dans une mer ou un océan',['dans un lac','dans une montagne'],'Un fleuve prend sa source dans un lieu haut (montagne, plateau) et se jette dans une mer ou un océan.'],
+  ['Un fleuve prend sa source…','dans un lieu haut, comme une montagne',['dans la mer','dans une ville'],'Un fleuve prend sa source dans un lieu haut (montagne ou plateau) et se jette dans une mer ou un océan.']],
+ [['Quel continent regroupe le plus de personnes sur un petit espace ?','l\'Europe',['l\'Océanie','l\'Antarctique'],'L\'Europe est le continent le plus densément peuplé.'],
+  ['De combien de pays l\'Europe est-elle composée ?','plus de 40',['5','12'],'L\'Europe compte plus de 40 pays.'],
+  ['Quel pays d\'Europe a la forme d\'une botte ?','l\'Italie',['l\'Espagne','la Suisse'],'Sur la carte, l\'Italie ressemble à une botte !'],
+  ['Quel pays est au sud de la France, de l\'autre côté des Pyrénées ?','l\'Espagne',['l\'Allemagne','la Belgique'],'L\'Espagne est au sud-ouest, derrière les montagnes des Pyrénées.']],
+];
+const VOISINS=['la Belgique','le Luxembourg','l\'Allemagne','la Suisse','l\'Italie','l\'Espagne'],LOIN=['le Japon','le Brésil','le Canada','l\'Australie','le Maroc','la Chine'];
+const EUROPE=['l\'Allemagne','la Pologne','la Suède','la Grèce','le Portugal','la Norvège','la Hongrie','la Roumanie'];
+
 const THEMES=[
-{id:'nombres',name:'Les nombres',ex:'358 = 300 + 50 + 8',c:'#2F6FDB',ic:'123',gen:[
+{id:'nombres',g:'maths',name:'Les nombres',ex:'358 = 300 + 50 + 8',c:'#2F6FDB',ic:'123',gen:[
  ()=>{const n=R(101,999),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;return num('Quel nombre est représenté ?',n,`${c} centaines, ${d} dizaines et ${u} unités : ${n}.`,{vis:blocks(c,d,u)})},
  ()=>{const c=R(1,9),d=R(0,9),u=R(0,9),n=c*100+d*10+u;return num(`(${c} × 100) + (${d} × 10) + (${u} × 1) = ?`,n,`${c*100} + ${d*10} + ${u} = ${n}. Chaque chiffre prend sa place : centaines, dizaines, unités.`)},
  ()=>{const c=R(1,9),u=R(1,9),n=c*100+u;return num(`${c*100} + ${u} = ?`,n,`Il n'y a pas de dizaines : on met un 0 au milieu. ${c*100} + ${u} = ${n}.`)},
  ()=>{let a=R(100,999),b=Math.random()<.5?a+pick([-9,-1,1,9,10,-10,90]):R(100,999);if(Math.random()<.15)b=a;b=Math.min(999,Math.max(100,b));const g=a<b?'<':a>b?'>':'=';return choice(`${a} ? ${b}<small>Quel signe faut-il mettre ?</small>`,g,['<','>','='].filter(x=>x!==g),`On compare d'abord les centaines, puis les dizaines, puis les unités : ${a} ${g} ${b}.`)},
  ()=>{const n=R(100,989),s=pick([1,10,100]);const nn=n+s<=999?n+s:n-s;const word=s===1?'1':s===10?'10':'100';return num(n+s<=999?`${n} + ${word} = ?`:`${n} − ${word} = ?`,nn,`Quand on ajoute ${word}, seul le chiffre des ${s===1?'unités':s===10?'dizaines':'centaines'} change (s'il ne dépasse pas 9).`)},
  ()=>{const n=R(100,999);return num(`Combien de dizaines y a-t-il en tout dans ${n} ?`,Math.floor(n/10),`${n} = ${Math.floor(n/10)} dizaines et ${n%10} unités.`)},
+ ()=>{const n=R(101,999);return num(`${Math.floor(n/10)} dizaines et ${n%10} unités = ?`,n,`${Math.floor(n/10)} dizaines = ${Math.floor(n/10)*10}, plus ${n%10} unités : ${n}. C'est le tableau : D = ${Math.floor(n/10)}, U = ${n%10}.`)},
+ ()=>{const n=R(101,999);return num(`${Math.floor(n/100)} centaines et ${n%100} unités = ?`,n,`${Math.floor(n/100)} centaines = ${Math.floor(n/100)*100}, plus ${n%100} unités : ${n}.`)},
+ ()=>{const n=R(101,999),k=pick(['centaines','dizaines','unités']);const d=k==='centaines'?Math.floor(n/100):k==='dizaines'?Math.floor(n/10)%10:n%10;return num(`Dans ${n}, quel est le chiffre des ${k} ?`,d,`Dans ${n} : ${Math.floor(n/100)} est le chiffre des centaines, ${Math.floor(n/10)%10} celui des dizaines, ${n%10} celui des unités.`)},
 ]},
-{id:'lettres',name:'Écrire les nombres',ex:'trois-cent-cinquante-huit',c:'#4A63C9',ic:'abc',gen:[
+{id:'lettres',g:'maths',name:'Écrire les nombres',ex:'trois-cent-cinquante-huit',c:'#4A63C9',ic:'abc',gen:[
  ()=>{const n=pick([R(170,199),R(370,399),R(470,499),R(570,599),R(780,799),R(101,999)]);return num(`Écris en chiffres :<small style="font-size:24px;color:var(--ink)">${fr(n)}</small>`,n,`${fr(n)} = ${n}.`)},
  ()=>{const n=pick([R(2,9)*100,R(2,9)*100+80,R(101,999),R(2,9)*100+R(70,99)]);const good=fr(n);const bad=new Set();
    bad.add(good.replace(/-/g,' '));
@@ -319,64 +408,68 @@ const THEMES=[
    const b=[...bad].filter(x=>x!==good).slice(0,2);while(b.length<2)b.push(fr(Math.max(101,n-11-10*b.length)));
    return choice(`Comment écrit-on ${n} ?`,good,b,`On met des traits d'union entre tous les mots. « cent » et « vingt » prennent un s seulement s'ils sont multipliés et à la fin : trois-cents, quatre-vingts.`)},
 ]},
-{id:'mental',name:'Calcul mental',ex:'42 + ? = 50',c:'#D9701A',ic:'+',gen:[
+{id:'mental',g:'maths',name:'Calcul mental',ex:'42 + ? = 50',c:'#D9701A',ic:'+',gen:[
  ()=>{let n=R(12,989);if(n%10===0)n+=R(1,9);const t=n+10-n%10;return num(`${n} + ? = ${t}`,t-n,`Je sais que ${n%10} + ${10-n%10} = 10, donc de ${n} pour aller à ${t}, il faut ${t-n}.`)},
  ()=>{const n=pick([R(6,50),R(1,9)*10,R(11,49)]);return num(`Le double de ${n} = ?`,2*n,`Le double, c'est ${n} + ${n} = ${2*n}.`)},
  ()=>{const n=pick([R(3,25),R(1,10)*10,R(1,5)*20])*2;return num(`La moitié de ${n} = ?`,n/2,`La moitié de ${n}, c'est ${n/2}, car ${n/2} + ${n/2} = ${n}.`)},
  ()=>{const a=R(1,9),b=R(1,9);return num(`${a} + ${b} = ?`,a+b,a+b>10?`Je passe par 10 : ${a} + ${10-a} = 10, puis + ${b-(10-a)} = ${a+b}.`:`Je compte à partir de ${Math.max(a,b)} : encore ${Math.min(a,b)}, ça fait ${a+b}.`)},
  ()=>{const a=R(11,19),b=R(2,9);return num(`${a} − ${b} = ?`,a-b,a%10>=b?`J'enlève ${b} aux unités : ${a%10} − ${b} = ${a%10-b}, donc ${a-b}.`:`Je recule jusqu'à 10 : ${a} − ${a-10} = 10, puis − ${b-(a-10)} = ${a-b}.`)},
 ]},
-{id:'petits',name:'Ajouter un petit nombre',ex:'67 + 4 = 71',c:'#E8742A',ic:'+9',gen:[
- ()=>{const s=R(3,9);let a=R(11,989);a=a-a%10+R(10-s,9);if(a>999-s)a-=100;const r=a+s,to=a+10-a%10;const f=Math.random()<.3;return num(f?`${s} + ${a} = ?`:`${a} + ${s} = ?`,r,`Je passe par la dizaine : ${a} + ${to-a} = ${to}, puis + ${s-(to-a)} = ${r}.${f?' Le petit nombre peut passer derrière : '+s+' + '+a+' = '+a+' + '+s+'.':''}`)},
+{id:'petits',g:'maths',name:'Ajouter un petit nombre',ex:'67 + 4 = 71',c:'#E8742A',ic:'+9',gen:[
+ ()=>{const s=R(3,9);let a=R(11,989);a=a-a%10+R(10-s,9);if(a>999-s)a-=100;const r=a+s,to=a+10-a%10;const f=Math.random()<.3;return num(f?`${s} + ${a} = ?`:`${a} + ${s} = ?`,r,`Je complète à la dizaine supérieure : il faut ajouter ${to-a} pour aller de ${a} à ${to}. Il me reste à avancer de ${s-(to-a)} car ${s} − ${to-a} = ${s-(to-a)}. ${to} + ${s-(to-a)} = ${r}.${f?' Le petit nombre peut passer derrière : '+s+' + '+a+' = '+a+' + '+s+'.':''}`)},
  ()=>{const c=R(1,8);const s=R(3,9);const a=c*100+R(100-s,99);const r=a+s;return num(`${a} + ${s} = ?`,r,`${a} + ${(c+1)*100-a} = ${(c+1)*100}, puis + ${r-(c+1)*100} = ${r}. On passe la centaine !`)},
  ()=>{const s=R(3,9);let a=R(20,990);a=a-a%10+R(0,s-1);const r=a-s;return num(`${a} − ${s} = ?`,r,`Je recule jusqu'à la dizaine : ${a} − ${a%10} = ${a-a%10}, puis − ${s-a%10} = ${r}.`)},
 ]},
-{id:'dizaines',name:'Les dizaines',ex:'276 − 30 = 246',c:'#23913F',ic:'10',gen:[
- ()=>{const a=R(101,889),t=Math.floor(a/10)%10;const d=R(1,9)*10;const r=a+d;if(r>999)return THEMES[4].gen[0]();return num(`${a} + ${d} = ?`,r,`${a} = ${Math.floor(a/10)} dizaines et ${a%10} unités. ${Math.floor(a/10)} d + ${d/10} d = ${Math.floor(r/10)} d → ${r}. Les unités ne bougent pas.`)},
+{id:'dizaines',g:'maths',name:'Dizaines et centaines',ex:'276 − 30, 967 − 500',c:'#23913F',ic:'10',gen:[
+ ()=>{const a=R(101,889),t=Math.floor(a/10)%10;const d=R(1,9)*10;const r=a+d;if(r>999)return THEMES.find(t=>t.id==='dizaines').gen[0]();return num(`${a} + ${d} = ?`,r,`${a} = ${Math.floor(a/10)} dizaines et ${a%10} unités. ${Math.floor(a/10)} d + ${d/10} d = ${Math.floor(r/10)} d → ${r}. Les unités ne bougent pas.`)},
  ()=>{const a=R(110,999),d=R(1,Math.min(9,Math.floor(a/10)-1))*10;const r=a-d;return num(`${a} − ${d} = ?`,r,`${Math.floor(a/10)} d − ${d/10} d = ${Math.floor(r/10)} d → ${r}. Les unités restent : ${a%10}.`)},
  ()=>{const a=R(52,99),d=R(10-Math.floor(a/10)%10,9)*10;const r=a+d;return num(`${a} + ${d} = ?`,r,`${Math.floor(a/10)} d + ${d/10} d = ${Math.floor(r/10)} d. 10 dizaines = 1 centaine, donc ${r}.`)},
  ()=>{const a=R(101,195),d=R(Math.floor(a/10)%10+1,9)*10;const r=a-d;return num(`${a} − ${d} = ?`,r,`${Math.floor(a/10)} d − ${d/10} d = ${Math.floor(r/10)} d → ${r}.`)},
+ ()=>{const a=R(101,699),c=R(1,Math.min(9,Math.floor((999-a)/100)));const r=a+c*100;return num(`${a} + ${c*100} = ?`,r,`${a}, c'est ${Math.floor(a/100)} centaines, ${Math.floor(a/10)%10} dizaines et ${a%10} unités. ${c*100}, c'est ${c} centaines. ${Math.floor(a/100)} centaines + ${c} centaines = ${Math.floor(r/100)} centaines. Donc ${a} + ${c*100} = ${r}.`)},
+ ()=>{const a=R(201,999),c=R(1,Math.floor(a/100)-1);const r=a-c*100;return num(`${a} − ${c*100} = ?`,r,`${a}, c'est ${Math.floor(a/100)} centaines, ${Math.floor(a/10)%10} dizaines et ${a%10} unités. ${c*100}, c'est ${c} centaines. ${Math.floor(a/100)} centaines − ${c} centaines = ${Math.floor(r/100)} centaines. Donc ${a} − ${c*100} = ${r}.`)},
 ]},
-{id:'operations',name:'Additions et soustractions',ex:'348 + 275 posé',c:'#C0367A',ic:'±',gen:[
+{id:'operations',g:'maths',name:'Additions et soustractions',ex:'348 + 275 posé',c:'#C0367A',ic:'±',gen:[
  ()=>{const a=R(105,598),b=R(105,399);return num('Calcule.',a+b,explainAdd(a,b),{vis:col(a,b,'+')})},
  ()=>{const a=R(300,989),b=R(101,a-50);return num('Calcule.',a-b,explainSub(a,b),{vis:col(a,b,'−')})},
  ()=>{const a=R(15,89),b=R(12,89);return num('Calcule.',a+b,explainAdd(a,b),{vis:col(a,b,'+')})},
 ]},
-{id:'tables',name:'La multiplication',ex:'tables de 2, 3, 4, 5',c:'#0E8A8A',ic:'×',gen:[
+{id:'tables',g:'maths',name:'La multiplication',ex:'tables de 2, 3, 4, 5',c:'#0E8A8A',ic:'×',gen:[
  ()=>{const t=R(2,5),k=R(1,10);return num(`${k} × ${t} = ?`,k*t,`${k} × ${t}, c'est ${k} fois ${t} : ${Array(k).fill(t).join(' + ')} = ${k*t}.`)},
  ()=>{const t=R(2,5),k=R(2,10);return num(`${t} × ? = ${k*t}`,k,`Je récite la table de ${t} jusqu'à ${k*t} : ${Array.from({length:k},(_,i)=>(i+1)*t).join(', ')}. J'ai compté ${k} fois, donc ${t} × ${k} = ${k*t}.`)},
  ()=>{const r=R(2,5),c=R(2,5);const dots=`<svg width="${c*34}" height="${r*34}" viewBox="0 0 ${c*34} ${r*34}" role="img" aria-label="${r} rangées de ${c}">`+Array.from({length:r*c},(_,i)=>`<circle cx="${17+(i%c)*34}" cy="${17+Math.floor(i/c)*34}" r="12" fill="#E5484D"/>`).join('')+'</svg>';return num(`Combien de pommes ?<small>${r} rangées de ${c}</small>`,r*c,`${r} × ${c} = ${r*c}.`,{vis:dots})},
  ()=>{const t=R(2,5),k=R(2,6);return num(`${Array(k).fill(t).join(' + ')} = ? × ${t}`,k,`On ajoute ${k} fois ${t}, donc c'est ${k} × ${t}.`)},
 ]},
-{id:'heure',name:"L'heure",ex:'9 h, 9 h 30, 21 h',c:'#7E58C2',ic:'h',gen:[
+{id:'heure',g:'maths',name:"L'heure",ex:'9 h, 9 h 30, 21 h',c:'#7E58C2',ic:'h',gen:[
  ()=>{const h=R(1,12),m=pick([0,30]);const fmt=(a,b)=>b?`${a} h 30`:`${a} h`;const good=fmt(h,m);const bad=new Set([m?`${h} h 6`:`${h} h 12`,fmt(h%12+1,m),m?fmt(h,0):fmt(h,30),fmt(12,h)].filter(x=>x!==good));return choice('Quelle heure est-il ?',good,[...bad].slice(0,3),`La petite aiguille rouge montre les heures, la grande bleue les minutes. Grande aiguille sur le 12 : heure pile (${h} h). Sur le 6 : et demie (${h} h 30).`,{vis:clockSVG(h,m)})},
  ()=>{const h=R(1,11);return num(`${h} h l'après-midi, c'est quelle heure ?<small>J'écris seulement le nombre d'heures.</small>`,h+12,`Pour l'après-midi, j'ajoute 12 : ${h} + 12 = ${h+12}, donc ${h+12} h.`)},
  ()=>{const h=R(13,23);return num(`${h} h : la petite aiguille montre quel nombre ?`,h-12,`J'enlève 12 : ${h} − 12 = ${h-12}. ${h} h se lit comme ${h-12} h sur l'horloge.`)},
  ()=>pick([num('1 heure = ? minutes',60,'Il faut 60 minutes pour faire une heure.'),num('1 demi-heure = ? minutes',30,'Une demi-heure = 30 minutes.')]),
  ()=>{const h=R(8,18);return num(`Le film commence à ${h} h et dure 1 heure. Il finit à quelle heure ?`,h+1,`${h} h + 1 heure = ${h+1} h.`)},
 ]},
-{id:'mesures',name:'Longueurs et monnaie',ex:'270 cm = 2 m et 70 cm',c:'#9B3FB5',ic:'m',gen:[
+{id:'mesures',g:'maths',name:'Longueurs et monnaie',ex:'270 cm = 2 m et 70 cm',c:'#9B3FB5',ic:'m',gen:[
  ()=>{const m=R(1,9);return num(`${m} m = ? cm`,m*100,`1 m = 100 cm, donc ${m} m = ${m*100} cm.`)},
  ()=>{const m=R(1,9);return num(`${m*100} cm = ? m`,m,`100 cm = 1 m, donc ${m*100} cm = ${m} m.`)},
  ()=>{const m=R(1,8),c=R(1,9)*10;return num(`${m} m et ${c} cm = ? cm`,m*100+c,`${m} m = ${m*100} cm, plus ${c} cm : ${m*100+c} cm.`)},
  ()=>{const m=R(1,8),c=R(11,95);return {kind:'multi',prompt:`${m*100+c} cm = ? m et ? cm`,answer:[m,c],labels:['m et','cm'],tip:`${m*100+c} cm, c'est ${m} m (${m*100} cm) et encore ${c} cm.`}},
  ()=>{const items=shuffle([pick([10,20,50]),pick([5,10,20]),...Array.from({length:R(1,3)},()=>pick([1,2]))]);const s=items.reduce((a,b)=>a+b,0);return num("Combien d'argent y a-t-il ?",s,`${items.join(' + ')} = ${s} €.`,{vis:money(items),suffix:'€'})},
  ()=>{const p=R(3,19);return num(`Un jeu coûte ${p} €. Je paie avec un billet de 20 €. Combien me rend-on ?`,20-p,`20 − ${p} = ${20-p} €.`,{suffix:'€'})},
+ ()=>{const m=R(1,4),c=R(5,95),x=pick([m*100+c+R(-30,30),m*100+c,(m+pick([0,1]))*100+R(0,95)]);const a=m*100+c;const g=a<x?'<':a>x?'>':'=';return choice(`${m} m ${c} cm ? ${x} cm<small>Quel signe faut-il mettre ?</small>`,g,['<','>','='].filter(y=>y!==g),`Il faut la même unité. Je convertis : ${m} m ${c} cm = ${m*100} cm + ${c} cm = ${a} cm. Maintenant je compare : ${a} cm ${g} ${x} cm.`)},
 ]},
-{id:'geometrie',name:'Géométrie',ex:'carré, rectangle, triangle',c:'#9A6B00',ic:'△',gen:[
+{id:'geometrie',g:'maths',name:'Géométrie',ex:'carré, rectangle, triangle',c:'#9A6B00',ic:'△',gen:[
  ()=>{const k=pick(['tri','car','rec','pen']);const n={tri:3,car:4,rec:4,pen:5}[k];return num(`Combien de côtés a cette figure ?`,n,`On compte les côtés : ${n}. ${({tri:'C\'est un triangle.',car:'C\'est un carré.',rec:'C\'est un rectangle.',pen:'C\'est un pentagone.'})[k]}`,{vis:shapeSVG(k)})},
  ()=>{const q=pick([['Un carré a 4 côtés de la même longueur.','Vrai'],['Un rectangle a 4 angles droits.','Vrai'],['Un triangle a 4 côtés.','Faux'],['Les 4 côtés d\'un rectangle ont toujours la même longueur.','Faux'],['Un carré a 4 angles droits.','Vrai'],['Un triangle a 3 sommets.','Vrai']]);return choice(q[0]+'<small>Vrai ou faux ?</small>',q[1],[q[1]==='Vrai'?'Faux':'Vrai'],'Carré : 4 côtés égaux et 4 angles droits. Rectangle : 4 angles droits, côtés égaux deux à deux. Triangle : 3 côtés, 3 sommets.')},
  ()=>{const L=pick(['A','B','H','M','T','O','X','V','C','E']),bad=pick(['F','L','N','S','G','J','P','R']);return choice(`Quelle lettre peut se plier en deux parties pareilles ?`,L,[bad],`${L} a un axe de symétrie. ${bad} n'en a pas.`)},
 ]},
-{id:'problemes',name:'Problèmes',ex:'schémas en barres',c:'#3049D9',ic:'?',gen:[
+{id:'problemes',g:'maths',name:'Problèmes',ex:'schémas en barres',c:'#3049D9',ic:'?',gen:[
  ()=>{const n=pick(NAMES),a=R(20,150),b=R(8,60);const il=GIRLS.has(n)?'elle':'il';return num(`${n} a ${a} billes. ${il[0].toUpperCase()+il.slice(1)} en gagne ${b}. Combien de billes a-t-${il} maintenant ?`,a+b,`On gagne, donc on ajoute : ${a} + ${b} = ${a+b}.`)},
  ()=>{const n=pick(NAMES),a=R(40,150),b=R(8,a-10);const il=GIRLS.has(n)?'elle':'il';return num(`${n} a ${a} cartes. ${il[0].toUpperCase()+il.slice(1)} en perd ${b}. Combien lui en reste-t-il ?`,a-b,`On perd, donc on enlève : ${a} − ${b} = ${a-b}.`)},
  ()=>{const n=pick(NAMES),b=R(5,40),c=R(5,60);const il=GIRLS.has(n)?'elle':'il';return num(`${n} avait des billes. ${il[0].toUpperCase()+il.slice(1)} en perd ${b}. Il lui en reste ${c}. Combien en avait-${il} avant ?`,b+c,`Le début, c'est le tout : billes perdues + billes restantes. ${b} + ${c} = ${b+c}.`)},
  ()=>{const n=pick(NAMES),b=R(5,40),c=R(b+5,b+80);const il=GIRLS.has(n)?'elle':'il';return num(`${n} a gagné ${b} billes. ${il[0].toUpperCase()+il.slice(1)} en a maintenant ${c}. Combien en avait-${il} avant ?`,c-b,`À la fin, c'est le tout. Pour trouver le début : ${c} − ${b} = ${c-b}.`)},
  ()=>{const a=R(10,40),b=R(3,15),c=R(2,a);return num(`${a} personnes sont dans un bus. Au 1er arrêt, ${b} montent. Au 2e arrêt, ${c} descendent. Combien de personnes maintenant ?`,a+b-c,`Étape 1 : ${a} + ${b} = ${a+b}. Étape 2 : ${a+b} − ${c} = ${a+b-c}.`)},
  ()=>{const k=R(2,5),p=R(2,6);const obj=pick(['paquets de','boîtes de','sachets de']),thing=pick(['yaourts','crayons','bonbons','gâteaux']);return num(`Maman achète ${k} ${obj} ${p} ${thing}. Combien de ${thing} en tout ?`,k*p,`${k} fois ${p} : ${k} × ${p} = ${k*p}.`)},
+ ()=>{const a=R(8,40),b=a+R(3,30);const w=200,sc=w/b;const vis=`<svg width="${w+70}" height="80" viewBox="0 0 ${w+70} 80" role="img" aria-label="bande bleue de ${b} cm et bande verte de ${a} cm"><rect x="0" y="6" width="${w}" height="28" rx="4" fill="#9CC9F0"/><text x="${w/2}" y="26" text-anchor="middle" font-weight="800" font-size="15">${b} cm</text><rect x="0" y="44" width="${a*sc}" height="28" rx="4" fill="#8FD19E"/><text x="${a*sc/2}" y="64" text-anchor="middle" font-weight="800" font-size="15">${a} cm</text><text x="${(a*sc+w)/2}" y="64" text-anchor="middle" font-weight="800" font-size="18">?</text></svg>`;return num(`Une bande verte mesure ${a} cm. Une bande bleue mesure ${b} cm. Quelle est la différence de longueur ?`,b-a,`Je cherche ce qui dépasse : ${b} cm − ${a} cm = ${b-a} cm. La différence est ${b-a} cm.`,{vis,suffix:'cm'})},
 ]},
-{id:'anglais',name:'English',ex:'a dog, red, seven',c:'#1F8A70',ic:'EN',gen:[
+{id:'anglais',g:'en',name:'English',ex:'a dog, red, seven',c:'#1F8A70',ic:'EN',gen:[
  ()=>{const [e,en,fr,pr]=pick(EN_PICS);const bad=shuffle(EN_PICS.filter(x=>x[1]!==en)).slice(0,3).map(x=>x[1]);return choice(`What is it?<small>Comment dit-on en anglais ?</small>`,en,bad,`C'est ${fr}. En anglais on dit « ${en} », qui se prononce « ${pr} ».`,{vis:`<div style="font-size:72px;line-height:1">${e}</div>`})},
  ()=>{const [en,fr,hex,pr]=pick(EN_COLORS);const bad=shuffle(EN_COLORS.filter(x=>x[0]!==en)).slice(0,3).map(x=>x[0]);return choice(`What colour is it?<small>Quelle est cette couleur en anglais ?</small>`,en,bad,`${fr[0].toUpperCase()+fr.slice(1)} se dit « ${en} » (on prononce « ${pr} »).`,{vis:`<div style="width:90px;height:90px;border-radius:22px;background:${hex};border:3px solid #0002;margin:auto"></div>`})},
  ()=>{const n=R(1,20);return num(`<span style="color:var(--c)">${EN_NUM[n]}</span><small>Écris ce nombre en chiffres.</small>`,n,`« ${EN_NUM[n]} » veut dire ${n}. ${n>12&&n<20?'Les nombres de 13 à 19 finissent par -teen.':n>=10?'':'Compte sur tes doigts : one, two, three…'}`)},
@@ -384,13 +477,53 @@ const THEMES=[
  ()=>{const [fr,en,e]=pick(EN_WORDS);const pool=EN_WORDS.filter(x=>x[3]===EN_WORDS.find(y=>y[1]===en)[3]&&x[1]!==en);const bad=shuffle(pool).slice(0,3).map(x=>x[1]);return choice(`${e} <b>${fr}</b><small>Comment dit-on en anglais ?</small>`,en,bad,`« ${fr} » se dit « ${en} » en anglais.`)},
  ()=>{const [sit,good,bad,tip]=pick(EN_TALK);return choice(`${sit}<small>Que dis-tu en anglais ?</small>`,good,bad,tip)},
 ]},
-{id:'conjugaison',name:'Conjugaison',ex:'je chante, tu chantes',c:'#D63C5E',ic:'Aa',gen:[
+{id:'conjugaison',g:'fr',name:'Conjugaison',ex:'je chante, tu chantes',c:'#D63C5E',ic:'Aa',gen:[
  ()=>{const v=pick(VERBS),i=R(0,5);const p=pronOf(v,i);const a=conj(v,i);return {kind:'text',prompt:`${p} <span style="color:var(--c)">(${v})</span><small>Écris le verbe au présent.</small>`,answer:a,tip:`${p} ${a} : radical « ${v.slice(0,-2)} » + terminaison « ${a.slice(v.length-2)} ».${i===3&&v.endsWith('ger')?' Avec nous, les verbes en -ger gardent un e : nous mangeons.':''}`}},
  ()=>{const v=pick(VERBS.filter(x=>!/^[aeiouéh]/.test(x))),i=pick([1,0,5,2]);const good=conj(v,i);const r=v.slice(0,-2);const bad=[r+'e',r+'es',r+'ent'].filter(x=>x!==good);const p=pronOf(v,i);return choice(`${p} ……… <span style="color:var(--c)">(${v})</span>`,good,bad,'Avec tu, il y a toujours un s. Avec ils / elles, on écrit -ent mais on ne l\'entend pas.')},
  ()=>{const v=pick(['manger','nager','ranger','bouger','partager']);return {kind:'text',prompt:`nous <span style="color:var(--c)">(${v})</span><small>Attention au piège !</small>`,answer:conj(v,3),tip:`Les verbes en -ger gardent un e avec nous : nous ${conj(v,3)}.`}},
  ()=>{const opts=[['nous','chantons'],['vous','dansez'],['tu','regardes'],['ils','jouent'],['je','saute'],['nous','parlons'],['elles','marchent'],['tu','écoutes']];const [g,v]=pick(opts);const all=['je','tu','il','nous','vous','ils'];const gg=g==='elles'?'ils':g;const bad=shuffle(all.filter(x=>x!==gg&&!(g==='je'&&x==='il'))).slice(0,2);return choice(`……… ${v}<small>Quel est le bon pronom ?</small>`,g,bad,`On dit « ${g} ${v} » : la terminaison va avec le pronom.`)},
+ ()=>{const [s,g,v]=pick(EA_PH);const tab=v==='être'?ETRE:AVOIR;return choice(`${s} <span style="color:var(--c)">(${v})</span>`,g,shuffle(tab.filter(x=>x!==g)).slice(0,2),`${v==='être'?'Être':'Avoir'} au présent : ${v==='être'?'je suis, tu es, il est, nous sommes, vous êtes, ils sont':'j\'ai, tu as, il a, nous avons, vous avez, ils ont'}.`)},
+ ()=>{const i=R(0,5),v=pick(['être','avoir']);const p=v==='avoir'&&i===0?"j'":['je','tu','il','nous','vous','ils'][i];const a=(v==='être'?ETRE:AVOIR)[i];return {kind:'text',prompt:`${p} ……… <span style="color:var(--c)">(${v})</span><small>Écris le verbe au présent.</small>`,answer:a,tip:`${v==='être'?'Être':'Avoir'} au présent : ${v==='être'?'je suis, tu es, il est, nous sommes, vous êtes, ils sont':'j\'ai, tu as, il a, nous avons, vous avez, ils ont'}.`}},
 ]},
+{id:'orthographe',g:'fr',name:'Orthographe',ex:'pr / br, ai / ei, -tion, gn',c:'#B8452E',ic:'ab',gen:[
+ ()=>{const [w,cl]=pick(ORTHO_CL);const i=w.indexOf(cl,w.indexOf(' ')+1>0?w.indexOf(' ')+1:0);const shown=w.slice(0,i)+'___'+w.slice(i+cl.length);const fam=cl[1]==='r'?['pr','br','fr','vr','cr','gr']:['pl','bl','fl','cl','gl'];const pair={pr:'br',br:'pr',fr:'vr',vr:'fr',cr:'gr',gr:'cr',pl:'bl',bl:'pl',fl:'cl',cl:'gl',gl:'cl'}[cl];const bad=[pair,...shuffle(fam.filter(x=>x!==cl&&x!==pair)).slice(0,1)];return choice(`Complète le mot : <b>${shown}</b>`,cl,bad,`On écrit « ${w} » avec <b>${cl}</b>. Dis le mot doucement : on entend « ${cl} ».`)},
+ ()=>{const [w,l]=pick(ORTHO_K);const i=w.indexOf(l,w.indexOf(' ')+1);const j=i<0?w.indexOf(l):i;const shown=w.slice(0,j)+'___'+w.slice(j+l.length);return choice(`Le son « k » : complète <b>${shown}</b>`,l,['c','qu','k'].filter(x=>x!==l),`On écrit « ${w} ». Devant a, o, u, on peut écrire c (café, école, cube). Avec qu : boutique, quand, chaque. Avec k : koala, kiwi, kilo.`)},
+ ()=>{const [w,l]=pick(ORTHO_AI);const j=w.lastIndexOf(' ')>=0&&w.indexOf(l,w.indexOf(' ')+1)>=0?w.indexOf(l,w.indexOf(' ')+1):w.indexOf(l);const shown=w.slice(0,j)+'___'+w.slice(j+2);return choice(`Complète avec ai ou ei : <b>${shown}</b>`,l,[l==='ai'?'ei':'ai','è'],`On écrit « ${w} » avec <b>${l}</b>. Ces deux lettres font le son « è ». Il faut apprendre le mot par cœur.`)},
+ ()=>{const [w,l]=pick(ORTHO_OI);const sw={oin:'ion',ion:'oin',oi:'io',io:'oi'}[l];const k=w.indexOf(l,w.indexOf(' ')+1);const bad=w.slice(0,k)+sw+w.slice(k+l.length);return choice('Quel mot est bien écrit ?',w,[bad],l==='oin'?`On écrit « ${w} » : on entend « ouin », comme dans loin.`:l==='ion'?`On écrit « ${w} » : on entend « i » puis « on », comme dans lion.`:l==='oi'?`On écrit « ${w} » : on entend « oi », comme dans trois.`:`On écrit « ${w} » : on entend « i » puis « o », comme dans chariot.`)},
+ ()=>{const [w,l]=pick(ORTHO_TI);const k=w.lastIndexOf(l);const shown=w.slice(0,k)+'___'+w.slice(k+l.length);const bad=l==='tion'?['sion','ssion']:l==='gn'?['ni','ng']:['ci','si'];return choice(`Complète : <b>${shown}</b>`,l,bad,l==='gn'?`On écrit « ${w} ». Les lettres gn se lisent « gn », comme dans montagne.`:`On écrit « ${w} ». Les lettres ti font souvent le son « si » quand elles sont suivies de on, a ou e.`)},
+ ()=>{const [w,bad,ph]=pick(ORTHO_INV);return choice(`Quel mot est bien écrit ?<small>${ph.replace(w,'………')}</small>`,w,bad,`« ${w} » est un mot invariable : il s'écrit toujours de la même façon. ${ph}`)},
+]},
+{id:'grammaire',g:'fr',name:'Grammaire',ex:'le sujet, tu / vous, la question',c:'#8E3F9E',ic:'S V',gen:[
+ ()=>{const [s,sub,v,rest]=pick(GRAM_SV);return choice(`${s}<small>Quel est le sujet du verbe « ${v} » ?</small>`,sub,[v,rest],`Je cherche d'abord le verbe : « ${v} ». Je pose la question : Qui est-ce qui ${v} ? C'est « ${sub} ». C'est le sujet.`)},
+ ()=>{const [s,sub,v,rest]=pick(GRAM_SV);return choice(`${s}<small>Quel est le verbe ?</small>`,v,[sub,rest],`Le verbe dit ce que fait le sujet : « ${v} ». Si je change le moment (hier, demain), c'est lui qui change.`)},
+ ()=>{const v=pick(VERBS.filter(x=>!/^[aeiouéh]/.test(x)));const one=Math.random()<.5;const who=one?pick(['à Tom, tout seul','à ma copine Lina','à mon frère']):pick(['à Tom et Lina','à mes deux copains','à toute la classe']);const good=one?'tu':'vous';return choice(`Je parle ${who} : « ……… ${conj(v,one?1:4)} ». <small>Quel pronom ?</small>`,good,[one?'vous':'tu','nous'],one?'Tu : je parle à une seule personne qui fait l\'action. C\'est un pronom singulier.':'Vous : je parle à plusieurs personnes qui font l\'action sans moi. C\'est un pronom pluriel.')},
+ ()=>{const [q,good,why]=pick(GRAM_Q);const bad=shuffle(['Qui','Où','Quand','Pourquoi','Comment','Que'].filter(x=>x!==good)).slice(0,2);return choice(`${q}<small>Quel mot interrogatif faut-il ?</small>`,good,bad,why+' Une question se termine par un point d\'interrogation « ? ».')},
+ ()=>{const qs=shuffle(GRAM_PH);const good=qs.find(x=>x.endsWith('?'));const bad=qs.filter(x=>!x.endsWith('?')).slice(0,2);return choice('Quelle phrase est une question ?',good,bad,`« ${good} » est une question : elle a un mot interrogatif ou « est-ce que », et elle se termine par « ? ».`)},
+ ()=>{const v=pick(VERBS),i=R(0,5);const f=conj(v,i);const bad=[...new Set([conj(v,(i+2)%6),conj(v,(i+3)%6)])].filter(x=>x!==f&&x!==v).slice(0,2);return choice(`${pronOf(v,i)} ${f}<small>« ${f} », c'est le verbe…</small>`,v,bad,`On retrouve l'infinitif en disant « il faut… » : il faut ${v}. « ${v} » est le verbe à l'infinitif.`)},
+ ()=>{const p=pick([['je','singulier'],['tu','singulier'],['il','singulier'],['nous','pluriel'],['vous','pluriel'],['ils','pluriel']]);return choice(`Le pronom « ${p[0]} » est…`,p[1],[p[1]==='singulier'?'pluriel':'singulier'],'Singulier : une seule personne (je, tu, il, elle). Pluriel : plusieurs personnes (nous, vous, ils, elles).')},
+]},
+{id:'vocabulaire',g:'fr',name:'Vocabulaire et phrases',ex:'familles de mots, contraires, où ?',c:'#C26A1B',ic:'Vo',gen:[
+ ()=>{const fam=pick(Object.keys(VOC_FAM));const good=pick(VOC_FAM[fam]);const bad=shuffle(VOC_INTRUS[fam]).slice(0,2);return choice(`Quel mot est de la famille de « ${fam} » ?`,good,bad,`« ${good} » contient « ${fam==='chausse'?'chauss':'pass'} », comme ${fam}. Famille : ${VOC_FAM[fam].slice(0,5).join(', ')}…`)},
+ ()=>{const [a,b]=pick(VOC_CONTR);const sw=Math.random()<.5;const w=sw?b:a,g=sw?a:b;const bad=shuffle(VOC_CONTR.flat().filter(x=>x!==w&&x!==g)).slice(0,2);return choice(`Quel est le contraire de « ${w} » ?`,g,bad,`Le contraire de « ${w} », c'est « ${g} ». ${VOC_CONTR.map(x=>x.join(' / ')).join(' · ')}.`)},
+ ()=>{const good=pick(['marche','avance','trottine','chemine','cours','me dirige','pars']);const bad=shuffle(['mange','dors','chante','lis','dessine']).slice(0,2);return choice('Je vais vers la forêt.<small>Quel mot peut remplacer « vais » ?</small>',`${good}`,bad,`On peut dire : je ${good} vers la forêt. Les mots qui remplacent « aller » : marcher, avancer, trottiner, cheminer, courir, se diriger, partir.`)},
+ ()=>{const [s,good,clue]=pick(VOC_LIEU);const bad=shuffle(['sur','sous','dans','devant','derrière','contre','à droite du','hors du'].filter(x=>x!==good)).slice(0,2);return choice(`${s}<small>${clue}</small>`,good,bad,`${s.replace('………',good)} Le mot « ${good} » dit où se trouve la chose.`)},
+ ()=>{const p=pick(VOC_RED);const k=pick(['qui','fait','ou']);const pl=/^(Les|Mes) /.test(p.qui);const lab={qui:'Qui ?',fait:pl?'Que font-ils ?':'Que fait-il ?',ou:'Où ?'}[k];const phr=p.first?`${p.ou[0].toUpperCase()+p.ou.slice(1)}, ${p.qui.toLowerCase()} ${p.fait}.`:`${p.qui} ${p.fait} ${p.ou}.`;const good=k==='qui'?p.qui:k==='fait'?p.fait:p.ou;const all=[p.qui,p.fait,p.ou];return choice(`${phr}<small>Quel groupe de mots répond à « ${lab} » ?</small>`,good,all.filter(x=>x!==good),`Qui ? → ${p.qui} (le personnage). ${pl?'Que font-ils ?':'Que fait-il ?'} → ${p.fait} (l'action de se déplacer). Où ? → ${p.ou} (le lieu de l'action)${p.first?' : ici, le lieu est au début de la phrase':''}.`)},
+]},
+{id:'temps',g:'monde',name:'Les mois de l\'année',ex:'janvier… décembre, 30 ou 31 jours',c:'#2C7DA0',ic:'12',gen:[
+ ()=>{const i=R(0,11);const g=MOIS[(i+1)%12];return choice(`Quel mois vient après <b>${MOIS[i]}</b> ?`,g,shuffle(MOIS.filter(x=>x!==g&&x!==MOIS[i])).slice(0,2),i===11?'Après décembre vient janvier : lorsqu\'une année se termine, une autre commence.':`Les mois suivent toujours le même ordre : ${MOIS[i]}, puis ${g}.`)},
+ ()=>{const i=R(0,11);const g=MOIS[(i+11)%12];return choice(`Quel mois vient avant <b>${MOIS[i]}</b> ?`,g,shuffle(MOIS.filter(x=>x!==g&&x!==MOIS[i])).slice(0,2),i===0?'Avant janvier, il y a décembre de l\'année d\'avant.':`Dans l'ordre : ${g}, puis ${MOIS[i]}.`)},
+ ()=>{const i=R(0,11);return num(`<b>${MOIS[i]}</b> est le combien-tième mois de l'année ?`,i+1,`Je récite : ${MOIS.slice(0,i+1).join(', ')}. C'est le mois n°${i+1}.`)},
+ ()=>{const i=R(0,11);return choice(`Quel est le mois n°${i+1} ?`,MOIS[i],shuffle(MOIS.filter((_,k)=>k!==i)).slice(0,2),`Je compte sur mes doigts : ${MOIS.slice(0,i+1).join(', ')}.`)},
+ ()=>{const i=R(0,11);const g=JOURS[i];const opts=['31 jours','30 jours','28 ou 29 jours'];return choice(`Combien de jours y a-t-il en <b>${MOIS[i]}</b> ?`,g,opts.filter(x=>x!==g),i===1?'Février est spécial : il a 28 jours, ou 29 certaines années.':`Avec mes poings : ${MOIS[i]} tombe ${g==='31 jours'?'sur une bosse → 31 jours':'dans un creux → 30 jours'}.`)},
+ ()=>{const [e,txt,i]=pick(MOIS_FETES);return choice(`${e} ${txt}<small>C'est en quel mois ?</small>`,MOIS[i],shuffle(MOIS.filter((_,k)=>k!==i)).slice(0,2),`C'est en ${MOIS[i]}, le mois n°${i+1}.`)},
+ ()=>num('Combien y a-t-il de mois dans une année ?',12,'Dans une année, il y a 12 mois, de janvier à décembre.'),
+]},
+{id:'geo',g:'monde',name:'La Terre et la France',ex:'continents, fleuves, Europe',c:'#2E8B57',ic:'🌍',gen:[...GEO_BANKS.map(b=>()=>{const [p,g,bad,tip]=pick(b);return choice(p,g,bad,tip)}),
+ ()=>{const g=pick(VOISINS);return choice('Quel pays est un voisin de la France ?',g,shuffle(LOIN).slice(0,2),'La France est entourée par la Belgique, le Luxembourg, l\'Allemagne, la Suisse, l\'Italie et l\'Espagne.')},
+ ()=>{const g=pick(EUROPE);return choice('Lequel est un pays d\'Europe ?',g,shuffle(LOIN).slice(0,2),`${g[0].toUpperCase()+g.slice(1)} est en Europe, comme la France.`)}]},
 ];
+const ETRE=['suis','es','est','sommes','êtes','sont'],AVOIR=['ai','as','a','avons','avez','ont'];
+const EA_PH=[['Je ……… un garçon.','suis','être'],['Tu ……… une fille.','es','être'],['Il ……… grand.','est','être'],['Nous ……… des élèves.','sommes','être'],['Vous ……… contents.','êtes','être'],['Ils ……… dans la cour.','sont','être'],['J\'……… une poupée.','ai','avoir'],['Tu ……… un ballon.','as','avoir'],['Elle ……… un avion.','a','avoir'],['Nous ……… une auto.','avons','avoir'],['Vous ……… un bébé.','avez','avoir'],['Ils ……… des moustaches.','ont','avoir']];
 const EN_PICS=[['🐶','dog','un chien','dog'],['🐱','cat','un chat','cat'],['🐰','rabbit','un lapin','rab-bit'],['🐦','bird','un oiseau','beurd'],['🐟','fish','un poisson','fich'],['🐴','horse','un cheval','horss'],['🐮','cow','une vache','ca-ou'],['🐷','pig','un cochon','pig'],['🐭','mouse','une souris','ma-ouss'],['🦁','lion','un lion','laï-eun'],['🍎','apple','une pomme','a-peul'],['🍌','banana','une banane','be-na-na'],['🍊','orange','une orange','o-rinj'],['🍓','strawberry','une fraise','stro-bè-ri'],['🍰','cake','un gâteau','kéïk'],['🥛','milk','du lait','milk'],['🍞','bread','du pain','brèd'],['🏠','house','une maison','ha-ouss'],['📖','book','un livre','bouk'],['✏️','pencil','un crayon','pèn-seul'],['⚽','ball','un ballon','bol'],['🚗','car','une voiture','car'],['🚲','bike','un vélo','baïk'],['☀️','sun','le soleil','seun'],['🌳','tree','un arbre','tri'],['🎒','school bag','un cartable','skoul bag']];
 const EN_COLORS=[['red','rouge','#E53935','rèd'],['blue','bleu','#1E66D0','blou'],['green','vert','#2E9D3E','grine'],['yellow','jaune','#F7C600','yè-lo'],['orange','orange','#F57C00','o-rinj'],['pink','rose','#F06CA8','pink'],['purple','violet','#7B3FB8','peur-peul'],['black','noir','#1D1D1D','black'],['white','blanc','#FFFFFF','ouaït'],['brown','marron','#7A4A22','bra-oun'],['grey','gris','#8D8D8D','gréï']];
 const EN_NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
@@ -436,11 +569,11 @@ const API={
 /* ---------- joueur connecté et progression ---------- */
 let me=LS.get('ce1-me',null);
 let store;
-const emptyStore=()=>({best:{},tries:{},last:{},hist:[],defiDone:{}});
+const emptyStore=()=>({best:{},tries:{},last:{},hist:[],defiDone:{},voyages:{}});
 function merge(a,b){const m=emptyStore();a=Object.assign(emptyStore(),a||{});b=Object.assign(emptyStore(),b||{});
   for(const k of new Set([...Object.keys(a.best),...Object.keys(b.best)]))m.best[k]=Math.max(a.best[k]??0,b.best[k]??0);
   for(const k of new Set([...Object.keys(a.tries),...Object.keys(b.tries)]))m.tries[k]=Math.max(a.tries[k]||0,b.tries[k]||0);
-  m.last={...a.last,...b.last};m.defiDone={...a.defiDone,...b.defiDone};
+  m.last={...a.last,...b.last};m.defiDone={...a.defiDone,...b.defiDone};m.voyages={...a.voyages,...b.voyages};
   const seen=new Set();m.hist=[...b.hist,...a.hist].filter(h=>{const k=h.d+h.m+h.s;if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);return m}
 function loadStore(){store=Object.assign(emptyStore(),LS.get('ce1-store-'+(me?me.id:'x'),{}))}
 let saveTimer=null;
@@ -451,7 +584,7 @@ const starsFor=(s,n)=>s>=n?3:s>=Math.ceil(n*.8)?2:s>=Math.ceil(n*.5)?1:0;
 const starStr=k=>'★'.repeat(k)+`<i>${'★'.repeat(3-k)}</i>`;
 
 /* ---------- écrans ---------- */
-const SCREENS=['who','pinScreen','reg','home','quiz','end','parents','champ'];
+const SCREENS=['who','pinScreen','reg','home','quiz','end','parents','champ','voyage'];
 function show(id){for(const s of SCREENS)$(s).classList.toggle('hidden',s!==id);scrollTo(0,0)}
 
 async function renderWho(){
@@ -493,12 +626,115 @@ $('pinBack').onclick=()=>pinCtx&&pinCtx.mode!=='login'?show('reg'):renderWho();
 async function login(p,pin){me={...p,pin};LS.set('ce1-me',me);loadStore();$('pinMsg').textContent='Je récupère tes étoiles…';await syncFromServer();renderHome()}
 $('switchBtn').onclick=()=>{me=null;LS.set('ce1-me',null);renderWho()};
 
+/* ---------- voyage du jour : un pays du monde + un lieu de France ---------- */
+// [drapeau, pays, capitale, continent, langue, symbole, faits]
+const PAYS=[
+ ['🇮🇹','l\'Italie','Rome','l\'Europe','l\'italien','🍕',['Sur la carte, le pays a la forme d\'une botte.','La pizza et les pâtes viennent d\'Italie.','C\'est un voisin de la France.']],
+ ['🇪🇸','l\'Espagne','Madrid','l\'Europe','l\'espagnol','💃',['Elle est au sud de la France, de l\'autre côté des Pyrénées.','On y danse le flamenco.','Il y fait souvent très chaud l\'été.']],
+ ['🇩🇪','l\'Allemagne','Berlin','l\'Europe','l\'allemand','🥨',['C\'est un voisin de la France.','Le Rhin coule entre la France et l\'Allemagne.','On y mange des bretzels.']],
+ ['🇧🇪','la Belgique','Bruxelles','l\'Europe','le français, le néerlandais et l\'allemand','🧇',['C\'est un voisin de la France, au nord.','Elle est célèbre pour ses frites, ses gaufres et son chocolat.','Beaucoup de bandes dessinées ont été inventées en Belgique.']],
+ ['🇬🇧','le Royaume-Uni','Londres','l\'Europe','l\'anglais','💂',['La Manche le sépare de la France.','Un tunnel passe sous la mer pour aller de France au Royaume-Uni.','On y parle anglais, comme dans ton thème English !']],
+ ['🇨🇭','la Suisse','Berne','l\'Europe','l\'allemand, le français, l\'italien et le romanche','🏔️',['C\'est un pays de montagnes : les Alpes.','Elle est célèbre pour son chocolat et ses montres.','C\'est un voisin de la France.']],
+ ['🇵🇹','le Portugal','Lisbonne','l\'Europe','le portugais','🌊',['Il est au bord de l\'océan Atlantique.','Son seul voisin est l\'Espagne.','Ses maisons sont souvent décorées de carreaux bleus.']],
+ ['🇬🇷','la Grèce','Athènes','l\'Europe','le grec','🏛️',['Elle a des milliers d\'îles.','Les Jeux olympiques sont nés en Grèce, il y a très longtemps.','On y voit de très vieux temples.']],
+ ['🇳🇴','la Norvège','Oslo','l\'Europe','le norvégien','🌌',['C\'est un pays du Nord, très froid en hiver.','La mer entre dans les terres : ce sont les fjords.','La nuit, on peut voir des aurores boréales dans le ciel.']],
+ ['🇮🇸','l\'Islande','Reykjavik','l\'Europe','l\'islandais','🌋',['C\'est une île pleine de volcans.','De l\'eau chaude jaillit du sol : ce sont les geysers.','Il y a aussi de grands glaciers.']],
+ ['🇳🇱','les Pays-Bas','Amsterdam','l\'Europe','le néerlandais','🌷',['C\'est le pays des tulipes et des moulins à vent.','Beaucoup de gens s\'y déplacent à vélo.','Une grande partie du pays est plus basse que la mer.']],
+ ['🇮🇪','l\'Irlande','Dublin','l\'Europe','l\'anglais et l\'irlandais','☘️',['C\'est une île très verte.','Son symbole est le trèfle.','Il y pleut souvent.']],
+ ['🇸🇪','la Suède','Stockholm','l\'Europe','le suédois','🌲',['C\'est un pays du Nord.','Il y a beaucoup de forêts et de lacs.','En été, il fait jour presque toute la nuit.']],
+ ['🇵🇱','la Pologne','Varsovie','l\'Europe','le polonais','🔬',['Elle est au centre de l\'Europe.','La grande savante Marie Curie est née en Pologne.','Il y a de grandes forêts avec des bisons.']],
+ ['🇲🇦','le Maroc','Rabat','l\'Afrique','l\'arabe et l\'amazighe','🐪',['Il est au nord de l\'Afrique.','On y trouve le désert du Sahara et les montagnes de l\'Atlas.','On y mange le couscous et le tajine.']],
+ ['🇹🇳','la Tunisie','Tunis','l\'Afrique','l\'arabe','🌴',['Elle est au nord de l\'Afrique, au bord de la mer Méditerranée.','Une partie du désert du Sahara s\'y trouve.','On y cultive beaucoup d\'olives et de dattes.']],
+ ['🇩🇿','l\'Algérie','Alger','l\'Afrique','l\'arabe et le tamazight','🏜️',['C\'est le plus grand pays d\'Afrique.','Le désert du Sahara en recouvre une grande partie.','Elle est au bord de la mer Méditerranée.']],
+ ['🇪🇬','l\'Égypte','Le Caire','l\'Afrique','l\'arabe','🐫',['C\'est le pays des pyramides.','Le grand fleuve Nil la traverse.','Les pharaons y vivaient il y a très longtemps.']],
+ ['🇸🇳','le Sénégal','Dakar','l\'Afrique','le français et le wolof','🌳',['Il est à l\'ouest de l\'Afrique, au bord de l\'océan Atlantique.','On y voit de grands arbres : les baobabs.','On y parle français.']],
+ ['🇰🇪','le Kenya','Nairobi','l\'Afrique','le swahili et l\'anglais','🦒',['Dans la savane vivent des lions, des girafes et des éléphants.','Ses coureurs sont parmi les plus rapides du monde.','L\'équateur passe dans ce pays.']],
+ ['🇲🇬','Madagascar','Antananarivo','l\'Afrique','le malgache et le français','🐒',['C\'est une très grande île, à côté de l\'Afrique.','C\'est le pays des lémuriens.','On y trouve aussi des baobabs.']],
+ ['🇨🇲','le Cameroun','Yaoundé','l\'Afrique','le français et l\'anglais','🦍',['On le surnomme « l\'Afrique en miniature ».','Il a des forêts, des montagnes, des savanes et des plages.','Des gorilles vivent dans ses forêts.']],
+ ['🇨🇦','le Canada','Ottawa','l\'Amérique','l\'anglais et le français','🍁',['C\'est un immense pays au nord de l\'Amérique.','Une feuille d\'érable est dessinée sur son drapeau.','Au Québec, on parle français.']],
+ ['🇺🇸','les États-Unis','Washington','l\'Amérique','l\'anglais','🗽',['Le pays est formé de 50 États.','La statue de la Liberté, offerte par la France, est à New York.','On y trouve de très hauts gratte-ciel.']],
+ ['🇲🇽','le Mexique','Mexico','l\'Amérique','l\'espagnol','🌮',['On y trouve d\'anciennes pyramides.','On y mange des tacos.','Le maïs y est cultivé depuis des milliers d\'années.']],
+ ['🇧🇷','le Brésil','Brasilia','l\'Amérique','le portugais','🦜',['La grande forêt d\'Amazonie s\'y trouve.','Des perroquets colorés y vivent.','Le football y est très populaire.']],
+ ['🇦🇷','l\'Argentine','Buenos Aires','l\'Amérique','l\'espagnol','🐧',['Elle est au sud de l\'Amérique.','Tout au sud, il y a des glaciers et des manchots.','On y danse le tango.']],
+ ['🇵🇪','le Pérou','Lima','l\'Amérique','l\'espagnol','🦙',['Les montagnes des Andes le traversent.','Les lamas y vivent.','On y trouve une ancienne cité dans les montagnes : le Machu Picchu.']],
+ ['🇨🇳','la Chine','Pékin','l\'Asie','le chinois','🐼',['C\'est le pays des pandas.','La Grande Muraille de Chine est immense.','Beaucoup de gens y mangent avec des baguettes.']],
+ ['🇯🇵','le Japon','Tokyo','l\'Asie','le japonais','🗻',['C\'est un pays fait d\'îles.','Le mont Fuji est un volcan.','Au printemps, les cerisiers sont en fleurs.']],
+ ['🇮🇳','l\'Inde','New Delhi','l\'Asie','l\'hindi et l\'anglais','🐅',['On y trouve le célèbre monument du Taj Mahal.','Des tigres vivent dans ses forêts.','On y parle beaucoup de langues différentes.']],
+ ['🇹🇭','la Thaïlande','Bangkok','l\'Asie','le thaï','🐘',['L\'éléphant est le symbole du pays.','Il y a de belles plages et des temples dorés.','Il y fait chaud toute l\'année.']],
+ ['🇻🇳','le Viêt Nam','Hanoï','l\'Asie','le vietnamien','🌾',['On y cultive beaucoup de riz dans des rizières.','Il a la forme d\'un long S.','On y mange une soupe appelée pho.']],
+ ['🇹🇷','la Turquie','Ankara','l\'Europe et l\'Asie','le turc','🎈',['Le pays est à la fois en Europe et en Asie.','La grande ville d\'Istanbul est coupée en deux par la mer.','En Cappadoce, des montgolfières volent au-dessus de drôles de rochers.']],
+ ['🇷🇺','la Russie','Moscou','l\'Europe et l\'Asie','le russe','❄️',['C\'est le plus grand pays du monde.','Il est à la fois en Europe et en Asie.','L\'hiver y est très froid.']],
+ ['🇦🇺','l\'Australie','Canberra','l\'Océanie','l\'anglais','🦘',['C\'est la plus grande île de l\'Océanie.','C\'est le pays des kangourous et des koalas.','Le centre du pays est un désert.']],
+ ['🇳🇿','la Nouvelle-Zélande','Wellington','l\'Océanie','l\'anglais et le maori','🥝',['Elle est formée de deux grandes îles.','Son symbole est un oiseau qui ne vole pas : le kiwi.','Elle est tout de l\'autre côté de la Terre par rapport à la France.']],
+];
+// [emoji, lieu, où, faits, [questions]]
+const LIEUX=[
+ ['🗼','Paris','la capitale de la France, au bord de la Seine',['C\'est la capitale de la France.','La Seine traverse Paris.','La tour Eiffel mesure plus de 300 mètres de haut.','Bois-Colombes est tout près de Paris.'],[['Quel fleuve traverse Paris ?','la Seine',['la Loire','le Rhône']],['Quel monument célèbre se trouve à Paris ?','la tour Eiffel',['le pont du Gard','le Mont-Saint-Michel']]]],
+ ['🦁','Lyon','une grande ville au bord du Rhône',['Deux cours d\'eau s\'y rejoignent : le Rhône et la Saône.','En décembre, la Fête des Lumières illumine toute la ville.','Le lion est le symbole de Lyon.'],[['Quel fleuve passe à Lyon ?','le Rhône',['la Seine','la Garonne']],['Quelle fête a lieu à Lyon en décembre ?','la Fête des Lumières',['le carnaval','la fête des vendanges']]]],
+ ['⛵','Marseille','une grande ville au bord de la mer Méditerranée',['C\'est un très grand port.','La basilique Notre-Dame-de-la-Garde veille sur la ville, en haut d\'une colline.','Sur la carte des spécialités de ton cahier : l\'huile d\'olive.'],[['Au bord de quelle mer est Marseille ?','la mer Méditerranée',['la Manche','la mer du Nord']],['Quelle spécialité vient de Marseille sur la carte de ton cahier ?','l\'huile d\'olive',['la moutarde','le nougat']]]],
+ ['🍇','Bordeaux','une ville au bord de la Garonne, près de l\'océan Atlantique',['La Garonne traverse Bordeaux.','Tout autour, il y a des vignes à perte de vue.','Ses quais au bord de l\'eau sont très beaux.'],[['Quel fleuve passe à Bordeaux ?','la Garonne',['le Rhin','la Seine']],['Quelles plantes voit-on partout autour de Bordeaux ?','des vignes',['des palmiers','des bambous']]]],
+ ['🐘','Nantes','une ville au bord de la Loire',['La Loire traverse Nantes.','Un éléphant mécanique géant s\'y promène, avec des gens sur son dos !','Elle n\'est pas loin de l\'océan Atlantique.'],[['Quel fleuve passe à Nantes ?','la Loire',['la Garonne','le Rhône']],['Quel animal géant en machine se promène à Nantes ?','un éléphant',['une girafe','un dragon']]]],
+ ['🎄','Strasbourg','une ville au bord du Rhin, tout près de l\'Allemagne',['Son marché de Noël est très célèbre.','Sa cathédrale est immense.','Le Rhin la sépare de l\'Allemagne.'],[['Quel fleuve passe à Strasbourg ?','le Rhin',['la Loire','la Seine']],['Strasbourg est tout près de quel pays ?','l\'Allemagne',['l\'Espagne','l\'Italie']]]],
+ ['🚀','Toulouse','une grande ville du sud-ouest, au bord de la Garonne',['On la surnomme « la ville rose » à cause de ses briques.','On y construit des avions et des satellites.','La Garonne la traverse.'],[['Quel est le surnom de Toulouse ?','la ville rose',['la ville bleue','la ville verte']],['Qu\'est-ce qu\'on construit à Toulouse ?','des avions',['des bateaux','des voitures de course']]]],
+ ['🏖️','Nice','une ville au bord de la mer Méditerranée',['La promenade des Anglais longe la mer.','Elle est tout près de l\'Italie.','Il y fait souvent beau et doux.'],[['Au bord de quelle mer est Nice ?','la mer Méditerranée',['l\'océan Atlantique','la Manche']],['Nice est tout près de quel pays ?','l\'Italie',['la Belgique','l\'Allemagne']]]],
+ ['⚓','Brest','une ville de Bretagne, tout à l\'ouest de la France',['C\'est un grand port au bord de l\'océan Atlantique.','Elle est presque au bout de la France.','Sur la carte de ton cahier : le chou-fleur.'],[['Au bord de quel océan est Brest ?','l\'océan Atlantique',['l\'océan Pacifique','l\'océan Indien']],['Dans quelle région est Brest ?','la Bretagne',['l\'Alsace','la Corse']]]],
+ ['🌭','Dijon','une ville de Bourgogne',['Elle est célèbre pour sa moutarde.','On y trouve de vieilles maisons à colombages.','Elle est en Bourgogne.'],[['Quelle spécialité vient de Dijon ?','la moutarde',['le camembert','le nougat']],['Dans quelle région est Dijon ?','la Bourgogne',['la Bretagne','la Corse']]]],
+ ['🍬','Montélimar','une ville près du Rhône',['Elle est célèbre pour son nougat.','Le nougat est fait avec du miel et des amandes.','Elle se trouve dans la vallée du Rhône.'],[['Quelle spécialité vient de Montélimar ?','le nougat',['la moutarde','le jambon']],['Avec quoi fait-on le nougat ?','du miel et des amandes',['du lait et du chocolat','des pommes et du beurre']]]],
+ ['🧀','Caen','une ville de Normandie',['Elle est en Normandie, près de la Manche.','Sur la carte de ton cahier : le camembert, un fromage normand.','Elle a un grand château très ancien.'],[['Quelle spécialité est près de Caen sur la carte de ton cahier ?','le camembert',['la moutarde','le nougat']],['Dans quelle région est Caen ?','la Normandie',['la Provence','l\'Alsace']]]],
+ ['⛪','le Mont-Saint-Michel','un rocher en Normandie, au bord de la mer',['À marée haute, la mer l\'entoure : il devient une île !','Une abbaye se trouve tout en haut.','Des millions de visiteurs y viennent chaque année.'],[['Que devient le Mont-Saint-Michel à marée haute ?','une île',['une montagne','un désert']],['Qu\'y a-t-il tout en haut du Mont-Saint-Michel ?','une abbaye',['une tour Eiffel','un volcan']]]],
+ ['🏔️','le mont Blanc','une montagne des Alpes',['C\'est la plus haute montagne de France.','Il se trouve dans les Alpes.','Son sommet est toujours couvert de neige.'],[['Dans quelles montagnes est le mont Blanc ?','les Alpes',['les Pyrénées','les Vosges']],['Le mont Blanc, c\'est…','la plus haute montagne de France',['un volcan','une île']]]],
+ ['🏝️','la Corse','une île dans la mer Méditerranée',['C\'est une île française dans la mer Méditerranée.','On la surnomme « l\'île de Beauté ».','Sa ville la plus connue est Ajaccio.'],[['Qu\'est-ce que la Corse ?','une île',['une ville','un fleuve']],['Quel est le surnom de la Corse ?','l\'île de Beauté',['la ville rose','la planète bleue']]]],
+ ['🌋','Clermont-Ferrand','une ville d\'Auvergne, au centre de la France',['Elle est entourée d\'anciens volcans endormis.','Elle est en Auvergne.','Sur la carte de ton cahier : un fromage d\'Auvergne.'],[['Qu\'y a-t-il autour de Clermont-Ferrand ?','des volcans endormis',['la mer','un désert']],['Dans quelle région est Clermont-Ferrand ?','l\'Auvergne',['la Bretagne','la Normandie']]]],
+ ['🏰','Carcassonne','une cité du sud de la France',['Sa cité du Moyen Âge est entourée de grandes murailles.','On dirait un château de conte de fées.','Elle a 52 tours !'],[['Qu\'est-ce qui entoure la cité de Carcassonne ?','des murailles',['de l\'eau','une forêt']],['La cité de Carcassonne date…','du Moyen Âge',['des dinosaures','de l\'an dernier']]]],
+ ['👑','Chambord','un château au bord de la Loire',['C\'est le plus grand des châteaux de la Loire.','Il a été construit pour le roi François Iᵉʳ.','Son grand escalier a deux rampes qui ne se croisent jamais.'],[['Près de quel fleuve sont les châteaux de la Loire ?','la Loire',['le Rhin','la Seine']],['Chambord a été construit pour…','un roi',['un pirate','un astronaute']]]],
+ ['🏜️','la dune du Pilat','une grande dune au bord de l\'océan Atlantique',['C\'est la plus haute dune de sable d\'Europe.','Elle est au bord de l\'océan Atlantique, près de Bordeaux.','Du sommet, on voit la mer et la forêt.'],[['De quoi est faite la dune du Pilat ?','de sable',['de neige','de cailloux']],['Au bord de quel océan est la dune du Pilat ?','l\'océan Atlantique',['l\'océan Indien','l\'océan Pacifique']]]],
+ ['🌊','Étretat','un village de Normandie au bord de la mer',['De grandes falaises blanches tombent dans la mer.','On y voit une arche de pierre, comme une porte dans la mer.','Il est en Normandie.'],[['Que voit-on à Étretat ?','de grandes falaises',['des volcans','des glaciers']],['Dans quelle région est Étretat ?','la Normandie',['la Provence','l\'Alsace']]]],
+ ['🪞','Versailles','une ville près de Paris, avec un immense château',['Le château a été construit pour le roi Louis XIV.','Il a une salle pleine de miroirs : la galerie des Glaces.','Ses jardins sont immenses.'],[['Pour qui a été construit le château de Versailles ?','le roi Louis XIV',['un président','un pirate']],['Comment s\'appelle la salle pleine de miroirs ?','la galerie des Glaces',['la salle des fêtes','le grenier']]]],
+ ['🦬','la grotte de Lascaux','une grotte en Dordogne',['Des hommes préhistoriques y ont peint des animaux.','Ces peintures ont plus de 17 000 ans !','On visite une copie pour protéger la vraie grotte.'],[['Qu\'ont peint les hommes préhistoriques à Lascaux ?','des animaux',['des voitures','des châteaux']],['Qui a fait les peintures de Lascaux ?','des hommes préhistoriques',['des Romains','des robots']]]],
+ ['🌉','le pont du Gard','un très vieux pont dans le sud de la France',['Il a été construit par les Romains il y a 2 000 ans.','Il servait à transporter de l\'eau jusqu\'à la ville de Nîmes.','Il a trois étages d\'arches.'],[['Qui a construit le pont du Gard ?','les Romains',['les Vikings','les pirates']],['À quoi servait le pont du Gard ?','à transporter de l\'eau',['à faire passer les trains','à garer les voitures']]]],
+ ['🧇','Lille','une grande ville du nord de la France',['Elle est tout près de la Belgique.','On y mange des gaufres et un fromage, le maroilles.','Chaque année, il y a une immense braderie dans les rues.'],[['Lille est tout près de quel pays ?','la Belgique',['l\'Espagne','l\'Italie']],['Dans quelle partie de la France est Lille ?','le nord',['le sud','l\'ouest']]]],
+ ['🍖','Bayonne','une ville du Pays basque, près de l\'Espagne',['Elle est célèbre pour son jambon.','Elle est tout près de l\'Espagne.','L\'océan Atlantique n\'est pas loin.'],[['Quelle spécialité vient de Bayonne ?','le jambon',['la moutarde','le nougat']],['Bayonne est tout près de quel pays ?','l\'Espagne',['l\'Allemagne','la Suisse']]]],
+ ['🌰','Grenoble','une ville entourée par les Alpes',['Elle est entourée de montagnes : les Alpes.','Elle est célèbre pour ses noix.','On peut monter au fort dans de petites bulles accrochées à un câble.'],[['Quelle spécialité vient de Grenoble ?','les noix',['le camembert','le jambon']],['Quelles montagnes entourent Grenoble ?','les Alpes',['les Pyrénées','les volcans d\'Auvergne']]]],
+ ['🗼','La Rochelle','un port au bord de l\'océan Atlantique',['C\'est un port au bord de l\'océan Atlantique.','Deux vieilles tours gardent l\'entrée du port.','Sur la carte de ton cahier : le beurre.'],[['Au bord de quel océan est La Rochelle ?','l\'océan Atlantique',['la mer Méditerranée','la mer du Nord']],['Qu\'est-ce qui garde l\'entrée du port ?','deux vieilles tours',['un volcan','un grand pont']]]],
+];
+const VOY_PERM_P=(()=>{const s=rnd;rnd=mulberry(hashStr('pays'));const p=shuffle(PAYS.map((_,i)=>i));rnd=s;return p})();
+const VOY_PERM_L=(()=>{const s=rnd;rnd=mulberry(hashStr('lieux'));const p=shuffle(LIEUX.map((_,i)=>i));rnd=s;return p})();
+function dayNum(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function todayVoyage(){const n=dayNum();return {p:PAYS[VOY_PERM_P[n%PAYS.length]],l:LIEUX[VOY_PERM_L[n%LIEUX.length]]}}
+const cap1=s=>s[0].toUpperCase()+s.slice(1);
+const VOY_T={id:'voyage',name:'Voyage du jour',c:'#1F8A70'};
+function buildVoyage(){const {p,l}=todayVoyage();const [fl,nom,capi,cont,lang,sym]=p;
+  const capOpts=shuffle(PAYS.filter(x=>x[2]!==capi)).slice(0,2).map(x=>x[2]);
+  const contAll=['l\'Europe','l\'Afrique','l\'Amérique','l\'Asie','l\'Océanie'];const contBad=shuffle(contAll.filter(x=>x!==cont&&!cont.includes(x))).slice(0,2);
+  const symBad=shuffle(PAYS.filter(x=>x[5]!==sym)).slice(0,2).map(x=>x[5]);
+  const qs=[
+   choice(`${fl} Quelle est la capitale de <b>${nom}</b> ?`,capi,capOpts,`La capitale de ${nom}, c'est ${capi}.`),
+   choice(`${fl} Sur quel continent se trouve <b>${nom}</b> ?`,cont,contBad,`${cap1(nom)} se trouve en ${cont.replace(/^l'/,'').replace(/ et l'/,' et en ')}.`.replace('en Europe et en Asie','à la fois en Europe et en Asie')),
+   choice(`${fl} Quel dessin va avec <b>${nom}</b> ?`,sym,symBad,`${sym} ${p[6][0]}`),
+   ...l[4].map(([q,g,b])=>choice(`${l[0]} ${q}`,g,b,`${cap1(l[1])} : ${l[3].join(' ')}`)),
+  ];
+  return qs.map(q=>({t:VOY_T,q}))}
+function renderVoyage(){const {p,l}=todayVoyage();const [fl,nom,capi,cont,lang,sym,facts]=p;const done=store.voyages&&store.voyages[today()]!=null;
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(28px,6vw,40px);text-align:center">Voyage du jour</h1>
+   <p class="note">Chaque jour, un nouveau pays du monde et un nouveau coin de France.</p>
+   <div class="vcard" style="--vc:#2C7DA0"><div class="vhead"><span class="vflag">${fl}</span><div><small>Un pays du monde</small><h2>${cap1(nom)}</h2></div><span class="vsym">${sym}</span></div>
+    <div class="vinfo"><div><small>Capitale</small><b>${capi}</b></div><div><small>Continent</small><b>${cap1(cont.replace(/^l'/,'').replace(/ et l'/,' et '))}</b></div><div><small>Langue</small><b>${cap1(lang)}</b></div></div>
+    <ul>${facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+   <div class="vcard" style="--vc:#E04A6B"><div class="vhead"><span class="vflag">🇫🇷</span><div><small>Un coin de France</small><h2>${cap1(l[1])}</h2></div><span class="vsym">${l[0]}</span></div>
+    <p style="margin:0;font-weight:800">C'est ${l[2]}.</p>
+    <ul>${l[3].map(f=>`<li>${f}</li>`).join('')}</ul></div>
+   <button class="valid" id="voyGo" style="background:#1F8A70">${done?'Rejouer le quiz du voyage':'Je fais le quiz du voyage (5 questions)'}</button>
+   <button class="btn2" id="voyHome">Accueil</button>`;
+  $('voyGo').onclick=()=>start('voyage');$('voyHome').onclick=renderHome;show('voyage')}
+
 /* ---------- accueil ---------- */
 function renderHome(){
   $('pname').textContent=me.first_name;
-  $('themes').innerHTML=THEMES.map(t=>{const b=store.best[t.id];const k=b==null?0:starsFor(b,10);
-    return `<button class="th" style="--c:${t.c}" data-t="${t.id}"><span class="ic">${t.ic}</span><h3>${t.name}</h3><span class="ex">${t.ex}</span><span class="st" aria-label="${k} étoiles sur 3">${starStr(k)}</span></button>`}).join('');
-  const tot=THEMES.reduce((s,t)=>s+(store.best[t.id]==null?0:starsFor(store.best[t.id],10)),0)+(store.best.revision==null?0:starsFor(store.best.revision,THEMES.length*2));
+  {const {p,l}=todayVoyage();$('voySub').textContent=`Aujourd'hui : ${p[0]} ${cap1(p[1])} et ${cap1(l[1])}`+((store.voyages||{})[today()]!=null?' · fait ✓':'')}
+  const GN={maths:['🔢','Maths'],fr:['📖','Français'],monde:['🌍','Questionner le monde'],en:['🇬🇧','English']};
+  $('themes').innerHTML=Object.keys(GN).map(g=>`<h3 class="ghead">${GN[g][0]} ${GN[g][1]}</h3>`+THEMES.filter(t=>t.g===g).map(t=>{const b=store.best[t.id];const k=b==null?0:starsFor(b,10);
+    return `<button class="th" style="--c:${t.c}" data-t="${t.id}"><span class="ic">${t.ic}</span><h3>${t.name}</h3><span class="ex">${t.ex}</span><span class="st" aria-label="${k} étoiles sur 3">${starStr(k)}</span></button>`}).join('')).join('');
+  const tot=THEMES.reduce((s,t)=>s+(store.best[t.id]==null?0:starsFor(store.best[t.id],10)),0)+(store.best.revision==null?0:starsFor(store.best.revision,REV_N));
   $('totalStars').textContent=tot;
   const done=store.defiDone[today()];
   $('defiSub').textContent=done!=null?`Fait aujourd'hui : ${done} / ${DEFI_N}. Tu peux le rejouer pour t'entraîner. Nouveau défi demain !`:`${DEFI_N} questions, les mêmes pour tout le monde. Un nouveau défi chaque jour !`;
@@ -511,10 +747,12 @@ let Q=[],qi=0,score=0,miss=[],cur=null,mode=null,answered=false,t0=0;
 function buildDefi(){const d=today();rnd=mulberry(hashStr('defi|'+d));
   const ts=shuffle(THEMES);const out=[];for(let i=0;i<DEFI_N;i++){const t=ts[i%ts.length];out.push({t,q:pick(t.gen)()})}
   rnd=Math.random;return out}
+const REV_N=24;
 function start(id){
   mode=id;
   if(id==='defi')Q=buildDefi();
-  else if(id==='revision'){Q=shuffle(THEMES.flatMap(t=>[0,1].map(()=>({t,q:pick(t.gen)()}))))}
+  else if(id==='revision'){const ts=shuffle(THEMES);const list=[...ts,...shuffle(THEMES)].slice(0,REV_N);Q=shuffle(list.map(t=>({t,q:pick(t.gen)()})))}
+  else if(id==='voyage')Q=buildVoyage();
   else{const t=THEMES.find(x=>x.id===id);const gens=t.gen;Q=Array.from({length:10},(_,i)=>({t,q:gens[i%gens.length]()}));Q=shuffle(Q)}
   qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()}
 function renderQ(){
@@ -566,17 +804,18 @@ function fixed(){$('fixMsg').textContent='';const ok=document.createElement('div
 function addNext(){const nb=document.createElement('button');nb.className='next';nb.id='nextBtn';nb.textContent=qi+1<Q.length?'Question suivante →':'Voir mon score';nb.onclick=next;$('qcard').append(nb);nb.focus()}
 function next(){if(!$('nextBtn'))return;qi++;if(qi<Q.length)renderQ();else finish()}
 let lastMode=null;
-function modeName(m){return m==='erreurs'?'Je refais mes erreurs':m==='defi'?'Défi du jour':m==='revision'?'Grande révision':THEMES.find(t=>t.id===m).name}
-function modeColor(m){return m==='erreurs'?'#7E58C2':m==='defi'?'#2F6FDB':m==='revision'?'#E04A6B':THEMES.find(t=>t.id===m).c}
+function modeName(m){return m==='erreurs'?'Je refais mes erreurs':m==='defi'?'Défi du jour':m==='revision'?'Grande révision':m==='voyage'?'Voyage du jour':THEMES.find(t=>t.id===m).name}
+function modeColor(m){return m==='erreurs'?'#7E58C2':m==='defi'?'#2F6FDB':m==='revision'?'#E04A6B':m==='voyage'?'#1F8A70':THEMES.find(t=>t.id===m).c}
 async function finish(){
   const n=Q.length;const k=starsFor(score,n);const ms=Date.now()-t0;
   if(mode==='erreurs'){$('endCard').innerHTML=`<h2 style="font-size:30px">Je refais mes erreurs</h2><div class="score">${score} / ${n}</div><div style="font-size:22px;font-weight:800">${score===n?'Toutes tes erreurs sont réparées, bravo !':'Encore un petit effort : relis bien les explications.'}</div><div class="row">${miss.length?'<button class="valid" id="redo2" style="background:#7E58C2">Encore une fois</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;$('home2').onclick=renderHome;const mm=miss.slice();if($('redo2'))$('redo2').onclick=()=>{Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};show('end');return}
   store.best[mode]=Math.max(store.best[mode]??0,score);store.tries[mode]=(store.tries[mode]||0)+1;
   const ds=stamp();store.last[mode]=ds;store.hist.unshift({d:ds,m:mode,s:score,n});store.hist=store.hist.slice(0,30);
-  const before=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const first=mode==='defi'&&store.defiDone[today()]==null;if(mode==='defi'&&first)store.defiDone[today()]=score;save();const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
+  const before=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const first=mode==='defi'&&store.defiDone[today()]==null;if(mode==='defi'&&first)store.defiDone[today()]=score;const firstV=mode==='voyage'&&(store.voyages||{})[today()]==null;if(firstV){store.voyages=store.voyages||{};store.voyages[today()]=score}save();const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
   const word=k===3?'Parfait, champion !':k===2?'Très bien joué !':k===1?'C\'est un bon début !':'On recommence ensemble ?';
   const mins=Math.floor(ms/60000),secs=Math.round(ms/1000)%60;
   $('endCard').innerHTML=`<h2 style="font-size:30px">${modeName(mode)}</h2><div class="score">${score} / ${n}</div><div class="bigst" aria-label="${k} étoiles">${starStr(k)}</div><div style="font-size:22px;font-weight:800">${word}</div>
+   ${mode==='voyage'?`<div style="font-weight:800;color:var(--soft)">${firstV?'Bravo, petit explorateur ! Demain, un nouveau pays et un nouveau coin de France t\'attendent.':'Tu as déjà fait le voyage aujourd\'hui. Reviens demain !'}</div>`:''}
    ${mode==='defi'?`<div id="defiMsg" style="font-weight:800;color:var(--soft)">${first?`Défi du jour terminé en ${mins} min ${secs} s. Reviens demain pour un nouveau défi !`:'Tu avais déjà fait le défi aujourd\'hui : celui-ci, c\'était pour t\'entraîner.'}</div>`:''}
    ${newT.length?`<div style="background:#FFF1C2;border-radius:18px;padding:12px 16px;width:100%"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:22px">Nouveau trophée !</b><div style="font-weight:800">${newT.map(t=>esc(t.name)).join(' · ')}</div></div>`:''}
    ${miss.length?`<div class="rev"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">Mes erreurs à revoir</b>${miss.map(m=>`<div>${m.p} — j'ai répondu <em>${esc(m.given)}</em>, la bonne réponse est <strong>${m.good}</strong></div>`).join('')}</div>`:''}
@@ -596,7 +835,10 @@ function trophies(){const days=Object.values(store.defiDone),st=streak(),b=store
    {id:'s7',name:'Une semaine entière',how:'Le défi 7 jours d\'affilée',ok:st>=7,c:'#E04A6B'},
    {id:'n10',name:'10 défis',how:'Faire 10 défis du jour',ok:days.length>=10,c:'#7E58C2'},
    {id:'n30',name:'30 défis',how:'Faire 30 défis du jour',ok:days.length>=30,c:'#7E58C2'},
-   {id:'rev',name:'Super révision',how:'22 sur 26 à la grande révision',ok:(b.revision??0)>=22,c:'#E04A6B'},
+   {id:'rev',name:'Super révision',how:'20 sur 24 à la grande révision',ok:(b.revision??0)>=20,c:'#E04A6B'},
+   {id:'v1',name:'Premier voyage',how:'Faire un voyage du jour',ok:Object.keys(store.voyages||{}).length>=1,c:'#1F8A70'},
+   {id:'v7',name:'Explorateur',how:'Faire 7 voyages du jour',ok:Object.keys(store.voyages||{}).length>=7,c:'#1F8A70'},
+   {id:'v30',name:'Tour du monde',how:'Faire 30 voyages du jour',ok:Object.keys(store.voyages||{}).length>=30,c:'#1F8A70'},
    ...THEMES.map(t=>({id:'t-'+t.id,name:'Champion : '+t.name,how:'10 sur 10 à ce thème',ok:b[t.id]===10,c:t.c})),
   ]}
 function renderChamp(){show('champ');const ts=trophies(),got=ts.filter(t=>t.ok).length;
@@ -606,7 +848,7 @@ $('champBack').onclick=renderHome;
 
 /* ---------- parents ---------- */
 function renderParents(){
-  const rows=[['defi','Défi du jour',DEFI_N],...THEMES.map(t=>[t.id,t.name,10]),['revision','Grande révision',THEMES.length*2]];
+  const rows=[['defi','Défi du jour',DEFI_N],...THEMES.map(t=>[t.id,t.name,10]),['revision','Grande révision',REV_N],['voyage','Voyage du jour',5]];
   $('parBody').innerHTML=rows.map(([id,nm,n])=>`<tr><td>${nm}</td><td>${store.best[id]==null?'—':store.best[id]+' / '+n}</td><td>${store.tries[id]||0}</td><td>${store.last[id]||'—'}</td></tr>`).join('');
   $('histBody').innerHTML=store.hist.slice(0,10).map(h=>`<tr><td>${h.d}</td><td>${modeName(h.m)}</td><td>${h.s} / ${h.n}</td></tr>`).join('')||'<tr><td colspan="3">Pas encore de séance.</td></tr>';
   $('resetMsg').textContent='';show('parents')}
@@ -615,9 +857,9 @@ $('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('resetMsg').textContent
 
 /* ---------- événements ---------- */
 $('themes').onclick=e=>{const b=e.target.closest('.th');if(b)start(b.dataset.t)};
-$('bigBtn').onclick=()=>start('revision');$('defiBtn').onclick=()=>start('defi');$('champBtn').onclick=renderChamp;
+$('bigBtn').onclick=()=>start('revision');$('defiBtn').onclick=()=>start('defi');$('champBtn').onclick=renderChamp;$('voyBtn').onclick=renderVoyage;
 $('quitBtn').onclick=renderHome;$('parentBtn').onclick=renderParents;$('parBack').onclick=renderHome;
-window.__ce1={THEMES,fr,conj,buildDefi};
+window.__ce1={THEMES,fr,conj,buildDefi,buildVoyage,PAYS,LIEUX,todayVoyage};
 if(me){loadStore();renderHome();syncFromServer().then(()=>{if(!$('home').classList.contains('hidden'))renderHome()})}else renderWho();
 }
 </script>
