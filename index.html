@@ -193,6 +193,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 .fb b{font-family:"Baloo 2",Nunito,sans-serif;font-size:24px;display:block}
 .fb .tip{display:block;margin-top:6px;font-weight:600;color:var(--ink);opacity:.85}
 .next{background:#1F2433;color:#fff;font-size:20px;font-weight:800;padding:0 30px;min-height:56px}
+.expl{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;background:light-dark(#EEF4FF,#23304d);border:2px solid light-dark(#C5DAFB,#3a4f7a);border-radius:18px;padding:12px 14px}
+.expl svg{flex:none}.expl b{font-family:"Baloo 2",Nunito,sans-serif;font-size:20px}.expl p{margin:4px 0 0;font-size:18px;font-weight:600}
+.expl .goodline{font-weight:800}.expl strong{color:var(--ok);font-size:22px}
+.fix{width:100%;text-align:center;font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qcard .msg{min-height:0}
 .col{font-family:"Baloo 2",Nunito,sans-serif;font-size:40px;line-height:1.1;display:inline-grid;grid-template-columns:repeat(4,46px);text-align:center;border-bottom:4px solid var(--ink);padding-bottom:4px}
 </style>
 <main class="wrap hidden" id="quiz">
@@ -281,6 +286,16 @@ function shapeSVG(k){const s={tri:'<path d="M10 80 L50 10 L90 80 Z"/>',car:'<rec
   return `<svg width="130" height="110" viewBox="0 0 100 95" role="img" aria-label="Figure"><g fill="#FFE9A8" stroke="#9A6B00" stroke-width="4" stroke-linejoin="round">${s}</g></svg>`}
 const col=(a,b,s)=>{const d=x=>String(x).padStart(3,' ').split('').map(c=>c===' '?'':c);return `<div class="col"><span></span>${d(a).map(c=>`<span>${c}</span>`).join('')}<span>${s}</span>${d(b).map(c=>`<span>${c}</span>`).join('')}</div>`};
 
+function explainAdd(a,b){const A=String(a).padStart(3,'0'),B=String(b).padStart(3,'0'),nm=['unités','dizaines','centaines'];let c=0,out=[];
+  for(let i=2;i>=0;i--){const x=+A[i],y=+B[i];if(i===0&&a<100&&b<100&&!c)break;const t=x+y+c;const pos=nm[2-i];
+    out.push(x===0&&y===0?`<b>${pos[0].toUpperCase()+pos.slice(1)}</b> : la retenue donne 1 ${pos.slice(0,-1)}.`:`<b>${pos[0].toUpperCase()+pos.slice(1)}</b> : ${x} + ${y}${c?' + 1 (retenue)':''} = ${t}${t>=10&&i>0?` → j'écris ${t%10} et je retiens 1`:''}.`);c=t>=10?1:0}
+  return out.join('<br>')+`<br>Donc ${a} + ${b} = ${a+b}.`}
+function explainSub(a,b){const A=String(a).padStart(3,'0'),B=String(b).padStart(3,'0'),nm=['unités','dizaines','centaines'];let br=0,out=[];
+  for(let i=2;i>=0;i--){let x=+A[i]-br;const y=+B[i];const pos=nm[2-i];if(i===0&&a<100)break;
+    if(x<0){out.push(`<b>${pos[0].toUpperCase()+pos.slice(1)}</b> : il n'y a plus de ${pos} (j'en ai donné 1). Je casse 1 centaine en 10 ${pos} : il m'en reste 9. 9 − ${y} = ${9-y}.`);br=1}
+    else if(x<y){out.push(`<b>${pos[0].toUpperCase()+pos.slice(1)}</b> : ${x} − ${y}, c'est impossible. Je casse 1 ${i===2?'dizaine':'centaine'} : ${x+10} − ${y} = ${x+10-y}.`);br=1}
+    else{out.push(`<b>${pos[0].toUpperCase()+pos.slice(1)}</b> : ${x} − ${y} = ${x-y}.`);br=0}}
+  return out.join('<br>')+`<br>Donc ${a} − ${b} = ${a-b}. Je vérifie : ${a-b} + ${b} = ${a}.`}
 /* ---------- générateurs de questions ---------- */
 const num=(prompt,answer,tip,o={})=>({kind:'num',prompt,answer,tip,...o});
 const choice=(prompt,good,bad,tip,o={})=>{const opts=shuffle([good,...bad]);return {kind:'choice',prompt,opts,answer:opts.indexOf(good),good,tip,...o}};
@@ -308,8 +323,8 @@ const THEMES=[
  ()=>{let n=R(12,989);if(n%10===0)n+=R(1,9);const t=n+10-n%10;return num(`${n} + ? = ${t}`,t-n,`Je sais que ${n%10} + ${10-n%10} = 10, donc de ${n} pour aller à ${t}, il faut ${t-n}.`)},
  ()=>{const n=pick([R(6,50),R(1,9)*10,R(11,49)]);return num(`Le double de ${n} = ?`,2*n,`Le double, c'est ${n} + ${n} = ${2*n}.`)},
  ()=>{const n=pick([R(3,25),R(1,10)*10,R(1,5)*20])*2;return num(`La moitié de ${n} = ?`,n/2,`La moitié de ${n}, c'est ${n/2}, car ${n/2} + ${n/2} = ${n}.`)},
- ()=>{const a=R(1,9),b=R(1,9);return num(`${a} + ${b} = ?`,a+b,`${a} + ${b} = ${a+b}.`)},
- ()=>{const a=R(11,19),b=R(2,9);return num(`${a} − ${b} = ?`,a-b,`${a} − ${b} = ${a-b}.`)},
+ ()=>{const a=R(1,9),b=R(1,9);return num(`${a} + ${b} = ?`,a+b,a+b>10?`Je passe par 10 : ${a} + ${10-a} = 10, puis + ${b-(10-a)} = ${a+b}.`:`Je compte à partir de ${Math.max(a,b)} : encore ${Math.min(a,b)}, ça fait ${a+b}.`)},
+ ()=>{const a=R(11,19),b=R(2,9);return num(`${a} − ${b} = ?`,a-b,a%10>=b?`J'enlève ${b} aux unités : ${a%10} − ${b} = ${a%10-b}, donc ${a-b}.`:`Je recule jusqu'à 10 : ${a} − ${a-10} = 10, puis − ${b-(a-10)} = ${a-b}.`)},
 ]},
 {id:'petits',name:'Ajouter un petit nombre',ex:'67 + 4 = 71',c:'#E8742A',ic:'+9',gen:[
  ()=>{const s=R(3,9);let a=R(11,989);a=a-a%10+R(10-s,9);if(a>999-s)a-=100;const r=a+s,to=a+10-a%10;const f=Math.random()<.3;return num(f?`${s} + ${a} = ?`:`${a} + ${s} = ?`,r,`Je passe par la dizaine : ${a} + ${to-a} = ${to}, puis + ${s-(to-a)} = ${r}.${f?' Le petit nombre peut passer derrière : '+s+' + '+a+' = '+a+' + '+s+'.':''}`)},
@@ -323,13 +338,13 @@ const THEMES=[
  ()=>{const a=R(101,195),d=R(Math.floor(a/10)%10+1,9)*10;const r=a-d;return num(`${a} − ${d} = ?`,r,`${Math.floor(a/10)} d − ${d/10} d = ${Math.floor(r/10)} d → ${r}.`)},
 ]},
 {id:'operations',name:'Additions et soustractions',ex:'348 + 275 posé',c:'#C0367A',ic:'±',gen:[
- ()=>{const a=R(105,598),b=R(105,399);return num('Calcule.',a+b,`On commence par les unités et on n'oublie pas les retenues : ${a} + ${b} = ${a+b}.`,{vis:col(a,b,'+')})},
- ()=>{const a=R(300,989),b=R(101,a-50);return num('Calcule.',a-b,`On commence par les unités. Si le chiffre du haut est trop petit, on casse une dizaine. ${a} − ${b} = ${a-b}. Vérifie : ${a-b} + ${b} = ${a}.`,{vis:col(a,b,'−')})},
- ()=>{const a=R(15,89),b=R(12,89);return num('Calcule.',a+b,`${a} + ${b} = ${a+b}.`,{vis:col(a,b,'+')})},
+ ()=>{const a=R(105,598),b=R(105,399);return num('Calcule.',a+b,explainAdd(a,b),{vis:col(a,b,'+')})},
+ ()=>{const a=R(300,989),b=R(101,a-50);return num('Calcule.',a-b,explainSub(a,b),{vis:col(a,b,'−')})},
+ ()=>{const a=R(15,89),b=R(12,89);return num('Calcule.',a+b,explainAdd(a,b),{vis:col(a,b,'+')})},
 ]},
 {id:'tables',name:'La multiplication',ex:'tables de 2, 3, 4, 5',c:'#0E8A8A',ic:'×',gen:[
  ()=>{const t=R(2,5),k=R(1,10);return num(`${k} × ${t} = ?`,k*t,`${k} × ${t}, c'est ${k} fois ${t} : ${Array(k).fill(t).join(' + ')} = ${k*t}.`)},
- ()=>{const t=R(2,5),k=R(2,10);return num(`${t} × ? = ${k*t}`,k,`${t} × ${k} = ${k*t}.`)},
+ ()=>{const t=R(2,5),k=R(2,10);return num(`${t} × ? = ${k*t}`,k,`Je récite la table de ${t} jusqu'à ${k*t} : ${Array.from({length:k},(_,i)=>(i+1)*t).join(', ')}. J'ai compté ${k} fois, donc ${t} × ${k} = ${k*t}.`)},
  ()=>{const r=R(2,5),c=R(2,5);const dots=`<svg width="${c*34}" height="${r*34}" viewBox="0 0 ${c*34} ${r*34}" role="img" aria-label="${r} rangées de ${c}">`+Array.from({length:r*c},(_,i)=>`<circle cx="${17+(i%c)*34}" cy="${17+Math.floor(i/c)*34}" r="12" fill="#E5484D"/>`).join('')+'</svg>';return num(`Combien de pommes ?<small>${r} rangées de ${c}</small>`,r*c,`${r} × ${c} = ${r*c}.`,{vis:dots})},
  ()=>{const t=R(2,5),k=R(2,6);return num(`${Array(k).fill(t).join(' + ')} = ? × ${t}`,k,`On ajoute ${k} fois ${t}, donc c'est ${k} × ${t}.`)},
 ]},
@@ -499,21 +514,39 @@ function check(choiceIdx){
   if(q.kind==='multi'){const a=$('in0').value.trim(),b=$('in1').value.trim();if(a===''||b===''){($('in0').value?$('in1'):$('in0')).focus();return}given=`${a} m et ${b} cm`;ok=+a===q.answer[0]&&+b===q.answer[1];goodTxt=`${q.answer[0]} m et ${q.answer[1]} cm`}
   if(q.kind==='text'){const v=norm($('in0').value);if(!v){$('in0').focus();return}given=v;const g=norm(q.answer);ok=v===g;if(!ok&&noAcc(v)===noAcc(g)){ok=true;accentNote=` Attention à l'accent : on écrit « ${q.answer} ».`}goodTxt=q.answer}
   if(q.kind==='choice'){ok=choiceIdx===q.answer;given=q.opts[choiceIdx];goodTxt=q.good;
-    for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;b.disabled=true;if(i===q.answer)b.classList.add('ok');else if(i===choiceIdx)b.classList.add('ko')}}
+    for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;b.disabled=true;if(ok&&i===q.answer)b.classList.add('ok');else if(i===choiceIdx)b.classList.add('ko')}}
   answered=true;for(const inp of document.querySelectorAll('.ans input'))inp.readOnly=true;
   const v=$('valid');if(v)v.remove();
-  if(ok)score++;else miss.push({p:q.prompt.replace(/<small[\s\S]*<\/small>/,'').replace(/<[^>]+>/g,''),given,good:goodTxt});
-  const msgs=['Bravo !','Super !','Génial !','Exactement !','Très bien !'];
+  if(ok)score++;else miss.push({p:q.prompt.replace(/<small[\s\S]*<\/small>/,'').replace(/<[^>]+>/g,''),given,good:goodTxt,q,t:cur.t});
   const fb=document.createElement('div');fb.className='fb '+(ok?'ok':'ko');
-  fb.innerHTML=ok?`<b>${pick(msgs)}</b>${accentNote?`<span class="tip">${accentNote}</span>`:''}`:`<b>Pas tout à fait…</b>La bonne réponse est <strong>${goodTxt}</strong>.<span class="tip">${q.tip}</span>`;
-  const nb=document.createElement('button');nb.className='next';nb.id='nextBtn';nb.textContent=qi+1<Q.length?'Question suivante →':'Voir mon score';nb.onclick=next;
-  $('qcard').append(fb,nb);nb.focus();
+  if(ok){fb.innerHTML=`<b>${pick(['Bravo !','Super !','Génial !','Exactement !','Très bien !'])}</b>${accentNote?`<span class="tip">${accentNote}</span>`:''}`;$('qcard').append(fb);addNext();return}
+  fb.innerHTML=`<b>Pas tout à fait…</b>Tu as répondu <em>${esc(given)}</em>.`;
+  const ex=document.createElement('div');ex.className='expl';
+  ex.innerHTML=`<svg width="64" viewBox="0 0 240 200" aria-hidden="true"><use href="#doveDef"/></svg><div><b>Colombine t'explique</b><p>${q.tip}</p><p class="goodline">La bonne réponse est <strong>${goodTxt}</strong>.</p></div>`;
+  const fix=document.createElement('div');fix.className='fix';
+  if(q.kind==='choice'){fix.innerHTML='<span><b>À toi de corriger :</b> touche la bonne réponse.</span>';
+    for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;if(i!==choiceIdx){b.disabled=false;b.onclick=()=>{if(i===q.answer){b.classList.add('ok');for(const x of document.querySelectorAll('.ch'))x.disabled=true;fixed()}else{b.classList.add('ko');b.disabled=true;$('fixMsg').textContent='Relis l\'explication de Colombine et essaie encore.'}}}}}
+  else{const inputs=q.kind==='multi'?`<input id="fx0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la première réponse"> ${q.labels[0]} <input id="fx1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la deuxième réponse"> ${q.labels[1]}`:`<input id="fx0" class="${q.kind==='text'?'txt':''}" ${q.kind==='text'?'autocapitalize="off" spellcheck="false"':'inputmode="numeric"'} autocomplete="off" aria-label="Écris la bonne réponse">${q.suffix?q.suffix:''}`;
+    fix.innerHTML=`<span><b>À toi de corriger :</b> écris la bonne réponse.</span><div class="ans" style="margin-top:8px">${inputs}</div><button class="valid" id="fixBtn">Je corrige</button>`}
+  const msg=document.createElement('div');msg.className='msg';msg.id='fixMsg';
+  $('qcard').append(fb,ex,fix,msg);
+  if(q.kind!=='choice'){const go=()=>{let good=false;
+      if(q.kind==='num')good=parseInt($('fx0').value.replace(/\s/g,''),10)===q.answer;
+      if(q.kind==='multi')good=+$('fx0').value===q.answer[0]&&+$('fx1').value===q.answer[1];
+      if(q.kind==='text')good=noAcc(norm($('fx0').value))===noAcc(norm(q.answer));
+      if(good){for(const i of fix.querySelectorAll('input'))i.readOnly=true;$('fixBtn').remove();fixed()}
+      else{$('fixMsg').textContent='Pas encore : recopie la bonne réponse écrite en vert.';$('fx0').focus()}};
+    $('fixBtn').onclick=go;for(const i of fix.querySelectorAll('input'))i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('fixBtn')?go():next()}};setTimeout(()=>$('fx0').focus(),50)}
 }
-function next(){qi++;if(qi<Q.length)renderQ();else finish()}
-function modeName(m){return m==='defi'?'Défi du jour':m==='revision'?'Grande révision':THEMES.find(t=>t.id===m).name}
-function modeColor(m){return m==='defi'?'#2F6FDB':m==='revision'?'#E04A6B':THEMES.find(t=>t.id===m).c}
+function fixed(){$('fixMsg').textContent='';const ok=document.createElement('div');ok.className='fb ok';ok.innerHTML='<b>Bravo, c\'est corrigé !</b>Tu retiendras la méthode pour la prochaine fois.';$('qcard').append(ok);addNext()}
+function addNext(){const nb=document.createElement('button');nb.className='next';nb.id='nextBtn';nb.textContent=qi+1<Q.length?'Question suivante →':'Voir mon score';nb.onclick=next;$('qcard').append(nb);nb.focus()}
+function next(){if(!$('nextBtn'))return;qi++;if(qi<Q.length)renderQ();else finish()}
+let lastMode=null;
+function modeName(m){return m==='erreurs'?'Je refais mes erreurs':m==='defi'?'Défi du jour':m==='revision'?'Grande révision':THEMES.find(t=>t.id===m).name}
+function modeColor(m){return m==='erreurs'?'#7E58C2':m==='defi'?'#2F6FDB':m==='revision'?'#E04A6B':THEMES.find(t=>t.id===m).c}
 async function finish(){
   const n=Q.length;const k=starsFor(score,n);const ms=Date.now()-t0;
+  if(mode==='erreurs'){$('endCard').innerHTML=`<h2 style="font-size:30px">Je refais mes erreurs</h2><div class="score">${score} / ${n}</div><div style="font-size:22px;font-weight:800">${score===n?'Toutes tes erreurs sont réparées, bravo !':'Encore un petit effort : relis bien les explications.'}</div><div class="row">${miss.length?'<button class="valid" id="redo2" style="background:#7E58C2">Encore une fois</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;$('home2').onclick=renderHome;const mm=miss.slice();if($('redo2'))$('redo2').onclick=()=>{Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};show('end');return}
   store.best[mode]=Math.max(store.best[mode]??0,score);store.tries[mode]=(store.tries[mode]||0)+1;
   const ds=stamp();store.last[mode]=ds;store.hist.unshift({d:ds,m:mode,s:score,n});store.hist=store.hist.slice(0,30);
   const before=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const first=mode==='defi'&&store.defiDone[today()]==null;if(mode==='defi'&&first)store.defiDone[today()]=score;save();const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
@@ -523,8 +556,8 @@ async function finish(){
    ${mode==='defi'?`<div id="defiMsg" style="font-weight:800;color:var(--soft)">${first?`Défi du jour terminé en ${mins} min ${secs} s. Reviens demain pour un nouveau défi !`:'Tu avais déjà fait le défi aujourd\'hui : celui-ci, c\'était pour t\'entraîner.'}</div>`:''}
    ${newT.length?`<div style="background:#FFF1C2;border-radius:18px;padding:12px 16px;width:100%"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:22px">Nouveau trophée !</b><div style="font-weight:800">${newT.map(t=>esc(t.name)).join(' · ')}</div></div>`:''}
    ${miss.length?`<div class="rev"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">Mes erreurs à revoir</b>${miss.map(m=>`<div>${m.p} — j'ai répondu <em>${esc(m.given)}</em>, la bonne réponse est <strong>${m.good}</strong></div>`).join('')}</div>`:''}
-   <div class="row"><button class="valid" id="again" style="background:${modeColor(mode)}">Rejouer</button>${newT.length?'<button class="valid" id="seeChamp" style="background:#F5B82E;color:#1F2433">Mes trophées</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;
-  $('again').onclick=()=>start(mode);$('home2').onclick=renderHome;if($('seeChamp'))$('seeChamp').onclick=renderChamp;show('end');
+   <div class="row">${miss.length&&mode!=='erreurs'?'<button class="valid" id="redo" style="background:#7E58C2">Refaire mes erreurs</button>':''}<button class="valid" id="again" style="background:${modeColor(mode)}">Rejouer</button>${newT.length?'<button class="valid" id="seeChamp" style="background:#F5B82E;color:#1F2433">Mes trophées</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;
+  $('again').onclick=()=>start(mode==='erreurs'?lastMode:mode);$('home2').onclick=renderHome;const mm=miss.slice();if($('redo'))$('redo').onclick=()=>{lastMode=mode;mode='erreurs';Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};if($('seeChamp'))$('seeChamp').onclick=renderChamp;show('end');
 
 }
 
