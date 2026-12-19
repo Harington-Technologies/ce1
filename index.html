@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révisions CE1 d'Ilyes</title>
+<meta name="claude:search" content="Site de révision pour un élève de CE1 : questions interactives de maths (nombres jusqu'à 1000, calcul mental, dizaines, opérations posées, tables, heure, mesures, géométrie, problèmes) et de conjugaison au présent. L'enfant choisit un thème ou une grande révision, répond, voit la correction tout de suite et gagne des étoiles. Couleurs vives, grosses cartes et mascotte hibou, comme une appli éducative.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFF8EC,#1b1830);--card:light-dark(#fff,#272342);--ink:light-dark(#1F2433,#F4F1FF);--soft:light-dark(#4A5165,#C9C3E6);--line:light-dark(#E8E4D8,#3a355c);--ok:#1E9E4A;--ko:#D63C5E;--main:#2F6FDB}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:22px 0 8px}
+.top h1{font-size:clamp(32px,6vw,50px)}
+.top p{margin:4px 0 0;color:var(--soft);font-weight:700}
+.owl{flex:none;width:clamp(84px,16vw,130px)}
+.stars-total{margin-left:auto;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 14px;text-align:center;font-weight:800}
+.stars-total b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:30px;color:#E8A400;line-height:1}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 18px}
+.go{background:#E04A6B;color:#fff;padding:18px 22px;text-align:left;display:flex;align-items:center;gap:14px;box-shadow:0 6px 0 #a82a48}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a82a48}
+.go .big{font-size:clamp(24px,4.5vw,34px)}
+.go small{display:block;font-size:15px;font-weight:700;opacity:.95}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.th{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:8px;min-height:130px}
+.th:hover{border-color:var(--c)}
+.th .ic{width:44px;height:44px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:22px}
+.th h3{font-size:21px}
+.th .ex{font-size:14px;color:var(--soft);font-weight:700}
+.st{color:#E8A400;font-size:20px;letter-spacing:2px;margin-top:auto}
+.st i{font-style:normal;color:var(--line)}
+.foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:22px 0 8px;color:var(--soft);font-size:14px;font-weight:700}
+.link{background:none;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 6px}
+</style>
+<main class="wrap" id="home">
+  <header class="top">
+    <svg class="owl" viewBox="0 0 230 220" role="img" aria-label="Plume, le hibou">
+      <path d="M55 60 L70 20 L92 50 Z" fill="#C9772E"/><path d="M175 60 L160 20 L138 50 Z" fill="#C9772E"/>
+      <ellipse cx="115" cy="120" rx="75" ry="85" fill="#E8913A"/><ellipse cx="115" cy="145" rx="48" ry="55" fill="#FFE3B8"/>
+      <circle cx="88" cy="88" r="26" fill="#fff"/><circle cx="142" cy="88" r="26" fill="#fff"/>
+      <circle cx="92" cy="90" r="11" fill="#1F2433"/><circle cx="138" cy="90" r="11" fill="#1F2433"/>
+      <circle cx="96" cy="86" r="4" fill="#fff"/><circle cx="142" cy="86" r="4" fill="#fff"/>
+      <path d="M108 104 L122 104 L115 118 Z" fill="#F5B82E"/>
+      <path d="M42 120 q-18 30 6 58 q10-30 -6 -58" fill="#C9772E"/><path d="M188 120 q30 -40 18 -70" stroke="#C9772E" stroke-width="14" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Bonjour Ilyes !</h1>
+      <p>On révise tout le CE1 avec Plume.</p>
+    </div>
+    <div class="stars-total"><b id="totalStars">0</b>étoiles</div>
+  </header>
+  <section class="hero">
+    <button class="go" id="bigBtn">
+      <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" fill="#FFD66B"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z"/></svg>
+      <span><span class="big">Grande révision</span><small>24 questions : 2 de chaque thème, tout mélangé</small></span>
+    </button>
+  </section>
+  <h2 style="font-size:26px;margin-bottom:10px">Choisis un thème</h2>
+  <section class="grid" id="themes"></section>
+  <div class="foot">
+    <span>10 questions par thème · 3 étoiles = 10 sur 10</span>
+    <button class="link" id="parentBtn">Espace parents</button>
+  </div>
+</main>
+
+<style>
+.qhead{display:flex;align-items:center;gap:12px;padding:14px 0}
+.back{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:0 16px;font-weight:800}
+.bar{flex:1;height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--c,#2F6FDB);transition:width .3s}
+.count{font-weight:800;color:var(--soft);white-space:nowrap}
+.qcard{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:clamp(16px,4vw,30px);display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+.tag{align-self:flex-start;background:var(--c);color:#fff;border-radius:99px;padding:3px 14px;font-weight:800;font-size:14px}
+.prompt{font-size:clamp(22px,4.5vw,32px);font-weight:800;line-height:1.3}
+.prompt small{display:block;font-size:17px;font-weight:700;color:var(--soft);margin-top:6px}
+.vis{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.ans{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:24px;font-weight:800}
+.ans input{font:800 28px "Baloo 2",Nunito,sans-serif;width:180px;text-align:center;padding:8px;border:3px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+.ans input.sm{width:110px}
+.ans input.txt{width:min(320px,100%)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}
+.ch{background:var(--bg);color:var(--ink);border:3px solid var(--line);font-size:22px;font-weight:800;padding:12px}
+.ch:hover{border-color:var(--c)}
+.ch.ok{background:#D8F5E1;border-color:var(--ok);color:#0f5a2a}
+.ch.ko{background:#FFE0E7;border-color:var(--ko);color:#8a1c36}
+.valid{background:var(--c);color:#fff;font-size:22px;font-weight:800;padding:0 34px;min-height:56px}
+.fb{width:100%;border-radius:18px;padding:14px 16px;font-size:18px;font-weight:700;text-align:left}
+.fb.ok{background:#D8F5E1;color:#0f5a2a}
+.fb.ko{background:#FFE0E7;color:#8a1c36}
+.fb b{font-family:"Baloo 2",Nunito,sans-serif;font-size:24px;display:block}
+.fb .tip{display:block;margin-top:6px;font-weight:600;color:var(--ink);opacity:.85}
+.next{background:#1F2433;color:#fff;font-size:20px;font-weight:800;padding:0 30px;min-height:56px}
+.col{font-family:"Baloo 2",Nunito,sans-serif;font-size:40px;line-height:1.1;display:inline-grid;grid-template-columns:repeat(4,46px);text-align:center;border-bottom:4px solid var(--ink);padding-bottom:4px}
+</style>
+<main class="wrap hidden" id="quiz">
+  <div class="qhead">
+    <button class="back" id="quitBtn" aria-label="Revenir à l'accueil">← Accueil</button>
+    <div class="bar"><div id="barFill"></div></div>
+    <span class="count" id="qCount">1 / 10</span>
+  </div>
+  <section class="qcard" id="qcard"></section>
+</main>
+
+<style>
+.end{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;margin-top:20px}
+.end .score{font-family:"Baloo 2",Nunito,sans-serif;font-size:64px;font-weight:800;line-height:1}
+.end .bigst{font-size:46px;color:#E8A400;letter-spacing:6px}
+.end .bigst i{font-style:normal;color:var(--line)}
+.rev{width:100%;text-align:left;display:flex;flex-direction:column;gap:8px}
+.rev div{background:var(--bg);border-radius:14px;padding:10px 14px;font-weight:700}
+.rev em{font-style:normal;color:var(--ko)}
+.rev strong{color:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn2{background:var(--card);color:var(--ink);border:3px solid var(--line);font-weight:800;padding:0 22px}
+</style>
+<main class="wrap hidden" id="end"><section class="end" id="endCard"></section></main>
+
+<style>
+.par{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px;margin-top:20px}
+.par table{width:100%;border-collapse:collapse;font-size:15px}
+.par th,.par td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.par th{color:var(--soft)}
+</style>
+<main class="wrap hidden" id="parents">
+  <section class="par">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <h2 style="font-size:30px">Espace parents</h2>
+      <button class="back" id="parBack">← Accueil</button>
+    </div>
+    <p style="margin:0 0 12px;color:var(--soft);font-weight:700">Les résultats restent dans ce navigateur, sur cet appareil.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Thème</th><th>Meilleur score</th><th>Essais</th><th>Dernier essai</th></tr></thead><tbody id="parBody"></tbody></table></div>
+    <h3 style="font-size:22px;margin:18px 0 8px">Les 10 dernières séances</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Thème</th><th>Score</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    <div style="margin-top:16px"><button class="btn2" id="resetBtn">Effacer les résultats</button> <span id="resetMsg" style="font-weight:700;color:var(--soft)"></span></div>
+  </section>
+</main>
+
+<script>
+{
+/* ---------- outils ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+const norm=s=>String(s).trim().toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ');
+const noAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const NAMES=['Ilyes','Inès','Sami','Lina','Tom','Louise','Adam','Jade'];
+const GIRLS=new Set(['Inès','Lina','Louise','Jade']);
+
+/* nombres en lettres (avec traits d'union) */
+const U=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const T={2:'vingt',3:'trente',4:'quarante',5:'cinquante',6:'soixante'};
+function fr2(n){if(n<20)return U[n];const t=Math.floor(n/10),u=n%10;
+  if(T[t])return T[t]+(u===1?'-et-un':(u?'-'+U[u]:''));
+  if(t===7)return 'soixante-'+(u===1?'et-onze':U[10+u]);
+  if(t===8)return 'quatre-vingt'+(u?'-'+U[u]:'s');
+  return 'quatre-vingt-'+U[10+u]}
+function fr(n){if(n===1000)return 'mille';const c=Math.floor(n/100),r=n%100;if(!c)return fr2(r);
+  const h=c===1?'cent':U[c]+'-cent';return r?h+'-'+fr2(r):h+(c>1?'s':'')}
+
+/* dessins */
+function clockSVG(h,m,size=170){let t='',n='';
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;t+=`M${50+42*Math.sin(a)} ${50-42*Math.cos(a)}L${50+46*Math.sin(a)} ${50-46*Math.cos(a)}`;
+    const v=k||12;n+=`<text x="${50+33*Math.sin(a)}" y="${50-33*Math.cos(a)+4.5}">${v}</text>`}
+  const ha=((h%12)+m/60)*Math.PI/6,ma=m*Math.PI/30;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Horloge"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#7E58C2" stroke-width="3.5"/><path d="${t}" stroke="#7E58C2" stroke-width="2" stroke-linecap="round"/><g font-family="Baloo 2,sans-serif" font-weight="800" font-size="11" fill="#1F2433" text-anchor="middle">${n}</g><path d="M50 50L${50+21*Math.sin(ha)} ${50-21*Math.cos(ha)}" stroke="#E04A6B" stroke-width="5.5" stroke-linecap="round"/><path d="M50 50L${50+34*Math.sin(ma)} ${50-34*Math.cos(ma)}" stroke="#2F4FB0" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#1F2433"/></svg>`}
+function blocks(c,d,u){let s='',x=4;
+  for(let i=0;i<c;i++){s+=`<rect x="${x}" y="6" width="56" height="56" rx="5" fill="#FFD1DB" stroke="#D63C5E" stroke-width="2"/>`;x+=62}
+  x+=6;for(let i=0;i<d;i++){s+=`<rect x="${x}" y="6" width="12" height="56" rx="3" fill="#CDEFD6" stroke="#23913F" stroke-width="2"/>`;x+=17}
+  x+=8;for(let i=0;i<u;i++){s+=`<rect x="${x+(i%3)*17}" y="${48-Math.floor(i/3)*17}" width="13" height="13" rx="3" fill="#FFE0C2" stroke="#D9701A" stroke-width="2"/>`}
+  x+=u?3*17:0;return `<svg viewBox="0 0 ${x+6} 68" width="${Math.min(x+6,520)}" style="max-width:100%;height:auto" role="img" aria-label="${c} centaines, ${d} dizaines, ${u} unités">${s}</svg>`}
+function money(items){return items.map(v=>v>=5?`<span style="display:inline-grid;place-items:center;width:84px;height:46px;border-radius:8px;font:800 20px 'Baloo 2',Nunito,sans-serif;background:${{5:'#C9D1D9',10:'#F4A08A',20:'#9DBDF5',50:'#F7BE6E'}[v]};color:#1F2433;border:2px solid #0003">${v} €</span>`:`<span style="display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;font:800 20px 'Baloo 2',Nunito,sans-serif;background:${v===2?'radial-gradient(#F2C94C 55%,#C9CED6 56%)':'radial-gradient(#C9CED6 55%,#F2C94C 56%)'};color:#1F2433;border:2px solid #0003">${v}</span>`).join('')}
+function shapeSVG(k){const s={tri:'<path d="M10 80 L50 10 L90 80 Z"/>',car:'<rect x="15" y="15" width="70" height="70"/>',rec:'<rect x="5" y="25" width="90" height="50"/>',pen:'<path d="M50 8 L90 37 L75 85 L25 85 L10 37 Z"/>'}[k];
+  return `<svg width="130" height="110" viewBox="0 0 100 95" role="img" aria-label="Figure"><g fill="#FFE9A8" stroke="#9A6B00" stroke-width="4" stroke-linejoin="round">${s}</g></svg>`}
+const col=(a,b,s)=>{const d=x=>String(x).padStart(3,' ').split('').map(c=>c===' '?'':c);return `<div class="col"><span></span>${d(a).map(c=>`<span>${c}</span>`).join('')}<span>${s}</span>${d(b).map(c=>`<span>${c}</span>`).join('')}</div>`};
+
+/* ---------- générateurs de questions ---------- */
+const num=(prompt,answer,tip,o={})=>({kind:'num',prompt,answer,tip,...o});
+const choice=(prompt,good,bad,tip,o={})=>{const opts=shuffle([good,...bad]);return {kind:'choice',prompt,opts,answer:opts.indexOf(good),good,tip,...o}};
+
+const THEMES=[
+{id:'nombres',name:'Les nombres',ex:'358 = 300 + 50 + 8',c:'#2F6FDB',ic:'123',gen:[
+ ()=>{const n=R(101,999),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;return num('Quel nombre est représenté ?',n,`${c} centaines, ${d} dizaines et ${u} unités : ${n}.`,{vis:blocks(c,d,u)})},
+ ()=>{const c=R(1,9),d=R(0,9),u=R(0,9),n=c*100+d*10+u;return num(`(${c} × 100) + (${d} × 10) + (${u} × 1) = ?`,n,`${c*100} + ${d*10} + ${u} = ${n}. Chaque chiffre prend sa place : centaines, dizaines, unités.`)},
+ ()=>{const c=R(1,9),u=R(1,9),n=c*100+u;return num(`${c*100} + ${u} = ?`,n,`Il n'y a pas de dizaines : on met un 0 au milieu. ${c*100} + ${u} = ${n}.`)},
+ ()=>{let a=R(100,999),b=Math.random()<.5?a+pick([-9,-1,1,9,10,-10,90]):R(100,999);if(Math.random()<.15)b=a;b=Math.min(999,Math.max(100,b));const g=a<b?'<':a>b?'>':'=';return choice(`${a} ? ${b}<small>Quel signe faut-il mettre ?</small>`,g,['<','>','='].filter(x=>x!==g),`On compare d'abord les centaines, puis les dizaines, puis les unités : ${a} ${g} ${b}.`)},
+ ()=>{const n=R(100,989),s=pick([1,10,100]);const nn=n+s<=999?n+s:n-s;const word=s===1?'1':s===10?'10':'100';return num(n+s<=999?`${n} + ${word} = ?`:`${n} − ${word} = ?`,nn,`Quand on ajoute ${word}, seul le chiffre des ${s===1?'unités':s===10?'dizaines':'centaines'} change (s'il ne dépasse pas 9).`)},
+ ()=>{const n=R(100,999);return num(`Combien de dizaines y a-t-il en tout dans ${n} ?`,Math.floor(n/10),`${n} = ${Math.floor(n/10)} dizaines et ${n%10} unités.`)},
+]},
+{id:'lettres',name:'Écrire les nombres',ex:'trois-cent-cinquante-huit',c:'#4A63C9',ic:'abc',gen:[
+ ()=>{const n=pick([R(170,199),R(370,399),R(470,499),R(570,599),R(780,799),R(101,999)]);return num(`Écris en chiffres :<small style="font-size:24px;color:var(--ink)">${fr(n)}</small>`,n,`${fr(n)} = ${n}.`)},
+ ()=>{const n=pick([R(2,9)*100,R(2,9)*100+80,R(101,999),R(2,9)*100+R(70,99)]);const good=fr(n);const bad=new Set();
+   bad.add(good.replace(/-/g,' '));
+   if(good.includes('cents'))bad.add(good.replace('cents','cent'));else if(/-cent-/.test(good))bad.add(good.replace('-cent-','-cents-'));else if(good.startsWith('cent'))bad.add('un-'+good);
+   if(good.endsWith('vingts'))bad.add(good.replace(/vingts$/,'vingt'));else if(good.includes('vingt-'))bad.add(good.replace('vingt-','vingts-'));
+   if(n%100===0)bad.add(good.replace(/s$/,''));
+   const b=[...bad].filter(x=>x!==good).slice(0,2);while(b.length<2)b.push(fr(Math.max(101,n-11-10*b.length)));
+   return choice(`Comment écrit-on ${n} ?`,good,b,`On met des traits d'union entre tous les mots. « cent » et « vingt » prennent un s seulement s'ils sont multipliés et à la fin : trois-cents, quatre-vingts.`)},
+]},
+{id:'mental',name:'Calcul mental',ex:'42 + ? = 50',c:'#D9701A',ic:'+',gen:[
+ ()=>{let n=R(12,989);if(n%10===0)n+=R(1,9);const t=n+10-n%10;return num(`${n} + ? = ${t}`,t-n,`Je sais que ${n%10} + ${10-n%10} = 10, donc de ${n} pour aller à ${t}, il faut ${t-n}.`)},
+ ()=>{const n=pick([R(6,50),R(1,9)*10,R(11,49)]);return num(`Le double de ${n} = ?`,2*n,`Le double, c'est ${n} + ${n} = ${2*n}.`)},
+ ()=>{const n=pick([R(3,25),R(1,10)*10,R(1,5)*20])*2;return num(`La moitié de ${n} = ?`,n/2,`La moitié de ${n}, c'est ${n/2}, car ${n/2} + ${n/2} = ${n}.`)},
+ ()=>{const a=R(1,9),b=R(1,9);return num(`${a} + ${b} = ?`,a+b,`${a} + ${b} = ${a+b}.`)},
+ ()=>{const a=R(11,19),b=R(2,9);return num(`${a} − ${b} = ?`,a-b,`${a} − ${b} = ${a-b}.`)},
+]},
+{id:'petits',name:'Ajouter un petit nombre',ex:'67 + 4 = 71',c:'#E8742A',ic:'+9',gen:[
+ ()=>{const s=R(3,9);let a=R(11,989);a=a-a%10+R(10-s,9);if(a>999-s)a-=100;const r=a+s,to=a+10-a%10;const f=Math.random()<.3;return num(f?`${s} + ${a} = ?`:`${a} + ${s} = ?`,r,`Je passe par la dizaine : ${a} + ${to-a} = ${to}, puis + ${s-(to-a)} = ${r}.${f?' Le petit nombre peut passer derrière : '+s+' + '+a+' = '+a+' + '+s+'.':''}`)},
+ ()=>{const c=R(1,8);const s=R(3,9);const a=c*100+R(100-s,99);const r=a+s;return num(`${a} + ${s} = ?`,r,`${a} + ${(c+1)*100-a} = ${(c+1)*100}, puis + ${r-(c+1)*100} = ${r}. On passe la centaine !`)},
+ ()=>{const s=R(3,9);let a=R(20,990);a=a-a%10+R(0,s-1);const r=a-s;return num(`${a} − ${s} = ?`,r,`Je recule jusqu'à la dizaine : ${a} − ${a%10} = ${a-a%10}, puis − ${s-a%10} = ${r}.`)},
+]},
+{id:'dizaines',name:'Les dizaines',ex:'276 − 30 = 246',c:'#23913F',ic:'10',gen:[
+ ()=>{const a=R(101,889),t=Math.floor(a/10)%10;const d=R(1,9)*10;const r=a+d;if(r>999)return THEMES[4].gen[0]();return num(`${a} + ${d} = ?`,r,`${a} = ${Math.floor(a/10)} dizaines et ${a%10} unités. ${Math.floor(a/10)} d + ${d/10} d = ${Math.floor(r/10)} d → ${r}. Les unités ne bougent pas.`)},
+ ()=>{const a=R(110,999),d=R(1,Math.min(9,Math.floor(a/10)-1))*10;const r=a-d;return num(`${a} − ${d} = ?`,r,`${Math.floor(a/10)} d − ${d/10} d = ${Math.floor(r/10)} d → ${r}. Les unités restent : ${a%10}.`)},
+ ()=>{const a=R(52,99),d=R(10-Math.floor(a/10)%10,9)*10;const r=a+d;return num(`${a} + ${d} = ?`,r,`${Math.floor(a/10)} d + ${d/10} d = ${Math.floor(r/10)} d. 10 dizaines = 1 centaine, donc ${r}.`)},
+ ()=>{const a=R(101,195),d=R(Math.floor(a/10)%10+1,9)*10;const r=a-d;return num(`${a} − ${d} = ?`,r,`${Math.floor(a/10)} d − ${d/10} d = ${Math.floor(r/10)} d → ${r}.`)},
+]},
+{id:'operations',name:'Additions et soustractions',ex:'348 + 275 posé',c:'#C0367A',ic:'±',gen:[
+ ()=>{const a=R(105,598),b=R(105,399);return num('Calcule.',a+b,`On commence par les unités et on n'oublie pas les retenues : ${a} + ${b} = ${a+b}.`,{vis:col(a,b,'+')})},
+ ()=>{const a=R(300,989),b=R(101,a-50);return num('Calcule.',a-b,`On commence par les unités. Si le chiffre du haut est trop petit, on casse une dizaine. ${a} − ${b} = ${a-b}. Vérifie : ${a-b} + ${b} = ${a}.`,{vis:col(a,b,'−')})},
+ ()=>{const a=R(15,89),b=R(12,89);return num('Calcule.',a+b,`${a} + ${b} = ${a+b}.`,{vis:col(a,b,'+')})},
+]},
+{id:'tables',name:'La multiplication',ex:'tables de 2, 3, 4, 5',c:'#0E8A8A',ic:'×',gen:[
+ ()=>{const t=R(2,5),k=R(1,10);return num(`${k} × ${t} = ?`,k*t,`${k} × ${t}, c'est ${k} fois ${t} : ${Array(k).fill(t).join(' + ')} = ${k*t}.`)},
+ ()=>{const t=R(2,5),k=R(2,10);return num(`${t} × ? = ${k*t}`,k,`${t} × ${k} = ${k*t}.`)},
+ ()=>{const r=R(2,5),c=R(2,5);const dots=`<svg width="${c*34}" height="${r*34}" viewBox="0 0 ${c*34} ${r*34}" role="img" aria-label="${r} rangées de ${c}">`+Array.from({length:r*c},(_,i)=>`<circle cx="${17+(i%c)*34}" cy="${17+Math.floor(i/c)*34}" r="12" fill="#E5484D"/>`).join('')+'</svg>';return num(`Combien de pommes ?<small>${r} rangées de ${c}</small>`,r*c,`${r} × ${c} = ${r*c}.`,{vis:dots})},
+ ()=>{const t=R(2,5),k=R(2,6);return num(`${Array(k).fill(t).join(' + ')} = ? × ${t}`,k,`On ajoute ${k} fois ${t}, donc c'est ${k} × ${t}.`)},
+]},
+{id:'heure',name:"L'heure",ex:'9 h, 9 h 30, 21 h',c:'#7E58C2',ic:'h',gen:[
+ ()=>{const h=R(1,12),m=pick([0,30]);const fmt=(a,b)=>b?`${a} h 30`:`${a} h`;const good=fmt(h,m);const bad=new Set([m?`${h} h 6`:`${h} h 12`,fmt(h%12+1,m),m?fmt(h,0):fmt(h,30),fmt(12,h)].filter(x=>x!==good));return choice('Quelle heure est-il ?',good,[...bad].slice(0,3),`La petite aiguille rouge montre les heures, la grande bleue les minutes. Grande aiguille sur le 12 : heure pile (${h} h). Sur le 6 : et demie (${h} h 30).`,{vis:clockSVG(h,m)})},
+ ()=>{const h=R(1,11);return num(`${h} h l'après-midi, c'est quelle heure ?<small>J'écris seulement le nombre d'heures.</small>`,h+12,`Pour l'après-midi, j'ajoute 12 : ${h} + 12 = ${h+12}, donc ${h+12} h.`)},
+ ()=>{const h=R(13,23);return num(`${h} h : la petite aiguille montre quel nombre ?`,h-12,`J'enlève 12 : ${h} − 12 = ${h-12}. ${h} h se lit comme ${h-12} h sur l'horloge.`)},
+ ()=>pick([num('1 heure = ? minutes',60,'Il faut 60 minutes pour faire une heure.'),num('1 demi-heure = ? minutes',30,'Une demi-heure = 30 minutes.')]),
+ ()=>{const h=R(8,18);return num(`Le film commence à ${h} h et dure 1 heure. Il finit à quelle heure ?`,h+1,`${h} h + 1 heure = ${h+1} h.`)},
+]},
+{id:'mesures',name:'Longueurs et monnaie',ex:'270 cm = 2 m et 70 cm',c:'#9B3FB5',ic:'m',gen:[
+ ()=>{const m=R(1,9);return num(`${m} m = ? cm`,m*100,`1 m = 100 cm, donc ${m} m = ${m*100} cm.`)},
+ ()=>{const m=R(1,9);return num(`${m*100} cm = ? m`,m,`100 cm = 1 m, donc ${m*100} cm = ${m} m.`)},
+ ()=>{const m=R(1,8),c=R(1,9)*10;return num(`${m} m et ${c} cm = ? cm`,m*100+c,`${m} m = ${m*100} cm, plus ${c} cm : ${m*100+c} cm.`)},
+ ()=>{const m=R(1,8),c=R(11,95);return {kind:'multi',prompt:`${m*100+c} cm = ? m et ? cm`,answer:[m,c],labels:['m et','cm'],tip:`${m*100+c} cm, c'est ${m} m (${m*100} cm) et encore ${c} cm.`}},
+ ()=>{const items=shuffle([pick([10,20,50]),pick([5,10,20]),...Array.from({length:R(1,3)},()=>pick([1,2]))]);const s=items.reduce((a,b)=>a+b,0);return num("Combien d'argent y a-t-il ?",s,`${items.join(' + ')} = ${s} €.`,{vis:money(items),suffix:'€'})},
+ ()=>{const p=R(3,19);return num(`Un jeu coûte ${p} €. Je paie avec un billet de 20 €. Combien me rend-on ?`,20-p,`20 − ${p} = ${20-p} €.`,{suffix:'€'})},
+]},
+{id:'geometrie',name:'Géométrie',ex:'carré, rectangle, triangle',c:'#9A6B00',ic:'△',gen:[
+ ()=>{const k=pick(['tri','car','rec','pen']);const n={tri:3,car:4,rec:4,pen:5}[k];return num(`Combien de côtés a cette figure ?`,n,`On compte les côtés : ${n}. ${({tri:'C\'est un triangle.',car:'C\'est un carré.',rec:'C\'est un rectangle.',pen:'C\'est un pentagone.'})[k]}`,{vis:shapeSVG(k)})},
+ ()=>{const q=pick([['Un carré a 4 côtés de la même longueur.','Vrai'],['Un rectangle a 4 angles droits.','Vrai'],['Un triangle a 4 côtés.','Faux'],['Les 4 côtés d\'un rectangle ont toujours la même longueur.','Faux'],['Un carré a 4 angles droits.','Vrai'],['Un triangle a 3 sommets.','Vrai']]);return choice(q[0]+'<small>Vrai ou faux ?</small>',q[1],[q[1]==='Vrai'?'Faux':'Vrai'],'Carré : 4 côtés égaux et 4 angles droits. Rectangle : 4 angles droits, côtés égaux deux à deux. Triangle : 3 côtés, 3 sommets.')},
+ ()=>{const L=pick(['A','B','H','M','T','O','X','V','C','E']),bad=pick(['F','L','N','S','G','J','P','R']);return choice(`Quelle lettre peut se plier en deux parties pareilles ?`,L,[bad],`${L} a un axe de symétrie. ${bad} n'en a pas.`)},
+]},
+{id:'problemes',name:'Problèmes',ex:'schémas en barres',c:'#3049D9',ic:'?',gen:[
+ ()=>{const n=pick(NAMES),a=R(20,150),b=R(8,60);const il=GIRLS.has(n)?'elle':'il';return num(`${n} a ${a} billes. ${il[0].toUpperCase()+il.slice(1)} en gagne ${b}. Combien de billes a-t-${il} maintenant ?`,a+b,`On gagne, donc on ajoute : ${a} + ${b} = ${a+b}.`)},
+ ()=>{const n=pick(NAMES),a=R(40,150),b=R(8,a-10);const il=GIRLS.has(n)?'elle':'il';return num(`${n} a ${a} cartes. ${il[0].toUpperCase()+il.slice(1)} en perd ${b}. Combien lui en reste-t-il ?`,a-b,`On perd, donc on enlève : ${a} − ${b} = ${a-b}.`)},
+ ()=>{const n=pick(NAMES),b=R(5,40),c=R(5,60);const il=GIRLS.has(n)?'elle':'il';return num(`${n} avait des billes. ${il[0].toUpperCase()+il.slice(1)} en perd ${b}. Il lui en reste ${c}. Combien en avait-${il} avant ?`,b+c,`Le début, c'est le tout : billes perdues + billes restantes. ${b} + ${c} = ${b+c}.`)},
+ ()=>{const n=pick(NAMES),b=R(5,40),c=R(b+5,b+80);const il=GIRLS.has(n)?'elle':'il';return num(`${n} a gagné ${b} billes. ${il[0].toUpperCase()+il.slice(1)} en a maintenant ${c}. Combien en avait-${il} avant ?`,c-b,`À la fin, c'est le tout. Pour trouver le début : ${c} − ${b} = ${c-b}.`)},
+ ()=>{const a=R(10,40),b=R(3,15),c=R(2,a);return num(`${a} personnes sont dans un bus. Au 1er arrêt, ${b} montent. Au 2e arrêt, ${c} descendent. Combien de personnes maintenant ?`,a+b-c,`Étape 1 : ${a} + ${b} = ${a+b}. Étape 2 : ${a+b} − ${c} = ${a+b-c}.`)},
+ ()=>{const k=R(2,5),p=R(2,6);const obj=pick(['paquets de','boîtes de','sachets de']),thing=pick(['yaourts','crayons','bonbons','gâteaux']);return num(`Maman achète ${k} ${obj} ${p} ${thing}. Combien de ${thing} en tout ?`,k*p,`${k} fois ${p} : ${k} × ${p} = ${k*p}.`)},
+]},
+{id:'conjugaison',name:'Conjugaison',ex:'je chante, tu chantes',c:'#D63C5E',ic:'Aa',gen:[
+ ()=>{const v=pick(VERBS),i=R(0,5);const p=pronOf(v,i);const a=conj(v,i);return {kind:'text',prompt:`${p} <span style="color:var(--c)">(${v})</span><small>Écris le verbe au présent.</small>`,answer:a,tip:`${p} ${a} : radical « ${v.slice(0,-2)} » + terminaison « ${a.slice(v.length-2)} ».${i===3&&v.endsWith('ger')?' Avec nous, les verbes en -ger gardent un e : nous mangeons.':''}`}},
+ ()=>{const v=pick(VERBS.filter(x=>!/^[aeiouéh]/.test(x))),i=pick([1,0,5,2]);const good=conj(v,i);const r=v.slice(0,-2);const bad=[r+'e',r+'es',r+'ent'].filter(x=>x!==good);const p=pronOf(v,i);return choice(`${p} ……… <span style="color:var(--c)">(${v})</span>`,good,bad,'Avec tu, il y a toujours un s. Avec ils / elles, on écrit -ent mais on ne l\'entend pas.')},
+ ()=>{const v=pick(['manger','nager','ranger','bouger','partager']);return {kind:'text',prompt:`nous <span style="color:var(--c)">(${v})</span><small>Attention au piège !</small>`,answer:conj(v,3),tip:`Les verbes en -ger gardent un e avec nous : nous ${conj(v,3)}.`}},
+ ()=>{const opts=[['nous','chantons'],['vous','dansez'],['tu','regardes'],['ils','jouent'],['je','saute'],['nous','parlons'],['elles','marchent'],['tu','écoutes']];const [g,v]=pick(opts);const all=['je','tu','il','nous','vous','ils'];const gg=g==='elles'?'ils':g;const bad=shuffle(all.filter(x=>x!==gg&&!(g==='je'&&x==='il'))).slice(0,2);return choice(`……… ${v}<small>Quel est le bon pronom ?</small>`,g,bad,`On dit « ${g} ${v} » : la terminaison va avec le pronom.`)},
+]},
+];
+const VERBS=['chanter','jouer','danser','parler','regarder','sauter','marcher','dessiner','écouter','aimer','manger','nager','ranger','tomber','crier','fermer','travailler','arriver','oublier','glisser','rêver','cuisiner'];
+const END=['e','es','e','ons','ez','ent'];
+function conj(v,i){const r=v.slice(0,-2);return (i===3&&r.endsWith('g'))?r+'eons':r+END[i]}
+function pronOf(v,i){const p=[['je'],['tu'],['il','elle','on'],['nous'],['vous'],['ils','elles']][i];const x=pick(p);return x==='je'&&/^[aeiouéèh]/.test(v)?"j'":x}
+
+/* ---------- sauvegarde ---------- */
+const KEY='ce1-ilyes-v1';
+let store={best:{},tries:{},last:{},hist:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const starsFor=(s,n)=>s>=n?3:s>=Math.ceil(n*.8)?2:s>=Math.ceil(n*.5)?1:0;
+const starStr=k=>'★'.repeat(k)+`<i>${'★'.repeat(3-k)}</i>`;
+
+/* ---------- accueil ---------- */
+function show(id){for(const s of['home','quiz','end','parents'])$(s).classList.toggle('hidden',s!==id);scrollTo(0,0)}
+function renderHome(){
+  $('themes').innerHTML=THEMES.map(t=>{const b=store.best[t.id];const k=b==null?0:starsFor(b,10);
+    return `<button class="th" style="--c:${t.c}" data-t="${t.id}"><span class="ic">${t.ic}</span><h3>${t.name}</h3><span class="ex">${t.ex}</span><span class="st" aria-label="${k} étoiles sur 3">${starStr(k)}</span></button>`}).join('');
+  const tot=THEMES.reduce((s,t)=>s+(store.best[t.id]==null?0:starsFor(store.best[t.id],10)),0)+(store.best.revision==null?0:starsFor(store.best.revision,THEMES.length*2));
+  $('totalStars').textContent=tot;
+  show('home')}
+
+/* ---------- quiz ---------- */
+let Q=[],qi=0,score=0,miss=[],cur=null,mode=null,answered=false;
+function start(id){
+  mode=id;
+  if(id==='revision'){Q=shuffle(THEMES.flatMap(t=>[0,1].map(()=>({t,q:pick(t.gen)()}))))}
+  else{const t=THEMES.find(x=>x.id===id);const gens=t.gen;Q=Array.from({length:10},(_,i)=>({t,q:gens[i%gens.length]()}));Q=shuffle(Q)}
+  qi=0;score=0;miss=[];show('quiz');renderQ()}
+function renderQ(){
+  cur=Q[qi];answered=false;const {t,q}=cur;
+  document.documentElement.style.setProperty('--c',t.c);
+  $('barFill').style.width=(qi/Q.length*100)+'%';$('qCount').textContent=`${qi+1} / ${Q.length}`;
+  let ans='';
+  if(q.kind==='num')ans=`<div class="ans"><input id="in0" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Ta réponse">${q.suffix?q.suffix:''}</div><button class="valid" id="valid">Valider</button>`;
+  if(q.kind==='text')ans=`<div class="ans"><input id="in0" class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"></div><button class="valid" id="valid">Valider</button>`;
+  if(q.kind==='multi')ans=`<div class="ans"><input id="in0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Première réponse"> ${q.labels[0]} <input id="in1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Deuxième réponse"> ${q.labels[1]}</div><button class="valid" id="valid">Valider</button>`;
+  if(q.kind==='choice')ans=`<div class="choices">${q.opts.map((o,i)=>`<button class="ch" data-i="${i}">${o}</button>`).join('')}</div>`;
+  $('qcard').innerHTML=`<span class="tag">${t.name}</span>${q.vis?`<div class="vis">${q.vis}</div>`:''}<div class="prompt">${q.prompt}</div>${ans}<div id="fbBox" style="width:100%;display:contents"></div>`;
+  const i0=$('in0');if(i0)setTimeout(()=>i0.focus(),50);
+  const v=$('valid');if(v)v.onclick=check;
+  for(const b of document.querySelectorAll('.ch'))b.onclick=()=>check(+b.dataset.i);
+  for(const inp of document.querySelectorAll('.ans input'))inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();answered?next():check()}};
+}
+function check(choiceIdx){
+  if(answered)return;const {q}=cur;let ok=false,given='',goodTxt='',accentNote='';
+  if(q.kind==='num'){const v=$('in0').value.replace(/\s/g,'');if(v===''){$('in0').focus();return}given=v;ok=parseInt(v,10)===q.answer&&/^\d+$/.test(v);goodTxt=q.answer+(q.suffix?' '+q.suffix:'')}
+  if(q.kind==='multi'){const a=$('in0').value.trim(),b=$('in1').value.trim();if(a===''||b===''){($('in0').value?$('in1'):$('in0')).focus();return}given=`${a} m et ${b} cm`;ok=+a===q.answer[0]&&+b===q.answer[1];goodTxt=`${q.answer[0]} m et ${q.answer[1]} cm`}
+  if(q.kind==='text'){const v=norm($('in0').value);if(!v){$('in0').focus();return}given=v;const g=norm(q.answer);ok=v===g;if(!ok&&noAcc(v)===noAcc(g)){ok=true;accentNote=` Attention à l'accent : on écrit « ${q.answer} ».`}goodTxt=q.answer}
+  if(q.kind==='choice'){ok=choiceIdx===q.answer;given=q.opts[choiceIdx];goodTxt=q.good;
+    for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;b.disabled=true;if(i===q.answer)b.classList.add('ok');else if(i===choiceIdx)b.classList.add('ko')}}
+  answered=true;for(const inp of document.querySelectorAll('.ans input'))inp.readOnly=true;
+  const v=$('valid');if(v)v.remove();
+  if(ok)score++;else miss.push({p:q.prompt.replace(/<small[\s\S]*<\/small>/,'').replace(/<[^>]+>/g,''),given,good:goodTxt});
+  const msgs=['Bravo !','Super !','Génial !','Exactement !','Très bien !'];
+  const fb=document.createElement('div');fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=ok?`<b>${pick(msgs)}</b>${accentNote?`<span class="tip">${accentNote}</span>`:''}`:`<b>Pas tout à fait…</b>La bonne réponse est <strong>${goodTxt}</strong>.<span class="tip">${q.tip}</span>`;
+  const nb=document.createElement('button');nb.className='next';nb.id='nextBtn';nb.textContent=qi+1<Q.length?'Question suivante →':'Voir mon score';nb.onclick=next;
+  $('qcard').append(fb,nb);nb.focus();
+}
+function next(){qi++;if(qi<Q.length)renderQ();else finish()}
+function finish(){
+  const n=Q.length;const k=starsFor(score,n);
+  store.best[mode]=Math.max(store.best[mode]??0,score);store.tries[mode]=(store.tries[mode]||0)+1;
+  const d=new Date();const ds=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  store.last[mode]=ds;store.hist.unshift({d:ds,m:mode,s:score,n});store.hist=store.hist.slice(0,30);save();
+  const name=mode==='revision'?'Grande révision':THEMES.find(t=>t.id===mode).name;
+  const word=k===3?'Parfait, champion !':k===2?'Très bien joué !':k===1?'C\'est un bon début !':'On recommence ensemble ?';
+  $('endCard').innerHTML=`<h2 style="font-size:30px">${name}</h2><div class="score">${score} / ${n}</div><div class="bigst" aria-label="${k} étoiles">${starStr(k)}</div><div style="font-size:22px;font-weight:800">${word}</div>
+   ${miss.length?`<div class="rev"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">Mes erreurs à revoir</b>${miss.map(m=>`<div>${m.p} — j'ai répondu <em>${m.given}</em>, la bonne réponse est <strong>${m.good}</strong></div>`).join('')}</div>`:''}
+   <div class="row"><button class="valid" id="again" style="--c:${mode==='revision'?'#E04A6B':THEMES.find(t=>t.id===mode).c};background:var(--c)">Rejouer</button><button class="btn2" id="home2">Accueil</button></div>`;
+  $('again').onclick=()=>start(mode);$('home2').onclick=renderHome;show('end')}
+
+/* ---------- parents ---------- */
+function renderParents(){
+  const rows=[...THEMES.map(t=>[t.id,t.name,10]),['revision','Grande révision',THEMES.length*2]];
+  $('parBody').innerHTML=rows.map(([id,nm,n])=>`<tr><td>${nm}</td><td>${store.best[id]==null?'—':store.best[id]+' / '+n}</td><td>${store.tries[id]||0}</td><td>${store.last[id]||'—'}</td></tr>`).join('');
+  $('histBody').innerHTML=store.hist.slice(0,10).map(h=>`<tr><td>${h.d}</td><td>${h.m==='revision'?'Grande révision':(THEMES.find(t=>t.id===h.m)||{}).name}</td><td>${h.s} / ${h.n}</td></tr>`).join('')||'<tr><td colspan="3">Pas encore de séance.</td></tr>';
+  $('resetMsg').textContent='';show('parents')}
+let resetArm=false;
+$('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('resetMsg').textContent='Clique encore une fois pour confirmer.';return}resetArm=false;store={best:{},tries:{},last:{},hist:[]};save();renderParents();$('resetMsg').textContent='Résultats effacés.'};
+
+/* ---------- événements ---------- */
+$('themes').onclick=e=>{const b=e.target.closest('.th');if(b)start(b.dataset.t)};
+$('bigBtn').onclick=()=>start('revision');
+$('quitBtn').onclick=renderHome;$('parentBtn').onclick=renderParents;$('parBack').onclick=renderHome;
+window.__ce1={THEMES,fr,conj};
+renderHome();
+}
+</script>
+</body>
+</html>
