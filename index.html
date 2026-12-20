@@ -195,6 +195,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 .expl .goodline{font-weight:800}.expl strong{color:var(--ok);font-size:22px}
 .fix{width:100%;text-align:center;font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:10px}
 .qcard .msg{min-height:0}
+.pz{font-family:"Baloo 2",Nunito,sans-serif;font-size:40px;line-height:1.15;display:inline-grid;text-align:center;align-items:center;gap:2px 0}
+.pz .ln{border-bottom:4px solid var(--ink);padding-bottom:2px}
+.pz input{width:40px;height:50px;font:800 34px "Baloo 2",Nunito,sans-serif;text-align:center;border:2px dashed #9AA3B5;border-radius:8px;padding:0;background:var(--card);color:var(--ink);justify-self:center;margin-top:4px}
+.pz input.cy{width:32px;height:30px;font-size:19px;color:#D63C5E;border-color:#F0A9BA;margin:0 0 2px}
+.pz input:focus{outline:3px solid var(--c);border-style:solid}
+.pz input.okc{border:2px solid #23913F;background:#E7F6EA}.pz input.koc{border:2px solid #D63C5E;background:#FDE8EC}
+.pz .cyl{font-size:12px;color:#D63C5E;font-weight:800;align-self:end}
+.pzhint{font-size:15px;color:var(--soft);font-weight:700;margin-top:4px}
 .col{font-family:"Baloo 2",Nunito,sans-serif;font-size:40px;line-height:1.1;display:inline-grid;grid-template-columns:repeat(4,46px);text-align:center;border-bottom:4px solid var(--ink);padding-bottom:4px}
 </style>
 <main class="wrap hidden" id="quiz">
@@ -297,6 +305,28 @@ function explainSub(a,b){const A=String(a).padStart(3,'0'),B=String(b).padStart(
 const numOk=(v,ans)=>{v=String(v).replace(/\s/g,'').replace(',','.');if(!/^\d+(\.\d+)?$/.test(v))return false;return Math.abs(parseFloat(v)-ans)<1e-9};
 const fmtN=n=>{if(typeof n!=='number')return n;let [i,d]=String(+n.toFixed(6)).split('.');if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return d?i+','+d:i};
 const dec=x=>+x.toFixed(6);const D=x=>fmtN(dec(x));const E=x=>dec(x).toFixed(2).replace('.',',');
+const posee=(a,b,op,tip)=>({kind:'posee',a,b,op,answer:op==='+'?a+b:op==='−'?a-b:a*b,tip,prompt:'Pose et calcule comme sur ton cahier.<small>Commence par les unités, à droite. Écris les retenues dans les petites cases roses en haut.</small>'});
+function poseeInfo(q){const r=q.answer,A=String(q.a),B=String(q.b),R_=String(r);const W=Math.max(A.length,B.length,R_.length);const carry=[];
+  if(q.op==='+'){let c=0;for(let p=0;p<W;p++){carry[p]=c;const t=(+A[A.length-1-p]||0)+(+B[B.length-1-p]||0)+c;c=t>=10?1:0}}
+  if(q.op==='×'){let c=0;for(let p=0;p<W;p++){carry[p]=c;const t=(+A[A.length-1-p]||0)*q.b+c;c=Math.floor(t/10)}}
+  const graded=q.op==='+'?Math.max(A.length,B.length):q.op==='×'?A.length:0;return {A,B,R:R_,W,carry,graded}}
+function poseeHTML(q,pre){const {A,B,W}=poseeInfo(q);const cell=(x='',cls='')=>`<span class="${cls}">${x}</span>`;let h=`<div class="pz" style="grid-template-columns:repeat(${W+1},46px)" role="group" aria-label="Opération posée">`;
+  h+=cell(q.op==='−'?'':'<span class="cyl">retenues</span>');for(let k=0;k<W;k++){const p=W-1-k;h+=p>0||q.op==='−'?`<input class="cy" id="${pre}c${p}" inputmode="numeric" maxlength="${q.op==='−'?2:1}" autocomplete="off" aria-label="${q.op==='−'?'Brouillon':'Retenue'} colonne ${PLACES[p]||''}">`:cell()}
+  h+=cell();for(let k=0;k<W;k++){const p=W-1-k;h+=cell(A[A.length-1-p]??'')}
+  h+=cell(q.op,'ln');for(let k=0;k<W;k++){const p=W-1-k;h+=cell(B[B.length-1-p]??'','ln')}
+  h+=cell();for(let k=0;k<W;k++){const p=W-1-k;h+=`<input class="rd" id="${pre}r${p}" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Résultat, chiffre des ${PLACES[p]||'rang '+p}">`}
+  return h+'</div>'}
+function poseeWire(q,pre,onEnter){const {W}=poseeInfo(q);const g=id=>document.getElementById(id);
+  for(let p=0;p<W;p++){const r=g(pre+'r'+p),c=g(pre+'c'+p);
+    if(r){r.oninput=()=>{r.value=r.value.replace(/\D/g,'').slice(-1);if(!r.value)return;const nx=q.op!=='−'&&g(pre+'c'+(p+1))?g(pre+'c'+(p+1)):g(pre+'r'+(p+1));if(nx)nx.focus()};
+      r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();onEnter()}else if(e.key==='Backspace'&&!r.value&&g(pre+'r'+(p-1))){g(pre+'r'+(p-1)).focus()}}}
+    if(c){c.oninput=()=>{c.value=c.value.replace(/\D/g,'');if(c.value&&q.op!=='−'){const nx=g(pre+'r'+p);if(nx)nx.focus()}};c.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();onEnter()}}}}
+  setTimeout(()=>{const f=g(pre+'r0');if(f)f.focus()},60)}
+function poseeRead(q,pre){const {W}=poseeInfo(q);let s='';for(let p=W-1;p>=0;p--){s+=(document.getElementById(pre+'r'+p).value||' ')}return s}
+function poseeGrade(q,pre){const info=poseeInfo(q);const raw=poseeRead(q,pre);const t=raw.replace(/^ +/,'');const resOk=!/ /.test(t)&&t!==''&&+t===q.answer&&!/^0\d/.test(t);
+  let carriesOk=true;for(let p=1;p<info.graded;p++){const c=document.getElementById(pre+'c'+p);const v=c?(+c.value||0):0;if(v!==info.carry[p])carriesOk=false}
+  for(let p=0;p<info.W;p++){const el=document.getElementById(pre+'r'+p);const want=info.R[info.R.length-1-p]??'';el.classList.add((el.value||'')===want?'okc':'koc')}
+  return {raw:t,resOk,carriesOk,empty:t===''}}
 const num=(prompt,answer,tip,o={})=>({kind:'num',prompt,answer,tip,...o});
 const choice=(prompt,good,bad,tip,o={})=>{const opts=shuffle([good,...bad]);return {kind:'choice',prompt,opts,answer:opts.indexOf(good),good,tip,...o}};
 
@@ -416,9 +446,9 @@ const THEMES_CE1=[
  ()=>{const a=R(201,999),c=R(1,Math.floor(a/100)-1);const r=a-c*100;return num(`${a} − ${c*100} = ?`,r,`${a}, c'est ${Math.floor(a/100)} centaines, ${Math.floor(a/10)%10} dizaines et ${a%10} unités. ${c*100}, c'est ${c} centaines. ${Math.floor(a/100)} centaines − ${c} centaines = ${Math.floor(r/100)} centaines. Donc ${a} − ${c*100} = ${r}.`)},
 ]},
 {id:'operations',g:'maths',name:'Additions et soustractions',ex:'348 + 275 posé',c:'#C0367A',ic:'±',gen:[
- ()=>{const a=R(105,598),b=R(105,399);return num('Calcule.',a+b,explainAdd(a,b),{vis:col(a,b,'+')})},
- ()=>{const a=R(300,989),b=R(101,a-50);return num('Calcule.',a-b,explainSub(a,b),{vis:col(a,b,'−')})},
- ()=>{const a=R(15,89),b=R(12,89);return num('Calcule.',a+b,explainAdd(a,b),{vis:col(a,b,'+')})},
+ ()=>{const a=R(105,598),b=R(105,399);return posee(a,b,'+',explainAdd(a,b))},
+ ()=>{const a=R(300,989),b=R(101,a-50);return posee(a,b,'−',explainSub(a,b))},
+ ()=>{const a=R(15,89),b=R(12,89);return posee(a,b,'+',explainAdd(a,b))},
 ]},
 {id:'tables',g:'maths',name:'La multiplication',ex:'tables de 2, 3, 4, 5',c:'#0E8A8A',ic:'×',gen:[
  ()=>{const t=R(2,5),k=R(1,10);return num(`${k} × ${t} = ?`,k*t,`${k} × ${t}, c'est ${k} fois ${t} : ${Array(k).fill(t).join(' + ')} = ${k*t}.`)},
@@ -774,10 +804,10 @@ const THEMES_CE2=[
  ()=>{const n=R(6,50)*2;return num(`La moitié de ${n} = ?`,n/2,`${n/2} + ${n/2} = ${n}, donc la moitié de ${n} est ${n/2}.`)},
 ]},
 {id:'ce2_ops',g:'maths',name:'Opérations posées',ex:'3 456 + 2 789, 47 × 6',c:'#C0367A',ic:'±',gen:[
- ()=>{const a=R(1000,5999),b=R(1000,3999);return num('Calcule.',a+b,explainAddN(a,b),{vis:col(a,b,'+')})},
- ()=>{const a=R(3000,9999),b=R(1000,a-500);return num('Calcule.',a-b,explainSubN(a,b),{vis:col(a,b,'−')})},
- ()=>{const a=R(12,99),b=R(2,9);return num('Calcule.',a*b,explainMul(a,b),{vis:col(a,b,'×')})},
- ()=>{const a=R(102,399),b=R(2,5);return num('Calcule.',a*b,explainMul(a,b),{vis:col(a,b,'×')})},
+ ()=>{const a=R(1000,5999),b=R(1000,3999);return posee(a,b,'+',explainAddN(a,b))},
+ ()=>{const a=R(3000,9999),b=R(1000,a-500);return posee(a,b,'−',explainSubN(a,b))},
+ ()=>{const a=R(12,99),b=R(2,9);return posee(a,b,'×',explainMul(a,b))},
+ ()=>{const a=R(102,399),b=R(2,5);return posee(a,b,'×',explainMul(a,b))},
 ]},
 {id:'ce2_division',g:'maths',name:'Partager et diviser',ex:'24 bonbons pour 4 enfants',c:'#0E8A8A',ic:'÷',gen:[
  ()=>{const k=R(2,9),q=R(2,9);const thing=pick(['bonbons','billes','images','gâteaux']);return num(`On partage ${k*q} ${thing} entre ${k} enfants. Combien chacun en reçoit-il ?`,q,`Je cherche ${k} × ? = ${k*q}. Comme ${k} × ${q} = ${k*q}, chacun reçoit ${q} ${thing}.`)},
@@ -879,7 +909,7 @@ const THEMES_CM1=[
  ()=>{const a=R(2,9),b=R(2,9);return num(`${a} × ${b} = ?`,a*b,`Table de ${a} : ${a} × ${b} = ${a*b}.`)},
  ()=>{const n=R(2,999),k=pick([10,100,1000]);return num(`${fmtN(n)} × ${fmtN(k)} = ?`,n*k,`Multiplier par ${fmtN(k)} : chaque chiffre avance de ${String(k).length-1} rang${k>10?'s':''}. ${fmtN(n*k)}.`)},
  ()=>{const a=R(12,99),b=R(12,49);return num(`${a} × ${b} = ?`,a*b,`Je décompose : ${a} × ${b%10} = ${a*(b%10)} et ${a} × ${b-b%10} = ${a*(b-b%10)}. Puis ${a*(b%10)} + ${a*(b-b%10)} = ${a*b}.`,{vis:col(a,b,'×')})},
- ()=>{const a=R(102,999),b=R(3,9);return num('Calcule.',a*b,explainMul(a,b),{vis:col(a,b,'×')})},
+ ()=>{const a=R(102,999),b=R(3,9);return posee(a,b,'×',explainMul(a,b))},
  ()=>{const a=R(11,99),b=pick([20,30,40,50]);return num(`Calcule de tête : ${a} × ${b}`,a*b,`× ${b}, c'est × ${b/10} puis × 10 : ${a} × ${b/10} = ${a*b/10}, puis × 10 = ${a*b}.`)},
  ()=>{const k=R(2,9),q=R(11,99);return num(`${k*q} ÷ ${k} = ?`,q,`Je cherche ${k} × ? = ${k*q}. ${k} × ${q} = ${k*q}, donc ${k*q} ÷ ${k} = ${q}.`)},
 ]},
@@ -1121,36 +1151,42 @@ function renderQ(){
   if(q.kind==='num')ans=`<div class="ans"><input id="in0" inputmode="${q.dec?'decimal':'numeric'}" autocomplete="off" aria-label="Ta réponse">${q.suffix?q.suffix:''}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='text')ans=`<div class="ans"><input id="in0" class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"></div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='multi')ans=`<div class="ans"><input id="in0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Première réponse"> ${q.labels[0]} <input id="in1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Deuxième réponse"> ${q.labels[1]}</div><button class="valid" id="valid">Valider</button>`;
+  if(q.kind==='posee')ans=`<div class="vis">${poseeHTML(q,'p')}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='choice')ans=`<div class="choices">${q.opts.map((o,i)=>`<button class="ch" data-i="${i}">${o}</button>`).join('')}</div>`;
   $('qcard').innerHTML=`<span class="tag">${t.name}</span>${q.vis?`<div class="vis">${q.vis}</div>`:''}<div class="prompt">${q.prompt}</div>${ans}<div id="fbBox" style="width:100%;display:contents"></div>`;
   const i0=$('in0');if(i0)setTimeout(()=>i0.focus(),50);
   const v=$('valid');if(v)v.onclick=check;
   for(const b of document.querySelectorAll('.ch'))b.onclick=()=>check(+b.dataset.i);
   for(const inp of document.querySelectorAll('.ans input'))inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();answered?next():check()}};
+  if(q.kind==='posee')poseeWire(q,'p',()=>answered?next():check());
 }
 function check(choiceIdx){
   if(answered)return;const {q}=cur;let ok=false,given='',goodTxt='',accentNote='';
   if(q.kind==='num'){const v=$('in0').value.replace(/\s/g,'');if(v===''){$('in0').focus();return}given=v;ok=numOk(v,q.answer);goodTxt=(q.suffix==='€'&&!Number.isInteger(q.answer)?E(q.answer):fmtN(q.answer))+(q.suffix?' '+q.suffix:'')}
   if(q.kind==='multi'){const a=$('in0').value.trim(),b=$('in1').value.trim();if(a===''||b===''){($('in0').value?$('in1'):$('in0')).focus();return}given=`${a} ${q.labels[0]} ${b} ${q.labels[1]}`.trim();ok=numOk(a,q.answer[0])&&numOk(b,q.answer[1]);goodTxt=`${fmtN(q.answer[0])} ${q.labels[0]} ${fmtN(q.answer[1])} ${q.labels[1]}`.trim()}
   if(q.kind==='text'){const v=norm($('in0').value);if(!v){$('in0').focus();return}given=v;const g=norm(q.answer);ok=v===g;if(!ok&&noAcc(v)===noAcc(g)){ok=true;accentNote=` Attention à l'accent : on écrit « ${q.answer} ».`}goodTxt=q.answer}
+  let carryNote='';
+  if(q.kind==='posee'){const raw=poseeRead(q,'p').trim();if(!raw){document.getElementById('pr0').focus();return}const gr=poseeGrade(q,'p');given=gr.raw.replace(/ /g,'_');ok=gr.resOk;goodTxt=fmtN(q.answer);if(ok&&!gr.carriesOk&&q.op!=='−')carryNote=' Le résultat est juste ! Mais pense à écrire tes retenues dans les cases roses, comme sur ton cahier.';for(const x of document.querySelectorAll('.pz input'))x.readOnly=true}
   if(q.kind==='choice'){ok=choiceIdx===q.answer;given=q.opts[choiceIdx];goodTxt=q.good;
     for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;b.disabled=true;if(ok&&i===q.answer)b.classList.add('ok');else if(i===choiceIdx)b.classList.add('ko')}}
   answered=true;for(const inp of document.querySelectorAll('.ans input'))inp.readOnly=true;
   const v=$('valid');if(v)v.remove();
   if(ok)score++;else miss.push({p:q.prompt.replace(/<small[\s\S]*<\/small>/,'').replace(/<[^>]+>/g,''),given,good:goodTxt,q,t:cur.t});
   const fb=document.createElement('div');fb.className='fb '+(ok?'ok':'ko');
-  if(ok){fb.innerHTML=`<b>${pick(['Bravo !','Super !','Génial !','Exactement !','Très bien !'])}</b>${accentNote?`<span class="tip">${accentNote}</span>`:''}`;$('qcard').append(fb);addNext();return}
+  if(ok){fb.innerHTML=`<b>${pick(['Bravo !','Super !','Génial !','Exactement !','Très bien !'])}</b>${accentNote||carryNote?`<span class="tip">${accentNote}${carryNote}</span>`:''}`;$('qcard').append(fb);addNext();return}
   fb.innerHTML=`<b>Pas tout à fait…</b>Tu as répondu <em>${esc(given)}</em>.`;
   const ex=document.createElement('div');ex.className='expl';
   ex.innerHTML=`<svg width="64" viewBox="0 0 240 200" aria-hidden="true"><use href="#doveDef"/></svg><div><b>Plume t'explique</b><p>${q.tip}</p><p class="goodline">La bonne réponse est <strong>${goodTxt}</strong>.</p></div>`;
   const fix=document.createElement('div');fix.className='fix';
   if(q.kind==='choice'){fix.innerHTML='<span><b>À toi de corriger :</b> touche la bonne réponse.</span>';
     for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;if(i!==choiceIdx){b.disabled=false;b.onclick=()=>{if(i===q.answer){b.classList.add('ok');for(const x of document.querySelectorAll('.ch'))x.disabled=true;fixed()}else{b.classList.add('ko');b.disabled=true;$('fixMsg').textContent='Relis l\'explication de Plume et essaie encore.'}}}}}
+  else if(q.kind==='posee'){fix.innerHTML=`<span><b>À toi de corriger :</b> refais l'opération, chiffre par chiffre, avec les retenues.</span><div class="vis" style="margin-top:8px">${poseeHTML(q,'f')}</div><button class="valid" id="fixBtn">Je corrige</button>`}
   else{const inputs=q.kind==='multi'?`<input id="fx0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la première réponse"> ${q.labels[0]} <input id="fx1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la deuxième réponse"> ${q.labels[1]}`:`<input id="fx0" class="${q.kind==='text'?'txt':''}" ${q.kind==='text'?'autocapitalize="off" spellcheck="false"':(q.dec?'inputmode="decimal"':'inputmode="numeric"')} autocomplete="off" aria-label="Écris la bonne réponse">${q.suffix?q.suffix:''}`;
     fix.innerHTML=`<span><b>À toi de corriger :</b> écris la bonne réponse.</span><div class="ans" style="margin-top:8px">${inputs}</div><button class="valid" id="fixBtn">Je corrige</button>`}
   const msg=document.createElement('div');msg.className='msg';msg.id='fixMsg';
   $('qcard').append(fb,ex,fix,msg);
-  if(q.kind!=='choice'){const go=()=>{let good=false;
+  if(q.kind==='posee'){const go=()=>{if(!poseeRead(q,'f').trim()){document.getElementById('fr0').focus();return}for(const x of fix.querySelectorAll('input'))x.classList.remove('okc','koc');const gr=poseeGrade(q,'f');if(gr.resOk){for(const i of fix.querySelectorAll('input'))i.readOnly=true;$('fixBtn').remove();fixed()}else{$('fixMsg').textContent='Pas encore : regarde les cases rouges. Reprends colonne par colonne en suivant l\'explication de Plume.'}};$('fixBtn').onclick=go;poseeWire(q,'f',()=>$('fixBtn')?go():next())}
+  else if(q.kind!=='choice'){const go=()=>{let good=false;
       if(q.kind==='num')good=numOk($('fx0').value.replace(/\s/g,''),q.answer);
       if(q.kind==='multi')good=numOk($('fx0').value.replace(/\s/g,''),q.answer[0])&&numOk($('fx1').value.replace(/\s/g,''),q.answer[1]);
       if(q.kind==='text')good=noAcc(norm($('fx0').value))===noAcc(norm(q.answer));
