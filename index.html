@@ -605,11 +605,11 @@ const API={
 /* ---------- joueur connecté et progression ---------- */
 let me=LS.get('ce1-me',null);
 let store;
-const emptyStore=()=>({best:{},tries:{},last:{},hist:[],defiDone:{},voyages:{},pend:{}});
+const emptyStore=()=>({best:{},tries:{},last:{},hist:[],defiDone:{},voyages:{},pend:{},prog:{}});
 function merge(a,b){const m=emptyStore();a=Object.assign(emptyStore(),a||{});b=Object.assign(emptyStore(),b||{});
   for(const k of new Set([...Object.keys(a.best),...Object.keys(b.best)]))m.best[k]=Math.max(a.best[k]??0,b.best[k]??0);
   for(const k of new Set([...Object.keys(a.tries),...Object.keys(b.tries)]))m.tries[k]=Math.max(a.tries[k]||0,b.tries[k]||0);
-  m.last={...a.last,...b.last};for(const k of new Set([...Object.keys(a.pend),...Object.keys(b.pend)])){const x=a.pend[k],y=b.pend[k];const w=!x?y:!y?x:((y.at||0)>=(x.at||0)?y:x);if(w&&w.d===today()&&w.qs&&w.qs.length)m.pend[k]=w}m.defiDone={...a.defiDone,...b.defiDone};m.voyages={...a.voyages,...b.voyages};
+  m.last={...a.last,...b.last};for(const k of new Set([...Object.keys(a.prog),...Object.keys(b.prog)])){const x=a.prog[k],y=b.prog[k];const w=!x?y:!y?x:((y.at||0)>=(x.at||0)?y:x);if(w&&w.d===today())m.prog[k]=w}for(const k of new Set([...Object.keys(a.pend),...Object.keys(b.pend)])){const x=a.pend[k],y=b.pend[k];const w=!x?y:!y?x:((y.at||0)>=(x.at||0)?y:x);if(w&&w.d===today()&&w.qs&&w.qs.length)m.pend[k]=w}m.defiDone={...a.defiDone,...b.defiDone};m.voyages={...a.voyages,...b.voyages};
   const seen=new Set();m.hist=[...b.hist,...a.hist].filter(h=>{const k=h.d+h.m+h.s;if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);return m}
 function loadStore(){store=Object.assign(emptyStore(),LS.get('ce1-store-'+(me?me.id:'x'),{}))}
 let saveTimer=null;
@@ -1348,7 +1348,7 @@ function renderVoyage(){const {p,l,m,pi,li}=todayVoyage();const [,nom,capi,cont,
    <button class="valid" id="voyPass" style="background:#7E58C2">Mon passeport (${nS} tampon${nS>1?'s':''})</button>
    <button class="btn2" id="voyHome">Accueil</button>`;
   $('voyPass').onclick=renderPasseport;window.scrollTo(0,0);
-  $('voyGo').onclick=()=>start('voyage');$('voyHome').onclick=renderHome;show('voyage')}
+  $('voyGo').onclick=()=>openTheme('voyage');$('voyHome').onclick=renderHome;show('voyage')}
 function renderPasseport(){const days=Object.keys(store.voyages||{}).sort();const seenP=new Map(),seenL=new Map();
   for(const d of days){const v=voyOf(dayOfDate(d));if(!seenP.has(v.pi))seenP.set(v.pi,d);if(!seenL.has(v.li))seenL.set(v.li,d)}
   const fd=d=>d.split('-').reverse().join('/');const cols=['#2C7DA0','#D7263D','#1F8A70','#7E58C2','#C9772E','#2F6FDB'];const rot=i=>((i*37)%13)-6;
@@ -1369,7 +1369,7 @@ function renderHome(){applyGrade();
   {const {p,l}=todayVoyage();$('voySub').textContent=`Aujourd'hui : ${cap1(p[1])} et ${cap1(l[1])}`+((store.voyages||{})[today()]!=null?' · fait ✓':'')}
   const GN={maths:['🔢','Maths'],fr:['📖','Français'],lang:['🗣️','Langues'],hg:['🏛️','Histoire-géographie et EMC'],sci:['🔬','Sciences'],monde:['🌍','Questionner le monde'],en:['🇬🇧','English']};
   $('themes').innerHTML=Object.keys(GN).filter(g=>THEMES.some(t=>t.g===g)).map(g=>`<h3 class="ghead">${GN[g][0]} ${GN[g][1]}</h3>`+THEMES.filter(t=>t.g===g).map(t=>{const b=store.best[t.id];const k=b==null?0:starsFor(b,10);
-    return `<button class="th" style="--c:${t.c}" data-t="${t.id}"><span class="ic">${t.ic}</span><h3>${t.name}</h3><span class="ex">${t.ex}</span><span class="st" aria-label="${k} étoiles sur 3">${starStr(k)}</span>${(()=>{const p=getPend(t.id);return p?`<span class="pendb">${p.list.length} erreur${p.list.length>1?'s':''} à refaire</span>`:''})()}</button>`}).join('')).join('');
+    return `<button class="th" style="--c:${t.c}" data-t="${t.id}"><span class="ic">${t.ic}</span><h3>${t.name}</h3><span class="ex">${t.ex}</span><span class="st" aria-label="${k} étoiles sur 3">${starStr(k)}</span>${(()=>{const r=getProg(t.id);if(r)return `<span class="pendb">À reprendre : ${r.qi+1} / ${r.list.length}</span>`;const p=getPend(t.id);return p?`<span class="pendb">${p.list.length} erreur${p.list.length>1?'s':''} à refaire</span>`:''})()}</button>`}).join('')).join('');
   const tot=THEMES.reduce((s,t)=>s+(store.best[t.id]==null?0:starsFor(store.best[t.id],10)),0)+(store.best.revision==null?0:starsFor(store.best.revision,REV_N));
   $('totalStars').textContent=tot;
   const done=store.defiDone[today()];
@@ -1392,7 +1392,19 @@ function getPend(id){const p=(store.pend||{})[id];if(!p||p.d!==today()||!p.qs||!
 function setPend(id,total,sc,list){store.pend=store.pend||{};for(const k of Object.keys(store.pend))if(store.pend[k].d!==today())delete store.pend[k];
   if(!list.length){delete store.pend[id];return}store.pend[id]={d:today(),at:Date.now(),total,score:sc,qs:list.map(m=>({tid:m.t.id,q:m.q}))}}
 function startRedo(origin,total,sc,list){redoCtx={origin,total,score:sc,counts:origin!=='defi'&&origin!=='voyage'};lastMode=origin;mode='erreurs';Q=list.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()}
-function openTheme(id){const p=getPend(id);if(!p){start(id);return}const nE=p.list.length;
+/* thème commencé et pas terminé : on le garde pour la journée */
+const themeOf=tid=>tid==='voyage'?VOY_T:THEMES.find(t=>t.id===tid);
+function saveProg(nextI){if(mode==='erreurs')return;store.prog=store.prog||{};for(const k of Object.keys(store.prog))if(store.prog[k].d!==today())delete store.prog[k];
+  store.prog[mode]={d:today(),at:Date.now(),qi:nextI,score,qs:Q.map(x=>({tid:x.t.id,q:x.q})),miss:miss.map(m=>({p:m.p,given:m.given,good:m.good,q:m.q,tid:m.t.id})),t0};save()}
+function getProg(id){const p=(store.prog||{})[id];if(!p||p.d!==today()||!p.qs||!p.qi)return null;const qs=p.qs.map(x=>({t:themeOf(x.tid),q:x.q}));if(qs.some(x=>!x.t))return null;return {...p,list:qs}}
+function clearProg(id){if(store.prog&&store.prog[id])delete store.prog[id]}
+function resume(id,p){mode=id;Q=p.list;qi=p.qi;score=p.score;miss=(p.miss||[]).map(m=>({...m,t:themeOf(m.tid)}));t0=p.t0||Date.now();if(qi>=Q.length){finish();return}show('quiz');renderQ()}
+function openTheme(id){const pr=getProg(id),p=getPend(id);if(!pr&&!p){start(id);return}
+  const back=id==='voyage'?renderVoyage:renderHome;
+  if(pr){$('endCard').innerHTML=`<h2 style="font-size:30px">${esc(modeName(id))}</h2><div style="font-size:20px;font-weight:800">Tu avais commencé : tu en es à la question ${Math.min(pr.qi+1,pr.list.length)} / ${pr.list.length}.</div><div style="font-weight:800;color:var(--soft)">Que veux-tu faire ?</div>
+   <div class="row"><button class="valid" id="progGo" style="background:${modeColor(id)}">Reprendre où j'en étais</button><button class="valid" id="progNew" style="background:#7E58C2">${id==='defi'||id==='voyage'?'Recommencer depuis le début':'Recommencer le thème'}</button><button class="btn2" id="home2">Retour</button></div>`;
+   $('progGo').onclick=()=>resume(id,pr);$('progNew').onclick=()=>start(id);$('home2').onclick=back;show('end');return}
+  const nE=p.list.length;
   $('endCard').innerHTML=`<h2 style="font-size:30px">${esc(modeName(id))}</h2><div style="font-size:20px;font-weight:800">Tu as déjà fait ce thème aujourd'hui : ${p.score} / ${p.total}.</div><div style="font-weight:800;color:var(--soft)">Il te reste ${nE} erreur${nE>1?'s':''} à réparer. Que veux-tu faire ?</div>
    <div class="row"><button class="valid" id="pendRedo" style="background:#7E58C2">Refaire seulement mes erreurs (${nE})</button><button class="valid" id="pendAll" style="background:${modeColor(id)}">Rejouer tout le thème</button><button class="btn2" id="home2">Accueil</button></div>`;
   $('pendRedo').onclick=()=>startRedo(id,p.total,p.score,p.list);$('pendAll').onclick=()=>start(id);$('home2').onclick=renderHome;show('end')}
@@ -1402,11 +1414,11 @@ function start(id){
   else if(id==='revision'){const ts=shuffle(THEMES);const list=[...ts,...shuffle(THEMES)].slice(0,REV_N);Q=shuffle(list.map(t=>({t,q:pick(t.gen)()})))}
   else if(id==='voyage')Q=buildVoyage();
   else{const t=THEMES.find(x=>x.id===id);const gens=t.gen;Q=Array.from({length:10},(_,i)=>({t,q:gens[i%gens.length]()}));Q=shuffle(Q)}
-  qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()}
+  qi=0;score=0;miss=[];t0=Date.now();clearProg(id);save();show('quiz');renderQ()}
 /* réponse en cases, remplie de droite à gauche (unités d'abord), pour les calculs du CP au CM1 */
 const BOX_GR=['CP','CE1','CE2','CM1'],BOX_LAB=['u','d','c','m','dm','cm','M'];
 function useBoxes(q,t){if(q.kind!=='num'||q.dec||q.neg||!Number.isInteger(q.answer)||q.answer<10)return false;if(!BOX_GR.includes((me&&me.grade)||'CE1')||!t||t.g!=='maths')return false;
-  const txt=q.prompt.replace(/<small[\s\S]*<\/small>/,'').replace(/<[^>]+>/g,' ');return /\d\s*[+−×÷-]\s*[\d?(]/.test(txt)||/problemes/.test(t.id)}
+  const txt=q.prompt.replace(/<small[\s\S]*<\/small>/,'').replace(/<[^>]+>/g,' ');if(/problemes/.test(t.id))return true;if(/de tête/i.test(txt))return false;const m=txt.match(/(\d[\d ]*)\s*([+−×÷-])\s*(\d[\d ]*)/);if(!m)return false;const a=+m[1].replace(/ /g,''),b=+m[3].replace(/ /g,'');return Math.min(a,b)>=10&&![a,b].some(x=>[10,100,1000].includes(x))}
 function boxN(q){return Math.min(7,String(q.answer).length+1)}
 function boxHTML(pre,n,lab){let h=`<div class="bxw"><div class="bx" style="grid-template-columns:repeat(${n},46px)">`;for(let k=0;k<n;k++){const p=n-1-k;h+=`<span class="bxl">${BOX_LAB[p]}</span>`}
   for(let k=0;k<n;k++){const p=n-1-k;h+=`<input class="rd" id="${pre}b${p}" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="${lab||'Ta réponse'}, chiffre des ${PLACES[p]||'rang '+p}">`}return h+`</div><small class="bxh">← Commence par les unités, à droite.</small></div>`}
@@ -1449,6 +1461,7 @@ function check(choiceIdx){
   answered=true;for(const inp of document.querySelectorAll('.ans input'))inp.readOnly=true;
   const v=$('valid');if(v)v.remove();
   if(ok)score++;else miss.push({p:q.prompt.replace(/<small[\s\S]*<\/small>/,'').replace(/<[^>]+>/g,''),given,good:goodTxt,q,t:cur.t});
+  if(mode!=='erreurs'&&qi+1<Q.length)saveProg(qi+1);
   const fb=document.createElement('div');fb.className='fb '+(ok?'ok':'ko');
   if(ok){fb.innerHTML=`<b>${pick(['Bravo !','Super !','Génial !','Exactement !','Très bien !'])}</b>${accentNote||carryNote?`<span class="tip">${accentNote}${carryNote}</span>`:''}`;$('qcard').append(fb);addNext();return}
   fb.innerHTML=`<b>Pas tout à fait…</b>Tu as répondu <em>${esc(given)}</em>.`;
@@ -1485,7 +1498,7 @@ async function finish(){
       upd=`<div style="background:#EFE8FB;border-radius:18px;padding:12px 16px;width:100%"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">${esc(modeName(redoCtx.origin))}</b><div style="font-weight:800">Avec tes corrections, ton score passe à ${redoCtx.score} / ${redoCtx.total}${redoCtx.score>old?' : c\'est ton nouveau record !':' (ton record reste '+old+' / '+redoCtx.total+').'}</div><div class="bigst" aria-label="${k2} étoiles">${starStr(k2)}</div>${newT.length?`<div style="font-weight:800">Nouveau trophée : ${newT.map(t=>esc(t.name)).join(' · ')}</div>`:''}</div>`}
     else if(redoCtx)upd=`<div style="font-weight:800;color:var(--soft)">${redoCtx.origin==='defi'?'Pour le défi du jour, seul le premier essai compte : ton score du défi ne change pas.':'Pour le voyage du jour, seul le premier essai compte.'}</div>`;
     $('endCard').innerHTML=`<h2 style="font-size:30px">Je refais mes erreurs</h2><div class="score">${score} / ${n}</div><div style="font-size:22px;font-weight:800">${score===n?'Toutes tes erreurs sont réparées, bravo !':'Encore un petit effort : relis bien les explications.'}</div>${upd}<div class="row">${miss.length?'<button class="valid" id="redo2" style="background:#7E58C2">Encore une fois</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;$('home2').onclick=renderHome;const mm=miss.slice();if($('redo2'))$('redo2').onclick=()=>{Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};show('end');return}
-  store.best[mode]=Math.max(store.best[mode]??0,score);store.tries[mode]=(store.tries[mode]||0)+1;
+  clearProg(mode);store.best[mode]=Math.max(store.best[mode]??0,score);store.tries[mode]=(store.tries[mode]||0)+1;
   const ds=stamp();store.last[mode]=ds;store.hist.unshift({d:ds,m:mode,s:score,n});store.hist=store.hist.slice(0,30);
   const before=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const first=mode==='defi'&&store.defiDone[today()]==null;if(mode==='defi'&&first)store.defiDone[today()]=score;const firstV=mode==='voyage'&&(store.voyages||{})[today()]==null;if(firstV){store.voyages=store.voyages||{};store.voyages[today()]=score}if(mode!=='defi'&&mode!=='voyage')setPend(mode,n,score,miss);save();const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
   const word=k===3?'Parfait, champion !':k===2?'Très bien joué !':k===1?'C\'est un bon début !':'On recommence ensemble ?';
@@ -1533,7 +1546,7 @@ $('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('resetMsg').textContent
 
 /* ---------- événements ---------- */
 $('themes').onclick=e=>{const b=e.target.closest('.th');if(b)openTheme(b.dataset.t)};
-$('bigBtn').onclick=()=>openTheme('revision');$('defiBtn').onclick=()=>start('defi');$('champBtn').onclick=renderChamp;$('voyBtn').onclick=renderVoyage;
+$('bigBtn').onclick=()=>openTheme('revision');$('defiBtn').onclick=()=>openTheme('defi');$('champBtn').onclick=renderChamp;$('voyBtn').onclick=renderVoyage;
 $('quitBtn').onclick=renderHome;$('parentBtn').onclick=renderParents;$('parBack').onclick=renderHome;
 window.__ce1={get cur(){return cur},get THEMES(){return THEMES},GRADE_THEMES:()=>GRADE_THEMES,setGrade:g=>{THEMES=GRADE_THEMES[g]},fr,conj,buildDefi,buildVoyage,PAYS,LIEUX,todayVoyage};
 if(me){loadStore();renderHome();syncFromServer().then(()=>{if(!$('home').classList.contains('hidden'))renderHome()})}else renderWho();
