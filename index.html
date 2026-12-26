@@ -34,6 +34,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin:10px 0}
 .stamp{border:3px solid var(--sc);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fffdf8;color:var(--sc);text-align:center}
 .stamp b{font-size:16px;line-height:1.1}.stamp small{font-weight:800;opacity:.8}.sflag{width:64px;aspect-ratio:4/3;border-radius:4px;object-fit:cover}.sill{width:84px;aspect-ratio:8/5;border-radius:8px}
+.ans .bx input{width:46px;height:56px;font:800 34px "Baloo 2",Nunito,sans-serif;text-align:center;border:2px dashed #9AA3B5;border-radius:8px;padding:0;background:var(--card);color:var(--ink)}.ans .bx input:focus{outline:3px solid var(--c);border-style:solid}.ans .bx input.okc{border:3px solid #2E9E5B}.ans .bx input.koc{border:3px solid #D63C5E}
+.bxw{display:flex;flex-direction:column;align-items:center;gap:4px}.bx{display:grid;gap:6px;justify-content:center}.bxl{text-align:center;font-weight:800;color:var(--soft);font-size:14px}.bxh{color:var(--soft);font-weight:700}
 </style>
 </head>
 <body>
@@ -1401,12 +1403,28 @@ function start(id){
   else if(id==='voyage')Q=buildVoyage();
   else{const t=THEMES.find(x=>x.id===id);const gens=t.gen;Q=Array.from({length:10},(_,i)=>({t,q:gens[i%gens.length]()}));Q=shuffle(Q)}
   qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()}
+/* réponse en cases, remplie de droite à gauche (unités d'abord), pour les calculs du CP au CM1 */
+const BOX_GR=['CP','CE1','CE2','CM1'],BOX_LAB=['u','d','c','m','dm','cm','M'];
+function useBoxes(q,t){if(q.kind!=='num'||q.dec||q.neg||!Number.isInteger(q.answer)||q.answer<10)return false;if(!BOX_GR.includes((me&&me.grade)||'CE1')||!t||t.g!=='maths')return false;
+  const txt=q.prompt.replace(/<small[\s\S]*<\/small>/,'').replace(/<[^>]+>/g,' ');return /\d\s*[+−×÷-]\s*[\d?(]/.test(txt)||/problemes/.test(t.id)}
+function boxN(q){return Math.min(7,String(q.answer).length+1)}
+function boxHTML(pre,n,lab){let h=`<div class="bxw"><div class="bx" style="grid-template-columns:repeat(${n},46px)">`;for(let k=0;k<n;k++){const p=n-1-k;h+=`<span class="bxl">${BOX_LAB[p]}</span>`}
+  for(let k=0;k<n;k++){const p=n-1-k;h+=`<input class="rd" id="${pre}b${p}" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="${lab||'Ta réponse'}, chiffre des ${PLACES[p]||'rang '+p}">`}return h+`</div><small class="bxh">← Commence par les unités, à droite.</small></div>`}
+function boxWire(pre,n,onEnter){const g=p=>document.getElementById(pre+'b'+p);for(let p=0;p<n;p++){const el=g(p);
+  el.oninput=()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&g(p+1))g(p+1).focus()};
+  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();onEnter()}else if(e.key==='Backspace'&&!el.value&&g(p-1)){e.preventDefault();g(p-1).focus()}}}
+  setTimeout(()=>{if(g(0))g(0).focus()},60)}
+function numVal(pre){if(!document.getElementById(pre+'b0')){const i=document.getElementById(pre+'0');return i?i.value.replace(/\s/g,''):''}
+  let s='',p=0;const g=p=>document.getElementById(pre+'b'+p);const d=[];while(g(p)){d.push(g(p).value);p++}
+  const hi=d.map((x,i)=>x?i:-1).reduce((a,b)=>Math.max(a,b),-1);if(hi<0)return '';for(let i=hi;i>=0;i--){if(!d[i])return 'trou';s+=d[i]}return s}
 function renderQ(){
   cur=Q[qi];answered=false;const {t,q}=cur;
   document.documentElement.style.setProperty('--c',t.c);
   $('barFill').style.width=(qi/Q.length*100)+'%';$('qCount').textContent=`${qi+1} / ${Q.length}`;
   let ans='';
-  if(q.kind==='num')ans=`<div class="ans"><input id="in0" inputmode="${q.neg?'text':q.dec?'decimal':'numeric'}" ${q.neg?'placeholder="ex : −5"':''} autocomplete="off" aria-label="Ta réponse">${q.suffix?q.suffix:''}</div><button class="valid" id="valid">Valider</button>`;
+  cur.box=useBoxes(q,t)?boxN(q):0;
+  if(q.kind==='num'&&cur.box)ans=`<div class="ans">${boxHTML('in',cur.box)}${q.suffix?q.suffix:''}</div><button class="valid" id="valid">Valider</button>`;
+  else if(q.kind==='num')ans=`<div class="ans"><input id="in0" inputmode="${q.neg?'text':q.dec?'decimal':'numeric'}" ${q.neg?'placeholder="ex : −5"':''} autocomplete="off" aria-label="Ta réponse">${q.suffix?q.suffix:''}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='text')ans=`<div class="ans"><input id="in0" class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"></div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='multi')ans=`<div class="ans"><input id="in0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Première réponse"> ${q.labels[0]} <input id="in1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Deuxième réponse"> ${q.labels[1]}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='posee')ans=`<div class="vis">${poseeHTML(q,'p')}</div><button class="valid" id="valid">Valider</button>`;
@@ -1417,10 +1435,11 @@ function renderQ(){
   for(const b of document.querySelectorAll('.ch'))b.onclick=()=>check(+b.dataset.i);
   for(const inp of document.querySelectorAll('.ans input'))inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();answered?next():check()}};
   if(q.kind==='posee')poseeWire(q,'p',()=>answered?next():check());
+  if(cur.box)boxWire('in',cur.box,()=>answered?next():check());
 }
 function check(choiceIdx){
   if(answered)return;const {q}=cur;let ok=false,given='',goodTxt='',accentNote='';
-  if(q.kind==='num'){const v=$('in0').value.replace(/\s/g,'');if(v===''){$('in0').focus();return}given=v;ok=numOk(v,q.answer);goodTxt=(q.suffix==='€'&&!Number.isInteger(q.answer)?E(q.answer):fmtN(q.answer))+(q.suffix?' '+q.suffix:'')}
+  if(q.kind==='num'){const v=numVal('in');if(v===''||v==='trou'){if(cur.box){for(let p=0;p<cur.box;p++){const x=document.getElementById('inb'+p);if(!x.value){x.focus();break}}}else $('in0').focus();if(v==='trou')$('qcard').querySelector('.bxh').textContent='Il manque un chiffre au milieu : remplis toutes les cases.';return}given=v;ok=numOk(v,q.answer);goodTxt=(q.suffix==='€'&&!Number.isInteger(q.answer)?E(q.answer):fmtN(q.answer))+(q.suffix?' '+q.suffix:'')}
   if(q.kind==='multi'){const a=$('in0').value.trim(),b=$('in1').value.trim();if(a===''||b===''){($('in0').value?$('in1'):$('in0')).focus();return}given=`${a} ${q.labels[0]} ${b} ${q.labels[1]}`.trim();ok=numOk(a,q.answer[0])&&numOk(b,q.answer[1]);goodTxt=`${fmtN(q.answer[0])} ${q.labels[0]} ${fmtN(q.answer[1])} ${q.labels[1]}`.trim()}
   if(q.kind==='text'){const v=norm($('in0').value);if(!v){$('in0').focus();return}given=v;const g=norm(q.answer);ok=v===g;if(!ok&&noAcc(v)===noAcc(g)){ok=true;accentNote=` Attention à l'accent : on écrit « ${q.answer} ».`}goodTxt=q.answer}
   let carryNote='';
@@ -1439,18 +1458,18 @@ function check(choiceIdx){
   if(q.kind==='choice'){fix.innerHTML='<span><b>À toi de corriger :</b> touche la bonne réponse.</span>';
     for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;if(i!==choiceIdx){b.disabled=false;b.onclick=()=>{if(i===q.answer){b.classList.add('ok');for(const x of document.querySelectorAll('.ch'))x.disabled=true;fixed()}else{b.classList.add('ko');b.disabled=true;$('fixMsg').textContent='Relis l\'explication de Plume et essaie encore.'}}}}}
   else if(q.kind==='posee'){fix.innerHTML=`<span><b>À toi de corriger :</b> refais l'opération, chiffre par chiffre, avec les retenues.</span><div class="vis" style="margin-top:8px">${poseeHTML(q,'f')}</div><button class="valid" id="fixBtn">Je corrige</button>`}
-  else{const inputs=q.kind==='multi'?`<input id="fx0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la première réponse"> ${q.labels[0]} <input id="fx1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la deuxième réponse"> ${q.labels[1]}`:`<input id="fx0" class="${q.kind==='text'?'txt':''}" ${q.kind==='text'?'autocapitalize="off" spellcheck="false"':(q.neg?'inputmode="text"':q.dec?'inputmode="decimal"':'inputmode="numeric"')} autocomplete="off" aria-label="Écris la bonne réponse">${q.suffix?q.suffix:''}`;
+  else{const inputs=cur.box&&q.kind==='num'?boxHTML('fx',cur.box,'Correction')+(q.suffix?q.suffix:''):q.kind==='multi'?`<input id="fx0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la première réponse"> ${q.labels[0]} <input id="fx1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la deuxième réponse"> ${q.labels[1]}`:`<input id="fx0" class="${q.kind==='text'?'txt':''}" ${q.kind==='text'?'autocapitalize="off" spellcheck="false"':(q.neg?'inputmode="text"':q.dec?'inputmode="decimal"':'inputmode="numeric"')} autocomplete="off" aria-label="Écris la bonne réponse">${q.suffix?q.suffix:''}`;
     fix.innerHTML=`<span><b>À toi de corriger :</b> écris la bonne réponse.</span><div class="ans" style="margin-top:8px">${inputs}</div><button class="valid" id="fixBtn">Je corrige</button>`}
   const msg=document.createElement('div');msg.className='msg';msg.id='fixMsg';
   $('qcard').append(fb,ex,fix,msg);
   if(q.kind==='posee'){const go=()=>{if(!poseeRead(q,'f').trim()){document.getElementById('fr0').focus();return}for(const x of fix.querySelectorAll('input'))x.classList.remove('okc','koc');const gr=poseeGrade(q,'f');if(gr.resOk){for(const i of fix.querySelectorAll('input'))i.readOnly=true;$('fixBtn').remove();fixed()}else{$('fixMsg').textContent='Pas encore : regarde les cases rouges. Reprends colonne par colonne en suivant l\'explication de Plume.'}};$('fixBtn').onclick=go;poseeWire(q,'f',()=>$('fixBtn')?go():next())}
   else if(q.kind!=='choice'){const go=()=>{let good=false;
-      if(q.kind==='num')good=numOk($('fx0').value.replace(/\s/g,''),q.answer);
+      if(q.kind==='num')good=numOk(numVal('fx'),q.answer);
       if(q.kind==='multi')good=numOk($('fx0').value.replace(/\s/g,''),q.answer[0])&&numOk($('fx1').value.replace(/\s/g,''),q.answer[1]);
       if(q.kind==='text')good=noAcc(norm($('fx0').value))===noAcc(norm(q.answer));
       if(good){for(const i of fix.querySelectorAll('input'))i.readOnly=true;$('fixBtn').remove();fixed()}
-      else{$('fixMsg').textContent='Pas encore : recopie la bonne réponse écrite en vert.';$('fx0').focus()}};
-    $('fixBtn').onclick=go;for(const i of fix.querySelectorAll('input'))i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('fixBtn')?go():next()}};setTimeout(()=>$('fx0').focus(),50)}
+      else{$('fixMsg').textContent='Pas encore : recopie la bonne réponse écrite en vert'+(cur.box?', en commençant par les unités.':'.');(cur.box?document.getElementById('fxb0'):$('fx0')).focus()}};
+    $('fixBtn').onclick=go;for(const i of fix.querySelectorAll('input'))i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('fixBtn')?go():next()}};if(cur.box)boxWire('fx',cur.box,()=>$('fixBtn')?go():next());else setTimeout(()=>$('fx0').focus(),50)}
 }
 function fixed(){$('fixMsg').textContent='';const ok=document.createElement('div');ok.className='fb ok';ok.innerHTML='<b>Bravo, c\'est corrigé !</b>Tu retiendras la méthode pour la prochaine fois.';$('qcard').append(ok);addNext()}
 function addNext(){const nb=document.createElement('button');nb.className='next';nb.id='nextBtn';nb.textContent=qi+1<Q.length?'Question suivante →':'Voir mon score';nb.onclick=next;$('qcard').append(nb);nb.focus()}
