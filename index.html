@@ -19,6 +19,21 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pendb{display:inline-block;margin-top:4px;background:#EFE8FB;color:#5B3A9E;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px}
+.vflagi{width:64px;height:48px;border-radius:6px;box-shadow:0 0 0 2px var(--line);object-fit:cover}
+.vill{width:100%;border-radius:16px;display:block;aspect-ratio:8/5}
+.vmap{width:100%;border-radius:16px;display:block;border:2px solid var(--line);background:#CDE9F6}
+.vh3{margin:6px 0 0;font-size:20px}.vtrip{background:var(--card);border-radius:12px;padding:8px 12px;font-weight:700}
+.ptalk{display:flex;align-items:center;gap:10px}.ptalk svg{flex:none}.bubble{position:relative;background:#FFF1C2;border-radius:18px;padding:12px 14px;font-weight:700;font-size:18px}
+.bubble:before{content:'';position:absolute;left:-10px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#FFF1C2;border-left:0}
+.iflag{height:1em;vertical-align:-.12em;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.tflag{height:1.6em;vertical-align:middle;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.imgch .ch{padding:10px}.chflag{width:100%;max-width:150px;aspect-ratio:4/3;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.2);display:block;margin:auto}
+.goodline .chflag{display:inline-block;width:72px;vertical-align:middle}.rev .chflag{display:inline-block;width:48px;vertical-align:middle}
+.qmap{width:100%;max-width:520px;border-radius:14px;border:2px solid var(--line);display:block;margin:auto}
+.pass{background:#F3EBDD;border-radius:20px;padding:14px;border:3px dashed #CDBB93}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin:10px 0}
+.stamp{border:3px solid var(--sc);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fffdf8;color:var(--sc);text-align:center}
+.stamp b{font-size:16px;line-height:1.1}.stamp small{font-weight:800;opacity:.8}.sflag{width:64px;aspect-ratio:4/3;border-radius:4px;object-fit:cover}.sill{width:84px;aspect-ratio:8/5;border-radius:8px}
 </style>
 </head>
 <body>
@@ -28,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
       <circle cx="92" cy="90" r="11" fill="#1F2433"/><circle cx="138" cy="90" r="11" fill="#1F2433"/>
       <circle cx="96" cy="86" r="4" fill="#fff"/><circle cx="142" cy="86" r="4" fill="#fff"/>
       <path d="M108 104 L122 104 L115 118 Z" fill="#F5B82E"/>
-      <path d="M42 120 q-18 30 6 58 q10-30 -6 -58" fill="#C9772E"/><path d="M188 120 q30 -40 18 -70" stroke="#C9772E" stroke-width="14" fill="none" stroke-linecap="round"/></g></g></defs></svg>
+      <path d="M42 120 q-18 30 6 58 q10-30 -6 -58" fill="#C9772E"/><path d="M188 120 q30 -40 18 -70" stroke="#C9772E" stroke-width="14" fill="none" stroke-linecap="round"/></g></g><g id="plumeExplo"><use href="#doveDef"/><path d="M70 186 Q120 205 170 186 L162 170 Q120 186 78 170Z" fill="#D7263D"/><path d="M150 180 L176 200 L160 202Z" fill="#B71F33"/><path d="M80 44 Q82 2 120 0 Q158 2 160 44Z" fill="#D9B26A"/><rect x="80" y="30" width="80" height="9" fill="#7A5232"/><ellipse cx="120" cy="45" rx="66" ry="11" fill="#C9A15A"/><ellipse cx="120" cy="43" rx="44" ry="5" fill="#B8904A"/></g></defs></svg>
 
 <style>
 .top{display:flex;align-items:center;gap:16px;padding:22px 0 8px}
@@ -1277,13 +1292,22 @@ const LIEUX=[
 const VOY_PERM_P=(()=>{const s=rnd;rnd=mulberry(hashStr('pays'));const p=shuffle(PAYS.map((_,i)=>i));rnd=s;return p})();
 const VOY_PERM_L=(()=>{const s=rnd;rnd=mulberry(hashStr('lieux'));const p=shuffle(LIEUX.map((_,i)=>i));rnd=s;return p})();
 function dayNum(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
-function todayVoyage(){const n=dayNum();return {p:PAYS[VOY_PERM_P[n%PAYS.length]],l:LIEUX[VOY_PERM_L[n%LIEUX.length]]}}
+function todayVoyage(){return voyOf(dayNum())}
 const cap1=s=>s[0].toUpperCase()+s.slice(1);
 const pj=(p,x)=>p.endsWith("'")?p+x:p+' '+x;
 const deW=w=>(/^[aeiouyéèêâîôœh]/i.test(w)&&!/^(h[aâ]ricot|hibou|héros|haut|hauteur|hache|huit|y[ao])/i.test(w)?"d'":'de ')+w;
 const deNom=(n,o='',c='')=>/^le /.test(n)?`du ${o}${n.slice(3)}${c}`:/^les /.test(n)?`des ${o}${n.slice(4)}${c}`:`${/^[aeiouéèêâîôuyh]/i.test(n)?'d\'':'de '}${o}${n}${c}`;
 const VOY_T={id:'voyage',name:'Voyage du jour',c:'#1F8A70'};
-function buildVoyage(){const {p,l}=todayVoyage();const [fl,nom,capi,cont,lang,sym]=p;
+const VOY_META=[["it",1100,"2 h",0],["es",1050,"2 h",0],["de",900,"1 h 30",0],["be",250,"1 h",0],["gb",350,"1 h",0],["ch",450,"1 h",0],["pt",1450,"2 h 30",0],["gr",2100,"3 h",0],["no",1350,"2 h",0],["is",2250,"3 h",0],["nl",450,"1 h",0],["ie",800,"1 h 30",0],["se",1550,"2 h 30",0],["pl",1350,"2 h",0],["ma",1800,"2 h 30",0],["tn",1500,"2 h 30",0],["dz",1350,"2 h",0],["eg",3200,"4 h",0],["sn",4200,"6 h",0],["ke",6500,"8 h",0],["mg",8750,"11 h",0],["cm",5100,"7 h",0],["ca",5650,"7 h",0],["us",6150,"8 h",0],["mx",9200,"11 h",0],["br",8700,"11 h",0],["ar",11050,"14 h",0],["pe",10250,"13 h",0],["cn",8200,"10 h",0],["jp",9700,"12 h",0],["in",6600,"8 h",0],["th",9450,"12 h",0],["vn",9200,"11 h",0],["tr",2600,"4 h",0],["ru",2500,"4 h",0],["au",16900,"20 h",0],["nz",19000,"23 h",0]];
+const LIEU_KM=[0,390,660,500,340,400,590,690,510,260,510,200,280,480,910,350,630,150,550,180,20,430,570,200,670,480,400];
+
+const VDIR='voyage/';
+const flagI=(code,cls='iflag',alt='')=>`<img class="${cls}" src="${VDIR}flags/${code}.svg" alt="${alt}">`;
+function voyOf(n){const pi=VOY_PERM_P[n%PAYS.length],li=VOY_PERM_L[n%LIEUX.length];return {pi,li,p:PAYS[pi],l:LIEUX[li],m:VOY_META[pi]}}
+const dayOfDate=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,dd)/864e5)};
+const imgChoice=(prompt,items,tip,o={})=>{const it=shuffle(items);return {kind:'choice',prompt,opts:it.map(x=>x.html),optTxt:it.map(x=>x.txt),answer:it.findIndex(x=>x.ok),good:items.find(x=>x.ok).html,tip,imgs:1,...o}};
+
+function buildVoyage(){const {p,l,m,li}=todayVoyage();const [,nom,capi,cont,lang,sym]=p;const code=m[0];const fl=flagI(code);
   const capOpts=shuffle(PAYS.filter(x=>x[2]!==capi)).slice(0,2).map(x=>x[2]);
   const contAll=['l\'Europe','l\'Afrique','l\'Amérique','l\'Asie','l\'Océanie'];const contBad=shuffle(contAll.filter(x=>x!==cont&&!cont.includes(x))).slice(0,2);
   const symBad=shuffle(PAYS.filter(x=>x[5]!==sym)).slice(0,2).map(x=>x[5]);
@@ -1291,28 +1315,56 @@ function buildVoyage(){const {p,l}=todayVoyage();const [fl,nom,capi,cont,lang,sy
    choice(`${fl} Quelle est la capitale ${deNom(nom,'<b>','</b>')} ?`,capi,capOpts,`La capitale ${deNom(nom)}, c'est ${capi}.`),
    choice(`${fl} Sur quel continent ${/^les /.test(nom)?'se trouvent':'se trouve'} <b>${nom}</b> ?`,cont,contBad,`${cap1(nom)} ${/^les /.test(nom)?'se trouvent':'se trouve'} en ${cont.replace(/^l'/,'').replace(/ et l'/,' et en ')}.`.replace('en Europe et en Asie','à la fois en Europe et en Asie')),
    choice(`${fl} Quel dessin va avec <b>${nom}</b> ?`,sym,symBad,`${sym} ${p[6][0]}`),
+   imgChoice(`Quel est le drapeau ${deNom(nom,'<b>','</b>')} ?`,[{ok:1,code},...shuffle(VOY_META.filter(x=>x[0]!==code)).slice(0,2).map(x=>({code:x[0]}))].map(x=>({ok:!!x.ok,html:flagI(x.code,'chflag'),txt:x.ok?'le bon drapeau':'le drapeau '+deNom(PAYS[VOY_META.findIndex(y=>y[0]===x.code)][1])})),`Voici le drapeau ${deNom(nom)} : ${flagI(code,'tflag')}`),
+   choice(`Regarde la carte : quel pays est colorié en orange ?`,cap1(nom),shuffle(PAYS.filter(x=>x[1]!==nom)).slice(0,2).map(x=>cap1(x[1])),`Le pays colorié en orange, c'est ${nom}. Sa capitale est ${capi}.`,{vis:`<img class="qmap" src="${VDIR}map/${code}-${m[3]?'z':'w'}.svg" alt="Carte">`}),
    ...l[4].map(([q,g,b])=>choice(`${l[0]} ${q}`,g,b,`${cap1(l[1])} : ${l[3].join(' ')}`)),
+   choice(`Regarde la carte de France : quel lieu est marqué en rouge ?`,cap1(l[1]),shuffle(LIEUX.filter(x=>x[1]!==l[1])).slice(0,2).map(x=>cap1(x[1])),`Le lieu marqué, c'est ${l[1]} : ${l[2]}.`,{vis:`<img class="qmap" src="${VDIR}map/fr-${li}-q.svg" alt="Carte de France">`}),
   ];
   return qs.map(q=>({t:VOY_T,q}))}
-function renderVoyage(){const {p,l}=todayVoyage();const [fl,nom,capi,cont,lang,sym,facts]=p;const done=store.voyages&&store.voyages[today()]!=null;
+function renderVoyage(){const {p,l,m,pi,li}=todayVoyage();const [,nom,capi,cont,lang,sym,facts]=p;const code=m[0];const done=store.voyages&&store.voyages[today()]!=null;
+  const nS=Object.keys(store.voyages||{}).length;const lk=LIEU_KM[li];
   $('voyCard').innerHTML=`<h1 style="font-size:clamp(28px,6vw,40px);text-align:center">Voyage du jour</h1>
-   <p class="note">Chaque jour, un nouveau pays du monde et un nouveau coin de France.</p>
-   <div class="vcard" style="--vc:#2C7DA0"><div class="vhead"><span class="vflag">${fl}</span><div><small>Un pays du monde</small><h2>${cap1(nom)}</h2></div><span class="vsym">${sym}</span></div>
+   <div class="ptalk"><svg viewBox="0 0 240 205" width="96" aria-hidden="true"><use href="#plumeExplo"/></svg><div class="bubble">Aujourd'hui, on s'envole pour <b>${nom}</b> ! Puis on rentre en France pour découvrir <b>${l[1]}</b>.</div></div>
+   <div class="vcard" style="--vc:#2C7DA0"><div class="vhead">${flagI(code,'vflagi','Drapeau '+deNom(nom))}<div><small>Un pays du monde</small><h2>${cap1(nom)}</h2></div><span class="vsym">${sym}</span></div>
+    <img class="vill" src="${VDIR}ill/p${pi}.svg" alt="">
     <div class="vinfo"><div><small>Capitale</small><b>${capi}</b></div><div><small>Continent</small><b>${cap1(cont.replace(/^l'/,'').replace(/ et l'/,' et '))}</b></div><div><small>Langue</small><b>${cap1(lang)}</b></div></div>
-    <ul>${facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>
-   <div class="vcard" style="--vc:#E04A6B"><div class="vhead"><span class="vflag">🇫🇷</span><div><small>Un coin de France</small><h2>${cap1(l[1])}</h2></div><span class="vsym">${l[0]}</span></div>
+    <ul>${facts.map(f=>`<li>${f}</li>`).join('')}</ul>
+    <h3 class="vh3">Le voyage en avion</h3>
+    <img class="vmap" src="${VDIR}map/${code}-w.svg" alt="Carte du monde : le trajet de Paris jusqu'à ${capi}">
+    <div class="vtrip">De Paris à ${capi} : environ <b>${fmtN(m[1])} km</b>, soit à peu près <b>${m[2]} d'avion</b>${m[1]>12000?' (avec une escale)':''}.</div>
+    <h3 class="vh3">${cap1(nom)} de plus près</h3>
+    <img class="vmap" src="${VDIR}map/${code}-z.svg" alt="Carte ${deNom(nom)} et de ses voisins">
+   </div>
+   <div class="vcard" style="--vc:#E04A6B"><div class="vhead">${flagI('fr','vflagi','Drapeau de la France')}<div><small>Un coin de France</small><h2>${cap1(l[1])}</h2></div><span class="vsym">${l[0]}</span></div>
+    <img class="vill" src="${VDIR}ill/l${li}.svg" alt="">
     <p style="margin:0;font-weight:800">C'est ${l[2]}.</p>
-    <ul>${l[3].map(f=>`<li>${f}</li>`).join('')}</ul></div>
-   <button class="valid" id="voyGo" style="background:#1F8A70">${done?'Rejouer le quiz du voyage':'Je fais le quiz du voyage (5 questions)'}</button>
+    <ul>${l[3].map(f=>`<li>${f}</li>`).join('')}</ul>
+    <img class="vmap" src="${VDIR}map/fr-${li}.svg" alt="Carte de France : où se trouve ${l[1]}">
+    <div class="vtrip">${li===0?'C\'est la capitale : tous nos voyages partent d\'ici !':`À environ <b>${fmtN(lk)} km</b> de Paris à vol d'oiseau.`}</div>
+   </div>
+   <button class="valid" id="voyGo" style="background:#1F8A70">${done?'Rejouer le quiz du voyage':'Je fais le quiz du voyage (8 questions)'}</button>
+   <button class="valid" id="voyPass" style="background:#7E58C2">Mon passeport (${nS} tampon${nS>1?'s':''})</button>
    <button class="btn2" id="voyHome">Accueil</button>`;
+  $('voyPass').onclick=renderPasseport;window.scrollTo(0,0);
   $('voyGo').onclick=()=>start('voyage');$('voyHome').onclick=renderHome;show('voyage')}
+function renderPasseport(){const days=Object.keys(store.voyages||{}).sort();const seenP=new Map(),seenL=new Map();
+  for(const d of days){const v=voyOf(dayOfDate(d));if(!seenP.has(v.pi))seenP.set(v.pi,d);if(!seenL.has(v.li))seenL.set(v.li,d)}
+  const fd=d=>d.split('-').reverse().join('/');const cols=['#2C7DA0','#D7263D','#1F8A70','#7E58C2','#C9772E','#2F6FDB'];const rot=i=>((i*37)%13)-6;
+  const sp=[...seenP].map(([pi,d],i)=>`<div class="stamp" style="--sc:${cols[i%cols.length]};transform:rotate(${rot(i)}deg)">${flagI(VOY_META[pi][0],'sflag')}<b>${cap1(PAYS[pi][1])}</b><small>${fd(d)}</small></div>`).join('');
+  const sl=[...seenL].map(([li,d],i)=>`<div class="stamp" style="--sc:${cols[(i+3)%cols.length]};transform:rotate(${rot(i+5)}deg)"><img class="sill" src="${VDIR}ill/l${li}.svg" alt=""><b>${cap1(LIEUX[li][1])}</b><small>${fd(d)}</small></div>`).join('');
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(28px,6vw,40px);text-align:center">Mon passeport</h1>
+   <div class="ptalk"><svg viewBox="0 0 240 205" width="86" aria-hidden="true"><use href="#plumeExplo"/></svg><div class="bubble">${days.length?`Bravo ! Tu as déjà visité <b>${seenP.size}</b> pays sur ${PAYS.length} et <b>${seenL.size}</b> coin${seenL.size>1?'s':''} de France sur ${LIEUX.length}.`:'Ton passeport est encore vide. Fais le quiz du voyage du jour pour gagner ton premier tampon !'}</div></div>
+   <div class="pass"><h3 class="vh3">Les pays du monde</h3><div class="stamps">${sp||'<p class="note">Pas encore de tampon.</p>'}</div>
+   <h3 class="vh3">Les coins de France</h3><div class="stamps">${sl||'<p class="note">Pas encore de tampon.</p>'}</div></div>
+   <button class="valid" id="passVoy" style="background:#1F8A70">Le voyage du jour</button><button class="btn2" id="passHome">Accueil</button>`;
+  $('passVoy').onclick=renderVoyage;$('passHome').onclick=renderHome;show('voyage');window.scrollTo(0,0)}
 
 /* ---------- accueil ---------- */
 function renderHome(){applyGrade();
   $('pname').textContent=me.first_name;$('gradeWord').textContent=(/e$/.test(me.grade||'')?'la ':'le ')+(me.grade||'CE1');
   $('gradeBox').innerHTML=`Ma classe : <select class="gsel" id="gradeSel" aria-label="Ma classe">${me.grade?'':'<option value="">à choisir</option>'}${['CP','CE1','CE2','CM1','CM2','6e','5e'].map(g=>`<option${g===me.grade?' selected':''}>${g}</option>`).join('')}</select>`;
   $('gradeSel').onchange=async e=>{const g=e.target.value;if(!g)return;try{if(await API.setGrade(me.id,me.pin,g)){me.grade=g;LS.set('ce1-me',me);renderHome()}}catch(err){$('gradeBox').textContent='Impossible d\'enregistrer la classe : vérifie la connexion internet.'}};
-  {const {p,l}=todayVoyage();$('voySub').textContent=`Aujourd'hui : ${p[0]} ${cap1(p[1])} et ${cap1(l[1])}`+((store.voyages||{})[today()]!=null?' · fait ✓':'')}
+  {const {p,l}=todayVoyage();$('voySub').textContent=`Aujourd'hui : ${cap1(p[1])} et ${cap1(l[1])}`+((store.voyages||{})[today()]!=null?' · fait ✓':'')}
   const GN={maths:['🔢','Maths'],fr:['📖','Français'],lang:['🗣️','Langues'],hg:['🏛️','Histoire-géographie et EMC'],sci:['🔬','Sciences'],monde:['🌍','Questionner le monde'],en:['🇬🇧','English']};
   $('themes').innerHTML=Object.keys(GN).filter(g=>THEMES.some(t=>t.g===g)).map(g=>`<h3 class="ghead">${GN[g][0]} ${GN[g][1]}</h3>`+THEMES.filter(t=>t.g===g).map(t=>{const b=store.best[t.id];const k=b==null?0:starsFor(b,10);
     return `<button class="th" style="--c:${t.c}" data-t="${t.id}"><span class="ic">${t.ic}</span><h3>${t.name}</h3><span class="ex">${t.ex}</span><span class="st" aria-label="${k} étoiles sur 3">${starStr(k)}</span>${(()=>{const p=getPend(t.id);return p?`<span class="pendb">${p.list.length} erreur${p.list.length>1?'s':''} à refaire</span>`:''})()}</button>`}).join('')).join('');
@@ -1358,7 +1410,7 @@ function renderQ(){
   if(q.kind==='text')ans=`<div class="ans"><input id="in0" class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"></div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='multi')ans=`<div class="ans"><input id="in0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Première réponse"> ${q.labels[0]} <input id="in1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Deuxième réponse"> ${q.labels[1]}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='posee')ans=`<div class="vis">${poseeHTML(q,'p')}</div><button class="valid" id="valid">Valider</button>`;
-  if(q.kind==='choice')ans=`<div class="choices">${q.opts.map((o,i)=>`<button class="ch" data-i="${i}">${o}</button>`).join('')}</div>`;
+  if(q.kind==='choice')ans=`<div class="choices${q.imgs?' imgch':''}">${q.opts.map((o,i)=>`<button class="ch" data-i="${i}">${o}</button>`).join('')}</div>`;
   $('qcard').innerHTML=`<span class="tag">${t.name}</span>${q.vis?`<div class="vis">${q.vis}</div>`:''}<div class="prompt">${q.prompt}</div>${ans}<div id="fbBox" style="width:100%;display:contents"></div>`;
   const i0=$('in0');if(i0)setTimeout(()=>i0.focus(),50);
   const v=$('valid');if(v)v.onclick=check;
@@ -1373,7 +1425,7 @@ function check(choiceIdx){
   if(q.kind==='text'){const v=norm($('in0').value);if(!v){$('in0').focus();return}given=v;const g=norm(q.answer);ok=v===g;if(!ok&&noAcc(v)===noAcc(g)){ok=true;accentNote=` Attention à l'accent : on écrit « ${q.answer} ».`}goodTxt=q.answer}
   let carryNote='';
   if(q.kind==='posee'){const raw=poseeRead(q,'p').trim();if(!raw){document.getElementById('pr0').focus();return}const gr=poseeGrade(q,'p');given=gr.raw.replace(/ /g,'_');ok=gr.resOk;goodTxt=fmtN(q.answer);if(ok&&!gr.carriesOk&&q.op!=='−')carryNote=' Le résultat est juste ! Mais pense à écrire tes retenues dans les cases roses, comme sur ton cahier.';for(const x of document.querySelectorAll('.pz input'))x.readOnly=true}
-  if(q.kind==='choice'){ok=choiceIdx===q.answer;given=q.opts[choiceIdx];goodTxt=q.good;
+  if(q.kind==='choice'){ok=choiceIdx===q.answer;given=q.optTxt?q.optTxt[choiceIdx]:q.opts[choiceIdx];goodTxt=q.good;
     for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;b.disabled=true;if(ok&&i===q.answer)b.classList.add('ok');else if(i===choiceIdx)b.classList.add('ko')}}
   answered=true;for(const inp of document.querySelectorAll('.ans input'))inp.readOnly=true;
   const v=$('valid');if(v)v.remove();
@@ -1420,12 +1472,12 @@ async function finish(){
   const word=k===3?'Parfait, champion !':k===2?'Très bien joué !':k===1?'C\'est un bon début !':'On recommence ensemble ?';
   const mins=Math.floor(ms/60000),secs=Math.round(ms/1000)%60;
   $('endCard').innerHTML=`<h2 style="font-size:30px">${modeName(mode)}</h2><div class="score">${score} / ${n}</div><div class="bigst" aria-label="${k} étoiles">${starStr(k)}</div><div style="font-size:22px;font-weight:800">${word}</div>
-   ${mode==='voyage'?`<div style="font-weight:800;color:var(--soft)">${firstV?'Bravo, petit explorateur ! Demain, un nouveau pays et un nouveau coin de France t\'attendent.':'Tu as déjà fait le voyage aujourd\'hui. Reviens demain !'}</div>`:''}
+   ${mode==='voyage'?`<div style="font-weight:800;color:var(--soft)">${firstV?'Bravo, petit explorateur ! Un nouveau tampon dans ton passeport. Demain, un nouveau pays et un nouveau coin de France t\'attendent.':'Tu as déjà fait le voyage aujourd\'hui. Reviens demain !'}</div>`:''}
    ${mode==='defi'?`<div id="defiMsg" style="font-weight:800;color:var(--soft)">${first?`Défi du jour terminé en ${mins} min ${secs} s. Reviens demain pour un nouveau défi !`:'Tu avais déjà fait le défi aujourd\'hui : celui-ci, c\'était pour t\'entraîner.'}</div>`:''}
    ${newT.length?`<div style="background:#FFF1C2;border-radius:18px;padding:12px 16px;width:100%"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:22px">Nouveau trophée !</b><div style="font-weight:800">${newT.map(t=>esc(t.name)).join(' · ')}</div></div>`:''}
    ${miss.length?`<div class="rev"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">Mes erreurs à revoir</b>${miss.map(m=>`<div>${m.p} — j'ai répondu <em>${esc(m.given)}</em>, la bonne réponse est <strong>${m.good}</strong></div>`).join('')}</div>`:''}
-   <div class="row">${miss.length&&mode!=='erreurs'?'<button class="valid" id="redo" style="background:#7E58C2">Refaire mes erreurs</button>':''}<button class="valid" id="again" style="background:${modeColor(mode)}">Rejouer</button>${newT.length?'<button class="valid" id="seeChamp" style="background:#F5B82E;color:#1F2433">Mes trophées</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;
-  $('again').onclick=()=>start(mode==='erreurs'?lastMode:mode);$('home2').onclick=renderHome;const mm=miss.slice();if($('redo'))$('redo').onclick=()=>startRedo(mode,n,score,mm);if($('seeChamp'))$('seeChamp').onclick=renderChamp;show('end');
+   <div class="row">${miss.length&&mode!=='erreurs'?'<button class="valid" id="redo" style="background:#7E58C2">Refaire mes erreurs</button>':''}<button class="valid" id="again" style="background:${modeColor(mode)}">Rejouer</button>${mode==='voyage'?'<button class="valid" id="seePass" style="background:#7E58C2">Mon passeport</button>':''}${newT.length?'<button class="valid" id="seeChamp" style="background:#F5B82E;color:#1F2433">Mes trophées</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;
+  $('again').onclick=()=>start(mode==='erreurs'?lastMode:mode);$('home2').onclick=renderHome;const mm=miss.slice();if($('redo'))$('redo').onclick=()=>startRedo(mode,n,score,mm);if($('seeChamp'))$('seeChamp').onclick=renderChamp;if($('seePass'))$('seePass').onclick=renderPasseport;show('end');
 
 }
 
