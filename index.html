@@ -1138,12 +1138,12 @@ const THEMES_5=[
  ()=>{const n=pick([2,3,4,5,6,8]),k=R(1,n-1),q=R(2,12)*n;return num(`Calcule ${k}/${n} × ${q}.`,q*k/n,`${q} ÷ ${n} = ${q/n}, puis × ${k} = ${q*k/n}.`)},
 ]},
 {id:'m5_litteral',g:'maths',name:'Calcul littéral et équations',ex:'3x + 2x, x + 7 = 12',c:'#C0367A',ic:'x',gen:[
- ()=>{const a=R(2,9),b=R(1,9),x=R(1,10);return num(`Calcule ${a}x + ${b} pour x = ${x}.`,a*x+b,`Je remplace x par ${x} : ${a} × ${x} + ${b} = ${a*x} + ${b} = ${a*x+b}.`)},
- ()=>{const a=R(1,9);let b=R(1,9);if(a*b===a+b)b++;return choice(`Réduis : ${a}x + ${b}x`,`${a+b}x`,[`${a*b}x`,`${a+b}x²`],`${a}x + ${b}x = (${a} + ${b})x = ${a+b}x.`)},
- ()=>{const k=R(2,9),a=R(1,9),b=R(1,9);return choice(`Développe : ${k}(x + ${a})`,`${k}x + ${k*a}`,[`${k}x + ${a}`,`x + ${k*a}`],`On distribue ${k} : ${k} × x + ${k} × ${a} = ${k}x + ${k*a}.`)},
- ()=>{const x=R(-10,20),b=R(1,20);return num(`Résous : x + ${b} = ${x+b}`,x,`J'enlève ${b} des deux côtés : x = ${x+b} − ${b} = ${relT(x)}.`,{neg:1})},
- ()=>{const a=R(2,9),x=R(1,12);return num(`Résous : ${a}x = ${a*x}`,x,`Je divise par ${a} : x = ${a*x} ÷ ${a} = ${x}.`)},
- ()=>{const c=R(2,12);return num(`Le périmètre d'un carré de côté c est 4c. Calcule-le pour c = ${c}.`,4*c,`4 × ${c} = ${4*c}.`)},
+ ()=>{const a=R(2,9),b=R(1,9),x=R(1,10);return num(`Calcule ${a}x + ${b} pour x = ${x}.<small>Rappel : ${a}x veut dire ${a} × x.</small>`,a*x+b,`En calcul littéral, on n'écrit pas le signe × devant une lettre : ${a}x veut dire ${a} × x. Je remplace x par ${x} : ${a} × ${x} + ${b}. La multiplication d'abord : ${a} × ${x} = ${a*x}, puis ${a*x} + ${b} = ${a*x+b}.`)},
+ ()=>{const a=R(1,9);let b=R(1,9);if(a*b===a+b)b++;return choice(`Réduis : ${a}x + ${b}x`,`${a+b}x`,[`${a*b}x`,`${a+b}x²`],`${a}x, c'est ${a} fois x, et ${b}x, c'est ${b} fois x. En tout : ${a} + ${b} = ${a+b} fois x, donc ${a}x + ${b}x = ${a+b}x.`)},
+ ()=>{const k=R(2,9),a=R(1,9);return choice(`Développe : ${k}(x + ${a})<small>Rappel : ${k}(x + ${a}) veut dire ${k} × (x + ${a}).</small>`,`${k}x + ${k*a}`,[`${k}x + ${a}`,`x + ${k*a}`],`${k}(x + ${a}) veut dire ${k} × (x + ${a}). On multiplie ${k} par chaque terme de la parenthèse : ${k} × x + ${k} × ${a} = ${k}x + ${k*a}.`)},
+ ()=>{const x=R(-10,20),b=R(1,20);return num(`Résous : x + ${b} = ${x+b}<small>Trouve le nombre x.</small>`,x,`Je cherche le nombre qui, ajouté à ${b}, donne ${x+b}. J'enlève ${b} des deux côtés : x = ${x+b} − ${b} = ${relT(x)}. Je vérifie : ${relT(x)} + ${b} = ${x+b}.`,{neg:1})},
+ ()=>{const a=R(2,9),x=R(1,12);return num(`Résous : ${a}x = ${a*x}<small>Rappel : ${a}x veut dire ${a} × x.</small>`,x,`${a}x veut dire ${a} × x. Je cherche le nombre qui, multiplié par ${a}, donne ${a*x}. Je divise par ${a} : x = ${a*x} ÷ ${a} = ${x}. Je vérifie : ${a} × ${x} = ${a*x}.`)},
+ ()=>{const c=R(2,12);return num(`Le périmètre d'un carré de côté c est 4c. Calcule-le pour c = ${c}.<small>Rappel : 4c veut dire 4 × c.</small>`,4*c,`4c veut dire 4 × c (les 4 côtés du carré). Je remplace c par ${c} : 4 × ${c} = ${4*c}.`)},
 ]},
 {id:'m5_stats',g:'maths',name:'Statistiques et probabilités',ex:'moyenne, fréquence, ratio, proportionnalité',c:'#E8742A',ic:'%',gen:[
  ()=>{const n=pick([3,4,5]);let vals=Array.from({length:n},()=>R(5,20));const s=vals.reduce((a,b)=>a+b,0);const r=s%n;vals[0]+=r?n-r:0;const S=vals.reduce((a,b)=>a+b,0);return num(`Notes : ${vals.join(' ; ')}. Quelle est la moyenne ?`,S/n,`Moyenne = somme ÷ effectif = ${S} ÷ ${n} = ${S/n}.`)},
