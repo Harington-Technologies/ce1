@@ -1331,6 +1331,7 @@ function buildDefi(){const d=today();rnd=mulberry(hashStr('defi|'+((me&&me.grade
 let THEMES=THEMES_CE1;
 function applyGrade(){const g=(me&&me.grade)||'CE1';THEMES=GRADE_THEMES[g]||THEMES_CE1}
 const REV_N=24;
+let redoCtx=null;
 function start(id){
   mode=id;
   if(id==='defi')Q=buildDefi();
@@ -1397,7 +1398,12 @@ function modeName(m){return m==='erreurs'?'Je refais mes erreurs':m==='defi'?'D�
 function modeColor(m){return m==='erreurs'?'#7E58C2':m==='defi'?'#2F6FDB':m==='revision'?'#E04A6B':m==='voyage'?'#1F8A70':THEMES.find(t=>t.id===m).c}
 async function finish(){
   const n=Q.length;const k=starsFor(score,n);const ms=Date.now()-t0;
-  if(mode==='erreurs'){$('endCard').innerHTML=`<h2 style="font-size:30px">Je refais mes erreurs</h2><div class="score">${score} / ${n}</div><div style="font-size:22px;font-weight:800">${score===n?'Toutes tes erreurs sont réparées, bravo !':'Encore un petit effort : relis bien les explications.'}</div><div class="row">${miss.length?'<button class="valid" id="redo2" style="background:#7E58C2">Encore une fois</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;$('home2').onclick=renderHome;const mm=miss.slice();if($('redo2'))$('redo2').onclick=()=>{Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};show('end');return}
+  if(mode==='erreurs'){let upd='';
+    if(redoCtx&&redoCtx.counts){const before=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const old=store.best[redoCtx.origin]??0;redoCtx.score=Math.min(redoCtx.total,redoCtx.score+score);if(redoCtx.score>old){store.best[redoCtx.origin]=redoCtx.score;save()}
+      const k2=starsFor(store.best[redoCtx.origin],redoCtx.total);const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
+      upd=`<div style="background:#EFE8FB;border-radius:18px;padding:12px 16px;width:100%"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">${esc(modeName(redoCtx.origin))}</b><div style="font-weight:800">Avec tes corrections, ton score passe à ${redoCtx.score} / ${redoCtx.total}${redoCtx.score>old?' : c\'est ton nouveau record !':' (ton record reste '+old+' / '+redoCtx.total+').'}</div><div class="bigst" aria-label="${k2} étoiles">${starStr(k2)}</div>${newT.length?`<div style="font-weight:800">Nouveau trophée : ${newT.map(t=>esc(t.name)).join(' · ')}</div>`:''}</div>`}
+    else if(redoCtx)upd=`<div style="font-weight:800;color:var(--soft)">${redoCtx.origin==='defi'?'Pour le défi du jour, seul le premier essai compte : ton score du défi ne change pas.':'Pour le voyage du jour, seul le premier essai compte.'}</div>`;
+    $('endCard').innerHTML=`<h2 style="font-size:30px">Je refais mes erreurs</h2><div class="score">${score} / ${n}</div><div style="font-size:22px;font-weight:800">${score===n?'Toutes tes erreurs sont réparées, bravo !':'Encore un petit effort : relis bien les explications.'}</div>${upd}<div class="row">${miss.length?'<button class="valid" id="redo2" style="background:#7E58C2">Encore une fois</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;$('home2').onclick=renderHome;const mm=miss.slice();if($('redo2'))$('redo2').onclick=()=>{Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};show('end');return}
   store.best[mode]=Math.max(store.best[mode]??0,score);store.tries[mode]=(store.tries[mode]||0)+1;
   const ds=stamp();store.last[mode]=ds;store.hist.unshift({d:ds,m:mode,s:score,n});store.hist=store.hist.slice(0,30);
   const before=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const first=mode==='defi'&&store.defiDone[today()]==null;if(mode==='defi'&&first)store.defiDone[today()]=score;const firstV=mode==='voyage'&&(store.voyages||{})[today()]==null;if(firstV){store.voyages=store.voyages||{};store.voyages[today()]=score}save();const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
@@ -1409,7 +1415,7 @@ async function finish(){
    ${newT.length?`<div style="background:#FFF1C2;border-radius:18px;padding:12px 16px;width:100%"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:22px">Nouveau trophée !</b><div style="font-weight:800">${newT.map(t=>esc(t.name)).join(' · ')}</div></div>`:''}
    ${miss.length?`<div class="rev"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">Mes erreurs à revoir</b>${miss.map(m=>`<div>${m.p} — j'ai répondu <em>${esc(m.given)}</em>, la bonne réponse est <strong>${m.good}</strong></div>`).join('')}</div>`:''}
    <div class="row">${miss.length&&mode!=='erreurs'?'<button class="valid" id="redo" style="background:#7E58C2">Refaire mes erreurs</button>':''}<button class="valid" id="again" style="background:${modeColor(mode)}">Rejouer</button>${newT.length?'<button class="valid" id="seeChamp" style="background:#F5B82E;color:#1F2433">Mes trophées</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;
-  $('again').onclick=()=>start(mode==='erreurs'?lastMode:mode);$('home2').onclick=renderHome;const mm=miss.slice();if($('redo'))$('redo').onclick=()=>{lastMode=mode;mode='erreurs';Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};if($('seeChamp'))$('seeChamp').onclick=renderChamp;show('end');
+  $('again').onclick=()=>start(mode==='erreurs'?lastMode:mode);$('home2').onclick=renderHome;const mm=miss.slice();if($('redo'))$('redo').onclick=()=>{redoCtx={origin:mode,total:n,score,counts:mode!=='defi'&&mode!=='voyage'};lastMode=mode;mode='erreurs';Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};if($('seeChamp'))$('seeChamp').onclick=renderChamp;show('end');
 
 }
 
