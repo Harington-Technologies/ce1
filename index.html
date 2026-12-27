@@ -36,6 +36,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 .stamp b{font-size:16px;line-height:1.1}.stamp small{font-weight:800;opacity:.8}.sflag{width:64px;aspect-ratio:4/3;border-radius:4px;object-fit:cover}.sill{width:84px;aspect-ratio:8/5;border-radius:8px}
 .ans .bx input{width:46px;height:56px;font:800 34px "Baloo 2",Nunito,sans-serif;text-align:center;border:2px dashed #9AA3B5;border-radius:8px;padding:0;background:var(--card);color:var(--ink)}.ans .bx input:focus{outline:3px solid var(--c);border-style:solid}.ans .bx input.okc{border:3px solid #2E9E5B}.ans .bx input.koc{border:3px solid #D63C5E}
 .bxw{display:flex;flex-direction:column;align-items:center;gap:4px}.bx{display:grid;gap:6px;justify-content:center}.bxl{text-align:center;font-weight:800;color:var(--soft);font-size:14px}.bxh{color:var(--soft);font-weight:700}
+.clkbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.clkleg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-weight:700;font-size:14px;color:var(--soft)}.clkleg i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.clkw{display:flex;flex-direction:column;align-items:center;gap:8px}.clki{width:min(250px,70vw);height:auto;touch-action:none;cursor:grab;user-select:none}
+.clkbtn{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.clkbtn button{min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:800 16px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.clkcmp{display:flex;gap:10px;justify-content:center;margin:6px 0}.clkcmp>div{display:flex;flex-direction:column;align-items:center;font-weight:800}
+.frise{width:100%;max-width:480px;display:block;margin:auto}
+.hsteps{display:flex;flex-direction:column;gap:10px}.hstep{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:16px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
+.hs{flex:none;font-weight:800;color:#C98A00;font-size:18px}.hstep.lock{opacity:.55;cursor:not-allowed}.hn{flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 22px "Baloo 2",Nunito,sans-serif}.ht{flex:1;display:flex;flex-direction:column}.ht b{font-size:19px}.ht small{color:var(--soft);font-weight:700}
+.lecon p{margin:4px 0;font-size:18px}.lread{text-align:center;font:800 34px "Baloo 2",Nunito,sans-serif;color:#7E58C2;min-height:40px}.ldots{display:flex;gap:8px;justify-content:center}.ldots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.ldots i.on{background:#7E58C2}
 </style>
 </head>
 <body>
@@ -295,11 +304,11 @@ function fr(n){if(n===1000)return 'mille';const c=Math.floor(n/100),r=n%100;if(!
   const h=c===1?'cent':U[c]+'-cent';return r?h+'-'+fr2(r):h+(c>1?'s':'')}
 
 /* dessins */
-function clockSVG(h,m,size=170){let t='',n='';
+function clockSVG(h,m,size=170,o={}){let t='',n='';
   for(let k=0;k<12;k++){const a=k*Math.PI/6;t+=`M${50+42*Math.sin(a)} ${50-42*Math.cos(a)}L${50+46*Math.sin(a)} ${50-46*Math.cos(a)}`;
-    const v=k||12;n+=`<text x="${50+33*Math.sin(a)}" y="${50-33*Math.cos(a)+4.5}">${v}</text>`}
+    const v=k||12;n+=`<text x="${50+34*Math.sin(a)}" y="${50-34*Math.cos(a)+3.8}">${v}</text>`}
   const ha=((h%12)+m/60)*Math.PI/6,ma=m*Math.PI/30;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Horloge"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#7E58C2" stroke-width="3.5"/><path d="${t}" stroke="#7E58C2" stroke-width="2" stroke-linecap="round"/><g font-family="Baloo 2,sans-serif" font-weight="800" font-size="11" fill="#1F2433" text-anchor="middle">${n}</g><path d="M50 50L${50+21*Math.sin(ha)} ${50-21*Math.cos(ha)}" stroke="#E04A6B" stroke-width="5.5" stroke-linecap="round"/><path d="M50 50L${50+34*Math.sin(ma)} ${50-34*Math.cos(ma)}" stroke="#2F4FB0" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#1F2433"/></svg>`}
+  return `<svg width="${size}" height="${size}" viewBox="-4 -4 108 108" role="img" aria-label="Horloge"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#7E58C2" stroke-width="3.5"/><path d="${t}" stroke="#7E58C2" stroke-width="2" stroke-linecap="round"/><g font-family="Baloo 2,sans-serif" font-weight="800" font-size="10.5" fill="#1F2433" text-anchor="middle">${n}</g><path d="M50 50L${50+17*Math.sin(ha)} ${50-17*Math.cos(ha)}" stroke="#E04A6B" stroke-width="7" stroke-linecap="round"/><path d="M50 50L${50+25.5*Math.sin(ma)} ${50-25.5*Math.cos(ma)}" stroke="#2F4FB0" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#1F2433"/>${o.sky==='soir'?'<g transform="translate(88,12)"><circle r="9" fill="#FFF3C4" stroke="#C9A24A"/><circle cx="4" cy="-3" r="8" fill="#fff"/></g>':o.sky?`<g transform="translate(88,12)"><circle r="7" fill="${o.sky==='am'?'#FFD23F':'#FFA94D'}"/>${[0,1,2,3,4,5,6,7].map(k=>`<line x1="${9*Math.cos(k*.785)}" y1="${9*Math.sin(k*.785)}" x2="${12*Math.cos(k*.785)}" y2="${12*Math.sin(k*.785)}" stroke="${o.sky==='am'?'#FFD23F':'#FFA94D'}" stroke-width="2"/>`).join('')}</g>`:''}</svg>`}
 function blocks(c,d,u){let s='',x=4;
   for(let i=0;i<c;i++){s+=`<rect x="${x}" y="6" width="56" height="56" rx="5" fill="#FFD1DB" stroke="#D63C5E" stroke-width="2"/>`;x+=62}
   x+=6;for(let i=0;i<d;i++){s+=`<rect x="${x}" y="6" width="12" height="56" rx="3" fill="#CDEFD6" stroke="#23913F" stroke-width="2"/>`;x+=17}
@@ -560,6 +569,113 @@ const THEMES_CE1=[
  ()=>{const g=pick(VOISINS);return choice('Quel pays est un voisin de la France ?',g,shuffle(LOIN).slice(0,2),'La France est entourée par la Belgique, le Luxembourg, l\'Allemagne, la Suisse, l\'Italie et l\'Espagne.')},
  ()=>{const g=pick(EUROPE);return choice('Lequel est un pays d\'Europe ?',g,shuffle(LOIN).slice(0,2),`${g[0].toUpperCase()+g.slice(1)} est en Europe, comme la France.`)}]},
 ];
+/* ===== L'heure pas à pas (CE1) ===== */
+const fmtT=t=>{t=((t%720)+720)%720;const h=Math.floor(t/60)||12,m=t%60;return m?`${h} h ${m}`:`${h} h`};
+const CLK_LEG=`<div class="clkleg"><span><i style="background:#E04A6B"></i>petite aiguille : les heures</span><span><i style="background:#2F4FB0"></i>grande aiguille : les minutes</span></div>`;
+const prenom=()=>(me&&me.first_name)?me.first_name:'Ilyes';
+const clockQ=(prompt,target,tip,o={})=>({kind:'clock',prompt,target,good:fmtT(target),tip,...o});
+const clockV=(h,m,o={})=>`<div class="clkbox">${clockSVG(h,m,170,o)}${CLK_LEG}</div>`;
+const nxt=h=>h%12+1;
+/* frise de la journée : 0 h à 24 h */
+function friseSVG(hl){const X=i=>22+i*25;let s='';
+  const row=(y,from,cols,lab)=>{let r=`<text x="${X(0)-4}" y="${y-22}" font-size="13" font-weight="800" fill="#1F2433">${lab}</text>`;
+    for(const [a,b,c] of cols)r+=`<rect x="${X(a)}" y="${y}" width="${X(b)-X(a)}" height="18" rx="3" fill="${c}"/>`;
+    for(let i=0;i<=12;i++){r+=`<line x1="${X(i)}" y1="${y-3}" x2="${X(i)}" y2="${y+21}" stroke="#1F2433" stroke-width="${i%6?1:2}"/><text x="${X(i)}" y="${y-6}" font-size="12.5" font-weight="800" text-anchor="middle" fill="#1F2433">${from+i}</text>`}return r};
+  s+=row(36,0,[[0,7,'#3B4B8F'],[7,12,'#FFD66B']],'Le matin');
+  s+=row(106,12,[[0,7,'#FFA94D'],[7,12,'#3B4B8F']],"L'après-midi et le soir");
+  for(let i=1;i<12;i++)s+=`<text x="${X(i)}" y="140" font-size="12" font-weight="800" text-anchor="middle" fill="#B5500F">${i}</text>`;
+  s+=`<text x="${X(0)}" y="140" font-size="10" font-weight="700" text-anchor="middle" fill="#B5500F">midi</text><text x="${X(12)}" y="140" font-size="9" font-weight="700" text-anchor="middle" fill="#3B4B8F">minuit</text><text x="${X(6)}" y="156" font-size="11" font-weight="700" text-anchor="middle" fill="#B5500F">en orange : le nombre sur l'horloge (on enlève 12)</text>`;
+  s+=`<text x="${X(9.5)}" y="49" font-size="11" font-weight="800" text-anchor="middle" fill="#6B4A00">matin</text><text x="${X(3.5)}" y="49" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">nuit</text><text x="${X(3.5)}" y="119" font-size="11" font-weight="800" text-anchor="middle" fill="#7A3300">après-midi</text><text x="${X(9.5)}" y="119" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">soir</text>`;
+  if(hl!=null){const pm=hl>=12,i=pm?hl-12:hl,y=pm?106:36;s+=`<circle cx="${X(i)}" cy="${y-10}" r="11" fill="none" stroke="#D7263D" stroke-width="3"/>`+(pm&&i>0&&i<12?`<circle cx="${X(i)}" cy="136" r="9" fill="none" stroke="#D7263D" stroke-width="2.5"/>`:'')}
+  return `<svg class="frise" viewBox="0 0 344 162" role="img" aria-label="Frise de la journée : le matin de 0 h à 12 h, l'après-midi et le soir de 12 h à 24 h" font-family="Nunito,Arial,sans-serif">${s}</svg>`}
+/* horloge à manipuler */
+const CLK={};
+function clockQHTML(pre){let t='',n='';for(let k=0;k<12;k++){const a=k*Math.PI/6;t+=`M${50+42*Math.sin(a)} ${50-42*Math.cos(a)}L${50+46*Math.sin(a)} ${50-46*Math.cos(a)}`;n+=`<text x="${50+34*Math.sin(a)}" y="${50-34*Math.cos(a)+3.8}">${k||12}</text>`}
+  for(let k=0;k<60;k++)if(k%5)t+=`M${50+44.5*Math.sin(k*Math.PI/30)} ${50-44.5*Math.cos(k*Math.PI/30)}L${50+46*Math.sin(k*Math.PI/30)} ${50-46*Math.cos(k*Math.PI/30)}`;
+  return `<div class="clkw"><svg id="${pre}clk" class="clki" viewBox="0 0 100 100" role="img" aria-label="Horloge à régler : fais tourner les aiguilles avec le doigt, ou utilise les boutons"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#7E58C2" stroke-width="3.5"/><path d="${t}" stroke="#7E58C2" stroke-width="1.6" stroke-linecap="round"/><g font-family="Baloo 2,sans-serif" font-weight="800" font-size="10.5" fill="#1F2433" text-anchor="middle">${n}</g><line id="${pre}hh" x1="50" y1="50" x2="50" y2="32" stroke="#E04A6B" stroke-width="7" stroke-linecap="round"/><line id="${pre}mh" x1="50" y1="50" x2="50" y2="20" stroke="#2F4FB0" stroke-width="3.5" stroke-linecap="round"/><circle id="${pre}mk" cx="50" cy="23" r="4" fill="#2F4FB0" opacity=".3"/><circle id="${pre}hk" cx="50" cy="30" r="5.5" fill="#E04A6B" opacity=".35"/><circle cx="50" cy="50" r="3.5" fill="#1F2433"/></svg>
+  ${CLK_LEG}<div class="clkbtn"><button type="button" data-d="-60">− 1 h</button><button type="button" data-d="-30">− 30 min</button><button type="button" data-d="30">+ 30 min</button><button type="button" data-d="60">+ 1 h</button></div><small class="bxh">Fais tourner les aiguilles avec le doigt, ou utilise les boutons.</small></div>`}
+function clockDraw(pre){const t=((CLK[pre].t%720)+720)%720,ha=t/2*Math.PI/180,ma=(t%60)*6*Math.PI/180;const g=id=>document.getElementById(pre+id);
+  const hx=50+17*Math.sin(ha),hy=50-17*Math.cos(ha),mx=50+25.5*Math.sin(ma),my=50-25.5*Math.cos(ma);
+  g('hh').setAttribute('x2',hx);g('hh').setAttribute('y2',hy);g('hk').setAttribute('cx',hx);g('hk').setAttribute('cy',hy);
+  g('mh').setAttribute('x2',mx);g('mh').setAttribute('y2',my);g('mk').setAttribute('cx',mx);g('mk').setAttribute('cy',my)}
+function clockWire(pre,step=30){CLK[pre]={t:0,lock:false};const svg=document.getElementById(pre+'clk');clockDraw(pre);
+  const snap=()=>{const c=CLK[pre];c.t=Math.round(c.t/step)*step;clockDraw(pre)};
+  const ang=e=>{const r=svg.getBoundingClientRect();const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return (Math.atan2(x,-y)*180/Math.PI+360)%360};
+  let drag=null;
+  svg.addEventListener('pointerdown',e=>{const c=CLK[pre];if(c.lock)return;e.preventDefault();const a=ang(e),t=((c.t%720)+720)%720;const d=(x,y)=>{const v=Math.abs(x-y)%360;return Math.min(v,360-v)};
+    const r=svg.getBoundingClientRect(),rr=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/(r.width/2);const dm=d(a,(t%60)*6),dh=d(a,t/2);drag=(dm<25&&dh<25)?(rr<0.55?'h':'m'):(dm<=dh?'m':'h');svg.setPointerCapture(e.pointerId);move(e)});
+  const move=e=>{if(!drag)return;const c=CLK[pre],a=ang(e);
+    if(drag==='m'){const cur=((c.t%60)+60)%60,nm=a/6;let dd=nm-cur;if(dd>30)dd-=60;if(dd<-30)dd+=60;c.t+=dd}
+    else{const t=((c.t%720)+720)%720;c.t=(Math.round(a/30)%12)*60+(t%60)}
+    clockDraw(pre)};
+  svg.addEventListener('pointermove',move);
+  const up=()=>{if(drag){drag=null;snap()}};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  for(const b of svg.parentElement.querySelectorAll('.clkbtn button'))b.onclick=()=>{const c=CLK[pre];if(c.lock)return;c.t+=+b.dataset.d;clockDraw(pre)}}
+const clockT=pre=>((Math.round(CLK[pre].t)%720)+720)%720;
+const clockCmp=(t,target)=>`<div class="clkcmp"><div>${clockSVG(Math.floor(t/60),t%60,104)}<small>Ton horloge</small></div><div>${clockSVG(Math.floor(target/60),target%60,104)}<small>La bonne horloge</small></div></div>`;
+
+/* les situations de la journée */
+const SIT_PILE=[['se réveille',7,'am'],['part à l\'école',8,'am'],['mange à la cantine',12,'pm'],['prend son bain',6,'soir'],['se couche',8,'soir']];
+const SIT_DEMI=[['commence l\'école',8,'am','L\'école commence'],['va à la piscine',9,'am'],['mange à la cantine',11,'am'],['lit une histoire',7,'pm']];
+const SIT_PM=[['goûte',16],['rentre de l\'école',17],['va au parc',15],['fait ses devoirs',18],['dîne',19]];
+
+const HEURE_STEPS=[
+ {id:'heure1',g:'maths',name:"L'heure pile",ex:'3 h, 7 h, 11 h',c:'#7E58C2',ic:'1',gen:[
+  ()=>{const h=R(1,12);return choice('Quelle heure est-il ?',`${h} h`,[`${nxt(h)} h`,`${h===1?12:h-1} h`,`${h} h 30`],`La petite aiguille rouge montre le ${h} : c'est ${h} h. La grande aiguille bleue est sur le 12 : c'est l'heure pile.`,{vis:clockV(h,0)})},
+  ()=>{const h=R(1,12);return clockQ(`Place les aiguilles pour qu'il soit <b>${h} h</b>.`,h*60,`Pour ${h} h pile, la grande aiguille bleue va sur le 12 et la petite aiguille rouge sur le ${h}.`)},
+  ()=>{const h=R(1,12);return num(`La petite aiguille est sur le ${h} et la grande sur le 12. Quelle heure est-il ?`,h,`La petite aiguille montre l'heure : ${h}. La grande sur le 12, c'est l'heure pile : ${h} h.`,{suffix:' h'})},
+  ()=>{const h=pick([1,2,4,5,7,8,9,10,11]);return choice(`À ${h} h pile, sur quel nombre est la grande aiguille ?`,'12',['6',`${h}`],`À l'heure pile, la grande aiguille bleue est toujours sur le 12. C'est la petite aiguille qui montre le ${h}.`)},
+  ()=>{const [v,h,p]=pick(SIT_PILE);const N=prenom();return choice(`${N} ${v}. Regarde l'horloge : quelle heure est-il ?`,`${h} h`,[`${nxt(h)} h`,`12 h`===`${h} h`?'6 h':'12 h',`${h} h 30`].filter((x,i,a)=>x!==`${h} h`&&a.indexOf(x)===i),`La petite aiguille est sur le ${h}, la grande sur le 12 : il est ${h} h ${p==='am'?'du matin':h===12?'(midi)':'du soir'}.`,{vis:clockV(h,0,{sky:p})})}]},
+ {id:'heure2',g:'maths',name:'Et demie',ex:'4 h 30, 9 h 30',c:'#2F6FDB',ic:'2',gen:[
+  ()=>{const h=R(1,12);return choice('Quelle heure est-il ?',`${h} h 30`,[`${h} h 6`,`${nxt(h)} h 30`,`${h} h`],`La grande aiguille bleue est sur le 6 : elle a fait la moitié du tour, c'est « et demie », 30 minutes. La petite aiguille est entre le ${h} et le ${nxt(h)} : on lit le premier nombre, ${h}. Il est ${h} h 30.`,{vis:clockV(h,30)})},
+  ()=>{const h=R(1,12);return clockQ(`Place les aiguilles pour qu'il soit <b>${h} h 30</b>.`,h*60+30,`Pour ${h} h 30, la grande aiguille va sur le 6 (une demi-heure). La petite aiguille est alors entre le ${h} et le ${nxt(h)}.`)},
+  ()=>{const h=R(1,12),m=pick([0,30]);return choice('Quelle heure est-il ?',fmtT(h*60+m),m?[`${h} h`,`${nxt(h)} h 30`,`${h} h 6`]:[`${h} h 30`,`${nxt(h)} h`,`${h===1?12:h-1} h`],m?`Grande aiguille sur le 6 : et demie. La petite est après le ${h} : ${h} h 30.`:`Grande aiguille sur le 12 : heure pile. La petite est sur le ${h} : ${h} h.`,{vis:clockV(h,m)})},
+  ()=>{const h=R(1,11);return pick([choice(`Quand il est ${h} h 30, sur quel nombre est la grande aiguille ?`,'6',['12','3'],`30 minutes, c'est la moitié du tour : la grande aiguille est sur le 6.`),choice(`Quand il est ${h} h 30, où est la petite aiguille ?`,`entre le ${h} et le ${h+1}`,[`sur le ${h}`,h===6?'sur le 12':'sur le 6'],`En une demi-heure, la petite aiguille avance de la moitié du chemin : elle est entre le ${h} et le ${h+1}.`)])},
+  ()=>{const s=pick(SIT_DEMI),N=prenom();return clockQ(`${s[3]?s[3]:N+' '+s[0]} à <b>${s[1]} h 30</b>${s[2]==='pm'?' du soir':''}. Place les aiguilles.`,s[1]*60+30,`${s[1]} h 30 : la grande aiguille sur le 6, la petite entre le ${s[1]} et le ${nxt(s[1])}.`)}]},
+ {id:'heure3',g:'maths',name:'Matin ou après-midi',ex:'4 h de l\'après-midi = 16 h',c:'#E8833A',ic:'3',gen:[
+  ()=>{const h=R(1,11);return choice(`${h} h de l'après-midi, c'est quelle heure ?`,`${h+12} h`,[`${h} h`,`${h+10} h`],`Après midi, on continue à compter : on ajoute 12. ${h} + 12 = ${h+12}, donc ${h+12} h. Regarde la frise : sous le ${h+12}, il y a le ${h}.`,{vis:friseSVG(h+12)})},
+  ()=>{const H=R(13,23);return num(`Il est ${H} h. Sur l'horloge, la petite aiguille montre quel nombre ?`,H-12,`L'horloge n'a que 12 nombres. J'enlève 12 : ${H} − 12 = ${H-12}. Sur la frise, sous le ${H}, on lit ${H-12}.`,{vis:friseSVG(H)})},
+  ()=>{const H=pick([8,9,10,11,13,14,15,16,17]);return choice(`À ${H} h, c'est…`,H<12?'le matin':"l'après-midi",[H<12?"l'après-midi":'le matin','la nuit'],H<12?`${H} est plus petit que 12 (midi) : c'est le matin.`:`${H} est plus grand que 12 (midi) : c'est l'après-midi.`)},
+  ()=>{const [v,H]=pick(SIT_PM),N=prenom();return clockQ(`${N} ${v} à <b>${H} h</b>. Place les aiguilles sur l'horloge.`,(H-12)*60,`${H} h, c'est ${H-12} h de l'après-midi (${H} − 12 = ${H-12}). La petite aiguille va sur le ${H-12}, la grande sur le 12.`)},
+  ()=>{const [v,H]=pick(SIT_PM),N=prenom();return choice(`L'après-midi, ${N} ${v}. Regarde l'horloge : quelle heure est-il ?`,`${H} h`,[`${H-12} h du matin`,`${H-2} h`],`La petite aiguille est sur le ${H-12} et c'est l'après-midi : ${H-12} + 12 = ${H}, donc ${H} h.`,{vis:clockV(H-12,0,{sky:'pm'})})}]},
+ {id:'heure4',g:'maths',name:'Les durées',ex:'1 h = 60 min',c:'#1F8A70',ic:'4',gen:[
+  ()=>pick([num('1 heure = ? minutes',60,'La grande aiguille fait un tour complet en 1 heure : 60 minutes.',{suffix:' min'}),num('1 demi-heure = ? minutes',30,'Une demi-heure, c\'est la moitié d\'une heure : 30 minutes.',{suffix:' min'})]),
+  ()=>{const h=R(8,17);return choice(`Le film commence à ${h} h et dure 1 heure. Il finit à quelle heure ?`,`${h+1} h`,[`${h} h 30`,`${h+2} h`],`${h} h + 1 heure = ${h+1} h.`)},
+  ()=>{const h=R(8,11);return choice(`La récréation commence à ${h} h et dure une demi-heure. Elle finit à…`,`${h} h 30`,[`${h+1} h`,`${h+1} h 30`],`Une demi-heure = 30 minutes. ${h} h + 30 minutes = ${h} h 30.`,{vis:`<div class="clkcmp"><div>${clockSVG(h,0,110)}<small>début</small></div><div>${clockSVG(h,30,110)}<small>fin</small></div></div>`})},
+  ()=>{const h=R(1,11),m=pick([0,30]);return pick([choice(`De ${fmtT(h*60+m)} à ${fmtT((h+1)*60+m)}, combien de temps passe-t-il ?`,'1 heure',['30 minutes','2 heures'],`La grande aiguille fait un tour complet : 1 heure.`),choice(`De ${fmtT(h*60+m)} à ${fmtT(h*60+m+30)}, combien de temps passe-t-il ?`,'30 minutes',['1 heure','3 minutes'],`La grande aiguille fait un demi-tour : 30 minutes, une demi-heure.`)])},
+  ()=>{const h=R(1,11);return clockQ(`Il est ${h} h. Place les aiguilles <b>1 heure plus tard</b>.`,(h+1)*60,`1 heure plus tard, la grande aiguille a fait un tour complet et revient sur le 12. La petite avance d'un nombre : ${h+1} h.`)}]}
+];
+const findT=id=>THEMES.find(t=>t.id===id)||HEURE_STEPS.find(t=>t.id===id);
+const HEURE_ON=()=>THEMES.some(t=>t.id==='heure')&&THEMES===GRADE_THEMES.CE1;
+const stepOpen=k=>k===0||(store.best[HEURE_STEPS[k-1].id]??0)>=8||(store.best[HEURE_STEPS[k].id]??0)>0;
+function renderHeure(){stopLecon();const N=prenom();
+  const cards=HEURE_STEPS.map((t,k)=>{const op=stepOpen(k),b=store.best[t.id];return `<button class="hstep${op?'':' lock'}" data-s="${t.id}" ${op?'':'disabled'} style="--c:${t.c}"><span class="hn">${k+1}</span><span class="ht"><b>${t.name}</b><small>${op?t.ex:'Fais au moins 8 sur 10 à l\'étape '+k+' pour l\'ouvrir.'}</small></span><span class="hs">${b!=null?starStr(starsFor(b,10)):op?'À toi !':'🔒'}</span></button>`}).join('');
+  const bm=store.best.heure;
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(28px,6vw,40px);text-align:center">L'heure, pas à pas</h1>
+   <div class="ptalk"><svg viewBox="0 0 240 200" width="90" aria-hidden="true"><use href="#doveDef"/></svg><div class="bubble">On apprend l'heure étape par étape, ${esc(N)} ! Fais au moins 8 sur 10 pour ouvrir l'étape suivante.</div></div>
+   <button class="valid" id="hLecon" style="background:#F5B82E;color:#1F2433">La leçon de Plume</button>
+   <div class="hsteps">${cards}<button class="hstep" data-s="heure" style="--c:#7E58C2"><span class="hn">★</span><span class="ht"><b>Tout mélangé</b><small>Toutes les étapes en même temps</small></span><span class="hs">${bm!=null?starStr(starsFor(bm,10)):''}</span></button></div>
+   <button class="btn2" id="hHome">Accueil</button>`;
+  for(const b of document.querySelectorAll('.hstep'))b.onclick=()=>openTheme(b.dataset.s);
+  $('hLecon').onclick=()=>renderLecon(0);$('hHome').onclick=renderHome;show('voyage');window.scrollTo(0,0)}
+/* la leçon de Plume, en 3 écrans */
+let leconTok=0;const stopLecon=()=>{leconTok++};
+function renderLecon(k){stopLecon();const tok=leconTok;
+  const P=[
+   {t:'Les deux aiguilles',b:`<div class="clkbox">${clockSVG(3,0,190)}${CLK_LEG}</div><p>La <b style="color:#E04A6B">petite aiguille</b>, courte et épaisse, montre les <b>heures</b>.</p><p>La <b style="color:#2F4FB0">grande aiguille</b>, longue et fine, montre les <b>minutes</b>.</p><p>Ici, la petite aiguille est sur le 3 et la grande sur le 12 : il est <b>3 h</b>.</p>`},
+   {t:'Heure pile et demie',b:`<div class="clkbox" id="lClk"></div><div class="lread" id="lRead">7 h</div><p>Regarde : en <b>1 heure</b>, la grande aiguille fait <b>tout le tour</b> du cadran.</p><p>Grande aiguille sur le <b>12</b> : c'est l'heure <b>pile</b> (7 h).<br>Sur le <b>6</b> : elle a fait la moitié du tour, c'est <b>et demie</b> (7 h 30).</p><p>Pendant ce temps, la petite aiguille avance doucement du 7 vers le 8.</p>`},
+   {t:'Le matin et l\'après-midi',b:`${friseSVG(16)}<p>La journée dure <b>24 heures</b>, mais l'horloge n'a que 12 nombres : la petite aiguille fait <b>deux tours</b> par jour.</p><p>Après <b>midi</b> (12 h), on continue à compter : 1 h de l'après-midi, c'est <b>13 h</b>, 4 h de l'après-midi, c'est <b>16 h</b>.</p><p>L'astuce : l'après-midi, <b>on ajoute 12</b>. 4 + 12 = 16.</p>`}];
+  const p=P[k];
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(26px,6vw,36px);text-align:center">La leçon de Plume</h1><div class="ldots">${P.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div>
+   <div class="vcard lecon" style="--vc:#7E58C2"><h2>${k+1}. ${p.t}</h2>${p.b}</div>
+   <div class="row">${k?'<button class="btn2" id="lPrev">Précédent</button>':''}<button class="valid" id="lNext" style="background:#7E58C2">${k<P.length-1?'Suivant':'J\'ai compris, je m\'entraîne !'}</button></div><button class="btn2" id="lBack">Retour au parcours</button>`;
+  if($('lPrev'))$('lPrev').onclick=()=>renderLecon(k-1);$('lNext').onclick=()=>k<P.length-1?renderLecon(k+1):renderHeure();$('lBack').onclick=renderHeure;show('voyage');window.scrollTo(0,0);
+  if(k===1){let t0=null;const box=$('lClk'),rd=$('lRead');const key=[[0,0],[1500,0],[5500,30],[7500,30],[11500,60],[14000,60]];
+    const f=ts=>{if(tok!==leconTok||!document.body.contains(box))return;if(t0==null)t0=ts;const e=(ts-t0)%14000;let m=0;for(let i=1;i<key.length;i++)if(e<=key[i][0]){const [ta,ma]=key[i-1],[tb,mb]=key[i];m=ma+(mb-ma)*(e-ta)/(tb-ta);break}
+      const mi=Math.round(m);box.innerHTML=(mi<60?clockSVG(7,mi,190):clockSVG(8,0,190))+CLK_LEG;rd.textContent=mi===0?'7 h':mi===30?'7 h 30':mi===60?'8 h':'…';requestAnimationFrame(f)};requestAnimationFrame(f)}}
+
+{const t=THEMES_CE1.find(x=>x.id==='heure');t.ex='Parcours en 4 étapes';t.gen=[...t.gen,...HEURE_STEPS.flatMap(x=>x.gen)]}
+
 const ETRE=['suis','es','est','sommes','êtes','sont'],AVOIR=['ai','as','a','avons','avez','ont'];
 const EA_PH=[['Je ……… un garçon.','suis','être'],['Tu ……… une fille.','es','être'],['Il ……… grand.','est','être'],['Nous ……… des élèves.','sommes','être'],['Vous ……… contents.','êtes','être'],['Ils ……… dans la cour.','sont','être'],['J\'……… une poupée.','ai','avoir'],['Tu ……… un ballon.','as','avoir'],['Elle ……… un avion.','a','avoir'],['Nous ……… une auto.','avons','avoir'],['Vous ……… un bébé.','avez','avoir'],['Ils ……… des moustaches.','ont','avoir']];
 const EN_PICS=[['🐶','dog','un chien','dog'],['🐱','cat','un chat','cat'],['🐰','rabbit','un lapin','rab-bit'],['🐦','bird','un oiseau','beurd'],['🐟','fish','un poisson','fich'],['🐴','horse','un cheval','horss'],['🐮','cow','une vache','ca-ou'],['🐷','pig','un cochon','pig'],['🐭','mouse','une souris','ma-ouss'],['🦁','lion','un lion','laï-eun'],['🍎','apple','une pomme','a-peul'],['🍌','banana','une banane','be-na-na'],['🍊','orange','une orange','o-rinj'],['🍓','strawberry','une fraise','stro-bè-ri'],['🍰','cake','un gâteau','kéïk'],['🥛','milk','du lait','milk'],['🍞','bread','du pain','brèd'],['🏠','house','une maison','ha-ouss'],['📖','book','un livre','bouk'],['✏️','pencil','un crayon','pèn-seul'],['⚽','ball','un ballon','bol'],['🚗','car','une voiture','car'],['🚲','bike','un vélo','baïk'],['☀️','sun','le soleil','seun'],['🌳','tree','un arbre','tri'],['🎒','school bag','un cartable','skoul bag']];
@@ -1390,19 +1506,19 @@ function applyGrade(){const g=(me&&me.grade)||'CE1';THEMES=GRADE_THEMES[g]||THEM
 const REV_N=24;
 let redoCtx=null;
 /* erreurs du jour à refaire, par thème */
-function getPend(id){const p=(store.pend||{})[id];if(!p||p.d!==today()||!p.qs||!p.qs.length)return null;const qs=p.qs.map(x=>({t:THEMES.find(t=>t.id===x.tid),q:x.q})).filter(x=>x.t);return qs.length?{...p,list:qs}:null}
+function getPend(id){const p=(store.pend||{})[id];if(!p||p.d!==today()||!p.qs||!p.qs.length)return null;const qs=p.qs.map(x=>({t:findT(x.tid),q:x.q})).filter(x=>x.t);return qs.length?{...p,list:qs}:null}
 function setPend(id,total,sc,list){store.pend=store.pend||{};for(const k of Object.keys(store.pend))if(store.pend[k].d!==today())delete store.pend[k];
   if(!list.length){delete store.pend[id];return}store.pend[id]={d:today(),at:Date.now(),total,score:sc,qs:list.map(m=>({tid:m.t.id,q:m.q}))}}
 function startRedo(origin,total,sc,list){redoCtx={origin,total,score:sc,counts:origin!=='defi'&&origin!=='voyage'};lastMode=origin;mode='erreurs';Q=list.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()}
 /* thème commencé et pas terminé : on le garde pour la journée */
-const themeOf=tid=>tid==='voyage'?VOY_T:THEMES.find(t=>t.id===tid);
+const themeOf=tid=>tid==='voyage'?VOY_T:findT(tid);
 function saveProg(nextI){if(mode==='erreurs')return;store.prog=store.prog||{};for(const k of Object.keys(store.prog))if(store.prog[k].d!==today())delete store.prog[k];
   store.prog[mode]={d:today(),at:Date.now(),qi:nextI,score,qs:Q.map(x=>({tid:x.t.id,q:x.q})),miss:miss.map(m=>({p:m.p,given:m.given,good:m.good,q:m.q,tid:m.t.id})),t0};save()}
 function getProg(id){const p=(store.prog||{})[id];if(!p||p.d!==today()||!p.qs||!p.qi)return null;const qs=p.qs.map(x=>({t:themeOf(x.tid),q:x.q}));if(qs.some(x=>!x.t))return null;return {...p,list:qs}}
 function clearProg(id){if(store.prog&&store.prog[id])delete store.prog[id]}
 function resume(id,p){mode=id;Q=p.list;qi=p.qi;score=p.score;miss=(p.miss||[]).map(m=>({...m,t:themeOf(m.tid)}));t0=p.t0||Date.now();if(qi>=Q.length){finish();return}show('quiz');renderQ()}
 function openTheme(id){const pr=getProg(id),p=getPend(id);if(!pr&&!p){start(id);return}
-  const back=id==='voyage'?renderVoyage:renderHome;
+  const back=id==='voyage'?renderVoyage:(/^heure/.test(id)&&HEURE_ON())?renderHeure:renderHome;
   if(pr){$('endCard').innerHTML=`<h2 style="font-size:30px">${esc(modeName(id))}</h2><div style="font-size:20px;font-weight:800">Tu avais commencé : tu en es à la question ${Math.min(pr.qi+1,pr.list.length)} / ${pr.list.length}.</div><div style="font-weight:800;color:var(--soft)">Que veux-tu faire ?</div>
    <div class="row"><button class="valid" id="progGo" style="background:${modeColor(id)}">Reprendre où j'en étais</button><button class="valid" id="progNew" style="background:#7E58C2">${id==='defi'||id==='voyage'?'Recommencer depuis le début':'Recommencer le thème'}</button><button class="btn2" id="home2">Retour</button></div>`;
    $('progGo').onclick=()=>resume(id,pr);$('progNew').onclick=()=>start(id);$('home2').onclick=back;show('end');return}
@@ -1415,7 +1531,7 @@ function start(id){
   if(id==='defi')Q=buildDefi();
   else if(id==='revision'){const ts=shuffle(THEMES);const list=[...ts,...shuffle(THEMES)].slice(0,REV_N);Q=shuffle(list.map(t=>({t,q:pick(t.gen)()})))}
   else if(id==='voyage')Q=buildVoyage();
-  else{const t=THEMES.find(x=>x.id===id);const gens=t.gen;Q=Array.from({length:10},(_,i)=>({t,q:gens[i%gens.length]()}));Q=shuffle(Q)}
+  else{const t=findT(id);const gens=t.gen;Q=Array.from({length:10},(_,i)=>({t,q:gens[i%gens.length]()}));Q=shuffle(Q)}
   qi=0;score=0;miss=[];t0=Date.now();clearProg(id);save();show('quiz');renderQ()}
 /* réponse en cases, remplie de droite à gauche (unités d'abord), pour les calculs du CP au CM1 */
 const BOX_GR=['CP','CE1','CE2','CM1'],BOX_LAB=['u','d','c','m','dm','cm','M'];
@@ -1442,6 +1558,7 @@ function renderQ(){
   if(q.kind==='text')ans=`<div class="ans"><input id="in0" class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse"></div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='multi')ans=`<div class="ans"><input id="in0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Première réponse"> ${q.labels[0]} <input id="in1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Deuxième réponse"> ${q.labels[1]}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='posee')ans=`<div class="vis">${poseeHTML(q,'p')}</div><button class="valid" id="valid">Valider</button>`;
+  if(q.kind==='clock')ans=`<div class="vis">${clockQHTML('c')}</div><button class="valid" id="valid">Valider</button>`;
   if(q.kind==='choice')ans=`<div class="choices${q.imgs?' imgch':''}">${q.opts.map((o,i)=>`<button class="ch" data-i="${i}">${o}</button>`).join('')}</div>`;
   $('qcard').innerHTML=`<span class="tag">${t.name}</span>${q.vis?`<div class="vis">${q.vis}</div>`:''}<div class="prompt">${q.prompt}</div>${ans}<div id="fbBox" style="width:100%;display:contents"></div>`;
   const i0=$('in0');if(i0)setTimeout(()=>i0.focus(),50);
@@ -1450,6 +1567,7 @@ function renderQ(){
   for(const inp of document.querySelectorAll('.ans input'))inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();answered?next():check()}};
   if(q.kind==='posee')poseeWire(q,'p',()=>answered?next():check());
   if(cur.box)boxWire('in',cur.box,()=>answered?next():check());
+  if(q.kind==='clock')clockWire('c',q.step||30);
 }
 function check(choiceIdx){
   if(answered)return;const {q}=cur;let ok=false,given='',goodTxt='',accentNote='';
@@ -1457,6 +1575,7 @@ function check(choiceIdx){
   if(q.kind==='multi'){const a=$('in0').value.trim(),b=$('in1').value.trim();if(a===''||b===''){($('in0').value?$('in1'):$('in0')).focus();return}given=`${a} ${q.labels[0]} ${b} ${q.labels[1]}`.trim();ok=numOk(a,q.answer[0])&&numOk(b,q.answer[1]);goodTxt=`${fmtN(q.answer[0])} ${q.labels[0]} ${fmtN(q.answer[1])} ${q.labels[1]}`.trim()}
   if(q.kind==='text'){const v=norm($('in0').value);if(!v){$('in0').focus();return}given=v;const g=norm(q.answer);ok=v===g;if(!ok&&noAcc(v)===noAcc(g)){ok=true;accentNote=` Attention à l'accent : on écrit « ${q.answer} ».`}goodTxt=q.answer}
   let carryNote='';
+  if(q.kind==='clock'){const t=clockT('c');CLK.c.lock=true;ok=t===q.target%720;given=fmtT(t);goodTxt=q.good;if(!ok)cur.cmp=clockCmp(t,q.target%720)}
   if(q.kind==='posee'){const raw=poseeRead(q,'p').trim();if(!raw){document.getElementById('pr0').focus();return}const gr=poseeGrade(q,'p');given=gr.raw.replace(/ /g,'_');ok=gr.resOk;goodTxt=fmtN(q.answer);if(ok&&!gr.carriesOk&&q.op!=='−')carryNote=' Le résultat est juste ! Mais pense à écrire tes retenues dans les cases roses, comme sur ton cahier.';for(const x of document.querySelectorAll('.pz input'))x.readOnly=true}
   if(q.kind==='choice'){ok=choiceIdx===q.answer;given=q.optTxt?q.optTxt[choiceIdx]:q.opts[choiceIdx];goodTxt=q.good;
     for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;b.disabled=true;if(ok&&i===q.answer)b.classList.add('ok');else if(i===choiceIdx)b.classList.add('ko')}}
@@ -1468,16 +1587,18 @@ function check(choiceIdx){
   if(ok){fb.innerHTML=`<b>${pick(['Bravo !','Super !','Génial !','Exactement !','Très bien !'])}</b>${accentNote||carryNote?`<span class="tip">${accentNote}${carryNote}</span>`:''}`;$('qcard').append(fb);addNext();return}
   fb.innerHTML=`<b>Pas tout à fait…</b>Tu as répondu <em>${esc(given)}</em>.`;
   const ex=document.createElement('div');ex.className='expl';
-  ex.innerHTML=`<svg width="64" viewBox="0 0 240 200" aria-hidden="true"><use href="#doveDef"/></svg><div><b>Plume t'explique</b><p>${q.tip}</p><p class="goodline">La bonne réponse est <strong>${goodTxt}</strong>.</p></div>`;
+  ex.innerHTML=`<svg width="64" viewBox="0 0 240 200" aria-hidden="true"><use href="#doveDef"/></svg><div><b>Plume t'explique</b><p>${q.tip}</p>${q.kind==='clock'&&cur.cmp?cur.cmp:''}<p class="goodline">La bonne réponse est <strong>${goodTxt}</strong>.</p></div>`;
   const fix=document.createElement('div');fix.className='fix';
   if(q.kind==='choice'){fix.innerHTML='<span><b>À toi de corriger :</b> touche la bonne réponse.</span>';
     for(const b of document.querySelectorAll('.ch')){const i=+b.dataset.i;if(i!==choiceIdx){b.disabled=false;b.onclick=()=>{if(i===q.answer){b.classList.add('ok');for(const x of document.querySelectorAll('.ch'))x.disabled=true;fixed()}else{b.classList.add('ko');b.disabled=true;$('fixMsg').textContent='Relis l\'explication de Plume et essaie encore.'}}}}}
+  else if(q.kind==='clock'){fix.innerHTML=`<span><b>À toi de corriger :</b> place les aiguilles comme sur la bonne horloge de Plume.</span><div class="vis" style="margin-top:8px">${clockQHTML('f')}</div><button class="valid" id="fixBtn">Je corrige</button>`}
   else if(q.kind==='posee'){fix.innerHTML=`<span><b>À toi de corriger :</b> refais l'opération, chiffre par chiffre, avec les retenues.</span><div class="vis" style="margin-top:8px">${poseeHTML(q,'f')}</div><button class="valid" id="fixBtn">Je corrige</button>`}
   else{const inputs=cur.box&&q.kind==='num'?boxHTML('fx',cur.box,'Correction')+(q.suffix?q.suffix:''):q.kind==='multi'?`<input id="fx0" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la première réponse"> ${q.labels[0]} <input id="fx1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Corrige la deuxième réponse"> ${q.labels[1]}`:`<input id="fx0" class="${q.kind==='text'?'txt':''}" ${q.kind==='text'?'autocapitalize="off" spellcheck="false"':(q.neg?'inputmode="text"':q.dec?'inputmode="decimal"':'inputmode="numeric"')} autocomplete="off" aria-label="Écris la bonne réponse">${q.suffix?q.suffix:''}`;
     fix.innerHTML=`<span><b>À toi de corriger :</b> écris la bonne réponse.</span><div class="ans" style="margin-top:8px">${inputs}</div><button class="valid" id="fixBtn">Je corrige</button>`}
   const msg=document.createElement('div');msg.className='msg';msg.id='fixMsg';
   $('qcard').append(fb,ex,fix,msg);
-  if(q.kind==='posee'){const go=()=>{if(!poseeRead(q,'f').trim()){document.getElementById('fr0').focus();return}for(const x of fix.querySelectorAll('input'))x.classList.remove('okc','koc');const gr=poseeGrade(q,'f');if(gr.resOk){for(const i of fix.querySelectorAll('input'))i.readOnly=true;$('fixBtn').remove();fixed()}else{$('fixMsg').textContent='Pas encore : regarde les cases rouges. Reprends colonne par colonne en suivant l\'explication de Plume.'}};$('fixBtn').onclick=go;poseeWire(q,'f',()=>$('fixBtn')?go():next())}
+  if(q.kind==='clock'){clockWire('f',q.step||30);const go=()=>{if(clockT('f')===q.target%720){CLK.f.lock=true;$('fixBtn').remove();fixed()}else $('fixMsg').textContent='Pas encore : regarde où sont les aiguilles sur la bonne horloge de Plume.'};$('fixBtn').onclick=go}
+  else if(q.kind==='posee'){const go=()=>{if(!poseeRead(q,'f').trim()){document.getElementById('fr0').focus();return}for(const x of fix.querySelectorAll('input'))x.classList.remove('okc','koc');const gr=poseeGrade(q,'f');if(gr.resOk){for(const i of fix.querySelectorAll('input'))i.readOnly=true;$('fixBtn').remove();fixed()}else{$('fixMsg').textContent='Pas encore : regarde les cases rouges. Reprends colonne par colonne en suivant l\'explication de Plume.'}};$('fixBtn').onclick=go;poseeWire(q,'f',()=>$('fixBtn')?go():next())}
   else if(q.kind!=='choice'){const go=()=>{let good=false;
       if(q.kind==='num')good=numOk(numVal('fx'),q.answer);
       if(q.kind==='multi')good=numOk($('fx0').value.replace(/\s/g,''),q.answer[0])&&numOk($('fx1').value.replace(/\s/g,''),q.answer[1]);
@@ -1490,8 +1611,8 @@ function fixed(){$('fixMsg').textContent='';const ok=document.createElement('div
 function addNext(){const nb=document.createElement('button');nb.className='next';nb.id='nextBtn';nb.textContent=qi+1<Q.length?'Question suivante →':'Voir mon score';nb.onclick=next;$('qcard').append(nb);nb.focus()}
 function next(){if(!$('nextBtn'))return;qi++;if(qi<Q.length)renderQ();else finish()}
 let lastMode=null;
-function modeName(m){return m==='erreurs'?'Je refais mes erreurs':m==='defi'?'Défi du jour':m==='revision'?'Grande révision':m==='voyage'?'Voyage du jour':THEMES.find(t=>t.id===m).name}
-function modeColor(m){return m==='erreurs'?'#7E58C2':m==='defi'?'#2F6FDB':m==='revision'?'#E04A6B':m==='voyage'?'#1F8A70':THEMES.find(t=>t.id===m).c}
+function modeName(m){return m==='erreurs'?'Je refais mes erreurs':m==='defi'?'Défi du jour':m==='revision'?'Grande révision':m==='voyage'?'Voyage du jour':findT(m).name}
+function modeColor(m){return m==='erreurs'?'#7E58C2':m==='defi'?'#2F6FDB':m==='revision'?'#E04A6B':m==='voyage'?'#1F8A70':findT(m).c}
 async function finish(){
   const n=Q.length;const k=starsFor(score,n);const ms=Date.now()-t0;
   if(mode==='erreurs'){let upd='';
@@ -1510,8 +1631,8 @@ async function finish(){
    ${mode==='defi'?`<div id="defiMsg" style="font-weight:800;color:var(--soft)">${first?`Défi du jour terminé en ${mins} min ${secs} s. Reviens demain pour un nouveau défi !`:'Tu avais déjà fait le défi aujourd\'hui : celui-ci, c\'était pour t\'entraîner.'}</div>`:''}
    ${newT.length?`<div style="background:#FFF1C2;border-radius:18px;padding:12px 16px;width:100%"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:22px">Nouveau trophée !</b><div style="font-weight:800">${newT.map(t=>esc(t.name)).join(' · ')}</div></div>`:''}
    ${miss.length?`<div class="rev"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">Mes erreurs à revoir</b>${miss.map(m=>`<div>${m.p} — j'ai répondu <em>${esc(m.given)}</em>, la bonne réponse est <strong>${m.good}</strong></div>`).join('')}</div>`:''}
-   <div class="row">${miss.length&&mode!=='erreurs'?'<button class="valid" id="redo" style="background:#7E58C2">Refaire mes erreurs</button>':''}<button class="valid" id="again" style="background:${modeColor(mode)}">Rejouer</button>${mode==='voyage'?'<button class="valid" id="seePass" style="background:#7E58C2">Mon passeport</button>':''}${newT.length?'<button class="valid" id="seeChamp" style="background:#F5B82E;color:#1F2433">Mes trophées</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;
-  $('again').onclick=()=>start(mode==='erreurs'?lastMode:mode);$('home2').onclick=renderHome;const mm=miss.slice();if($('redo'))$('redo').onclick=()=>startRedo(mode,n,score,mm);if($('seeChamp'))$('seeChamp').onclick=renderChamp;if($('seePass'))$('seePass').onclick=renderPasseport;show('end');
+   <div class="row">${miss.length&&mode!=='erreurs'?'<button class="valid" id="redo" style="background:#7E58C2">Refaire mes erreurs</button>':''}<button class="valid" id="again" style="background:${modeColor(mode)}">Rejouer</button>${(()=>{const sm=mode==='erreurs'?lastMode:mode;const k=HEURE_STEPS.findIndex(t=>t.id===sm);if(k<0&&sm!=='heure')return '';if(!HEURE_ON())return '';const nx=k>=0&&k<3&&stepOpen(k+1)?`<button class="valid" id="hNext" style="background:${HEURE_STEPS[k+1].c}">Étape suivante : ${HEURE_STEPS[k+1].name}</button>`:'';return nx+'<button class="valid" id="hBack" style="background:#F5B82E;color:#1F2433">Le parcours de l\'heure</button>'})()}${mode==='voyage'?'<button class="valid" id="seePass" style="background:#7E58C2">Mon passeport</button>':''}${newT.length?'<button class="valid" id="seeChamp" style="background:#F5B82E;color:#1F2433">Mes trophées</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;
+  $('again').onclick=()=>start(mode==='erreurs'?lastMode:mode);$('home2').onclick=renderHome;const mm=miss.slice();if($('redo'))$('redo').onclick=()=>startRedo(mode,n,score,mm);if($('seeChamp'))$('seeChamp').onclick=renderChamp;if($('seePass'))$('seePass').onclick=renderPasseport;if($('hBack'))$('hBack').onclick=renderHeure;if($('hNext'))$('hNext').onclick=()=>{const sm=mode==='erreurs'?lastMode:mode;const k=HEURE_STEPS.findIndex(t=>t.id===sm);openTheme(HEURE_STEPS[k+1].id)};show('end');
 
 }
 
@@ -1547,10 +1668,10 @@ let resetArm=false;
 $('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('resetMsg').textContent='Clique encore une fois pour confirmer.';return}resetArm=false;store=emptyStore();save();renderParents();$('resetMsg').textContent='Résultats effacés.'};
 
 /* ---------- événements ---------- */
-$('themes').onclick=e=>{const b=e.target.closest('.th');if(b)openTheme(b.dataset.t)};
+$('themes').onclick=e=>{const b=e.target.closest('.th');if(b)(b.dataset.t==='heure'&&HEURE_ON()?renderHeure():openTheme(b.dataset.t))};
 $('bigBtn').onclick=()=>openTheme('revision');$('defiBtn').onclick=()=>openTheme('defi');$('champBtn').onclick=renderChamp;$('voyBtn').onclick=renderVoyage;
 $('quitBtn').onclick=renderHome;$('parentBtn').onclick=renderParents;$('parBack').onclick=renderHome;
-window.__ce1={get cur(){return cur},get THEMES(){return THEMES},GRADE_THEMES:()=>GRADE_THEMES,setGrade:g=>{THEMES=GRADE_THEMES[g]},fr,conj,buildDefi,buildVoyage,PAYS,LIEUX,todayVoyage};
+window.__ce1={clk:()=>CLK,get cur(){return cur},get THEMES(){return THEMES},GRADE_THEMES:()=>GRADE_THEMES,setGrade:g=>{THEMES=GRADE_THEMES[g]},fr,conj,buildDefi,buildVoyage,PAYS,LIEUX,todayVoyage};
 if(me){loadStore();renderHome();syncFromServer().then(()=>{if(!$('home').classList.contains('hidden'))renderHome()})}else renderWho();
 }
 </script>
