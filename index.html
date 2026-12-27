@@ -1971,7 +1971,7 @@ function renderAtelierList(){const order=isCollege()?['bd','dessin','pliage']:['
 function renderHome(){applyGrade();updatePlume();
   {const a=atToday();$('atSub').textContent=`Aujourd'hui : ${a.name} (${AT_TYPE[a.type].toLowerCase()})`+((store.ateliers||{})[today()]!=null?' · fait ✓':'')}
   {const C=cadeaux().total,nw=store.univ&&C>(store.seenCad||0);$('armSub').textContent=store.univ?(nw?'Nouveau cadeau à découvrir !':`${C} cadeau${C>1?'x':''} gagné${C>1?'s':''}`):'Choisis ton univers et habille Plume';$('armBtn').classList.toggle('pulse',!!nw)}
-  if(!store.univ&&!sessionStorage.getItem('ce1-uLater')){renderUnivers();return}
+  if(!store.univ&&!sessionStorage.getItem('ce1-uLater')){renderUnivers();window.__uAuto=1;return}
   $('pname').textContent=me.first_name;$('gradeWord').textContent=(/e$/.test(me.grade||'')?'la ':'le ')+(me.grade||'CE1');
   $('gradeBox').innerHTML=`Ma classe : <select class="gsel" id="gradeSel" aria-label="Ma classe">${me.grade?'':'<option value="">à choisir</option>'}${['CP','CE1','CE2','CM1','CM2','6e','5e'].map(g=>`<option${g===me.grade?' selected':''}>${g}</option>`).join('')}</select>`;
   $('gradeSel').onchange=async e=>{const g=e.target.value;if(!g)return;try{if(await API.setGrade(me.id,me.pin,g)){me.grade=g;LS.set('ce1-me',me);renderHome()}}catch(err){$('gradeBox').textContent='Impossible d\'enregistrer la classe : vérifie la connexion internet.'}};
@@ -2164,7 +2164,7 @@ $('themes').onclick=e=>{const b=e.target.closest('.th');if(b)(b.dataset.t==='heu
 $('bigBtn').onclick=()=>openTheme('revision');$('defiBtn').onclick=()=>openTheme('defi');$('champBtn').onclick=renderChamp;$('armBtn').onclick=()=>renderArmoire();$('atBtn').onclick=()=>renderAtelier();document.addEventListener('click',e=>{if(e.target&&e.target.id==='seeArm')renderArmoire()});$('voyBtn').onclick=renderVoyage;
 $('quitBtn').onclick=renderHome;$('parentBtn').onclick=renderParents;$('parBack').onclick=renderHome;
 window.__ce1={clk:()=>CLK,get cur(){return cur},get THEMES(){return THEMES},GRADE_THEMES:()=>GRADE_THEMES,setGrade:g=>{THEMES=GRADE_THEMES[g]},fr,conj,buildDefi,buildVoyage,PAYS,LIEUX,todayVoyage};
-if(me){loadStore();renderHome();syncFromServer().then(()=>{if(!$('home').classList.contains('hidden'))renderHome()})}else renderWho();
+if(me){loadStore();renderHome();syncFromServer().then(()=>{if(!$('home').classList.contains('hidden')||(window.__uAuto&&store.univ&&!$('voyage').classList.contains('hidden')&&document.querySelector('.ucard')))renderHome()})}else renderWho();
 }
 </script>
 <div id="printArea" aria-hidden="true"></div>
