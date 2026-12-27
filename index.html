@@ -765,7 +765,7 @@ function merge(a,b){const m=emptyStore();a=Object.assign(emptyStore(),a||{});b=O
   for(const k of new Set([...Object.keys(a.best),...Object.keys(b.best)]))m.best[k]=Math.max(a.best[k]??0,b.best[k]??0);
   for(const k of new Set([...Object.keys(a.tries),...Object.keys(b.tries)]))m.tries[k]=Math.max(a.tries[k]||0,b.tries[k]||0);
   m.last={...a.last,...b.last};for(const k of new Set([...Object.keys(a.prog),...Object.keys(b.prog)])){const x=a.prog[k],y=b.prog[k];const w=!x?y:!y?x:((y.at||0)>=(x.at||0)?y:x);if(w&&w.d===today())m.prog[k]=w}for(const k of new Set([...Object.keys(a.pend),...Object.keys(b.pend)])){const x=a.pend[k],y=b.pend[k];const w=!x?y:!y?x:((y.at||0)>=(x.at||0)?y:x);if(w&&w.d===today()&&w.qs&&w.qs.length)m.pend[k]=w}m.defiDone={...a.defiDone,...b.defiDone};m.voyages={...a.voyages,...b.voyages};
-  m.days={...a.days,...b.days};m.ateliers={...a.ateliers,...b.ateliers};m.atDone={...a.atDone,...b.atDone};m.univ=b.univ||a.univ;m.sport=b.sport||a.sport;m.wear=b.univ?b.wear:a.wear;m.wornSeen=[...new Set([...(a.wornSeen||[]),...(b.wornSeen||[])])];m.seenCad=Math.max(a.seenCad||0,b.seenCad||0);
+  m.days={...a.days,...b.days};m.ateliers={...a.ateliers,...b.ateliers};m.atDone={...a.atDone,...b.atDone};m.univ=b.univ||a.univ;m.sport=b.sport||a.sport;m.wear=b.univ?b.wear:a.wear;m.wornSeen=[...new Set([...(a.wornSeen||[]),...(b.wornSeen||[])])];m.seenCad=Math.max(a.seenCad||0,b.seenCad||0);m.gifts={...a.gifts,...b.gifts};m.cadBase=Math.max(a.cadBase||0,b.cadBase||0);m.giftV=Math.max(a.giftV||0,b.giftV||0)||undefined;m.giftStart=[a.giftStart,b.giftStart].filter(Boolean).sort()[0];
   const seen=new Set();m.hist=[...b.hist,...a.hist].filter(h=>{const k=h.d+h.m+h.s;if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);return m}
 function loadStore(){store=Object.assign(emptyStore(),LS.get('ce1-store-'+(me?me.id:'x'),{}))}
 let saveTimer=null;
@@ -1673,8 +1673,8 @@ const SPORTS={
   {id:'gy_podium',slot:'decor',name:'Le podium',svg:BG('#2B1E5E','#5C3FA8','dgg2')+STARS(20,9,'#FFE27A')+`<rect x="70" y="130" width="100" height="70" fill="#F5C518"/><rect x="-10" y="150" width="80" height="50" fill="#C9D2DC"/><rect x="170" y="160" width="80" height="40" fill="#D98B4A"/><text x="120" y="176" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Arial Black,Arial">1</text><text x="30" y="186" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Arial Black,Arial">2</text><text x="210" y="190" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="Arial Black,Arial">3</text>`}]}
 };
 /* ordre et prix (en cadeaux) */
-const PRIX13=[0,1,2,3,4,5,6,8,10,12,14,17,20];
-const PRIX11=[0,1,2,3,4,5,7,9,11,14,18];
+const PRIX13=[0,2,4,6,9,12,15,19,23,28,34,40,48];
+const PRIX11=[0,2,4,7,10,14,18,23,29,36,45];
 function itemsOf(u,sport){if(u!=='sportif')return UNIVERS[u].items.map((x,i)=>({...x,prix:PRIX13[i]}));
   const S=SPORTS[sport||'football'].items,C=SPORT_COMMUN;const order=[S[0],S[1],C.casquette,S[2],C.bandeau,C.gourde,S[3],C.medaille,S[4],C.lauriers,C.coupe];return order.map((x,i)=>({...x,prix:PRIX11[i]}))}
 const SLOTS=[['tete','Tête'],['visage','Visage'],['tenue','Tenue'],['cou','Accessoire'],['dos','Dos'],['main','Dans la main'],['decor','Décor']];
@@ -1686,13 +1686,18 @@ const ALL_ITEMS={};for(const u of Object.keys(UNIVERS))if(UNIVERS[u].items)for(c
 
 /* ===== cadeaux et écrans de l'armoire ===== */
 function giftHTML(cadBefore){if(!store.univ)return '';const c=cadeaux().total;if(c<=cadBefore)return '';const nv=myItems().filter(x=>x.prix>cadBefore&&x.prix<=c);if(!nv.length)return `<div class="giftbox"><b>+${c-cadBefore} cadeau${c-cadBefore>1?'x':''} !</b> Encore un peu pour le prochain objet de Plume.</div>`;autoWear();save();updatePlume();const one={};for(const x of nv)one[x.slot]=x.id;return `<div class="giftbox">${avatarSVG(wearNow(),true,'gprev')}<div><b>Nouveau cadeau pour Plume !</b><div>${nv.map(x=>x.name).join(' · ')}</div><button class="valid" id="seeArm" style="background:#7E58C2">Voir l'armoire</button></div></div>`}
-function cadeaux(){const b=store.best||{};let t=0;
-  for(const k of Object.keys(b)){if(k==='revision'){if(b[k]>=REV_N)t++}else if(findT(k)&&b[k]>=10)t++}
-  const d=Object.values(store.defiDone||{}).filter(x=>x>=15).length;
-  const v=Object.keys(store.voyages||{}).length;
-  const days=new Set([...Object.keys(store.defiDone||{}),...Object.keys(store.voyages||{}),...Object.keys(store.days||{})]).size;
-  const at=Object.keys(store.ateliers||{}).length;
-  return {total:t+d+Math.floor(v/3)+Math.floor(days/5)+at,t,d,v,days,at}}
+/* cadeaux v2 : seuls les exploits faits à partir d'aujourd'hui comptent, et les objets coûtent plus cher */
+function cadeauxOld(){const b=store.best||{};let t=0;for(const k of Object.keys(b)){if(k==='revision'){if(b[k]>=REV_N)t++}else if(findT(k)&&b[k]>=10)t++}
+  const d=Object.values(store.defiDone||{}).filter(x=>x>=15).length,v=Object.keys(store.voyages||{}).length,days=new Set([...Object.keys(store.defiDone||{}),...Object.keys(store.voyages||{}),...Object.keys(store.days||{})]).size,at=Object.keys(store.ateliers||{}).length;
+  return t+d+Math.floor(v/3)+Math.floor(days/5)+at}
+const PRIX13_OLD=[0,1,2,3,4,5,6,8,10,12,14,17,20],PRIX11_OLD=[0,1,2,3,4,5,7,9,11,14,18];
+function giftMigrate(){if(store.giftV===2)return;store.gifts={};store.giftStart=today();store.giftV=2;store.cadBase=0;
+  if(store.univ){const old=cadeauxOld(),P=store.univ==='sportif'?PRIX11_OLD:PRIX13_OLD,Pn=store.univ==='sportif'?PRIX11:PRIX13;const n=P.filter(p=>p<=old).length;store.cadBase=Pn[Math.max(0,n-1)]}}
+function addGift(key){store.gifts=store.gifts||{};if(!store.gifts[key]){store.gifts[key]=1;return true}return false}
+function giftTick(){const st=store.giftStart||today();const since=o=>Object.keys(o||{}).filter(d=>d>=st);
+  const v=since(store.voyages).length,dd=since(store.days).length;for(let i=1;i<=Math.floor(v/5);i++)addGift('v'+i);for(let i=1;i<=Math.floor(dd/7);i++)addGift('j'+i)}
+function cadeaux(){giftMigrate();giftTick();const g=Object.keys(store.gifts||{}),c=p=>g.filter(k=>k.startsWith(p)).length;const st=store.giftStart||today();
+  return {total:(store.cadBase||0)+g.length,t:c('t:'),d:c('d:'),a:c('a:'),vv:Object.keys(store.voyages||{}).filter(d=>d>=st).length,dd:Object.keys(store.days||{}).filter(d=>d>=st).length,base:store.cadBase||0}}
 const myItems=()=>store.univ?itemsOf(store.univ,store.sport):[];
 const unlocked=()=>{const c=cadeaux().total;return myItems().filter(x=>x.prix<=c)};
 function autoWear(){const w=store.wear=store.wear||{};const un=unlocked(),ids=new Set(myItems().map(x=>x.id));
@@ -1711,7 +1716,7 @@ function renderUnivers(){const cards=Object.entries(UNIVERS).map(([k,u])=>`<butt
 function renderSport(){const cards=Object.entries(SPORTS).map(([k,s])=>`<button class="ucard" data-s="${k}" style="--c:${s.c}">${avatarSVG(fullWear('sportif',k),true,'uprev')}<b>${s.ic} ${s.name}</b></button>`).join('');
   $('voyCard').innerHTML=`<h1 style="font-size:clamp(26px,6vw,38px);text-align:center">Quel est ton sport ?</h1><div class="ugrid">${cards}</div><button class="btn2" id="sBack">Retour</button>`;
   for(const b of document.querySelectorAll('.ucard'))b.onclick=()=>chooseUnivers('sportif',b.dataset.s);$('sBack').onclick=renderUnivers;show('voyage')}
-function chooseUnivers(u,sport){store.univ=u;if(sport)store.sport=sport;store.wear={};store.wornSeen=[];autoWear();store.seenCad=cadeaux().total;save();updatePlume();renderArmoire(true)}
+function chooseUnivers(u,sport){giftMigrate();store.univ=u;if(sport)store.sport=sport;store.wear={};store.wornSeen=[];autoWear();store.seenCad=cadeaux().total;save();updatePlume();renderArmoire(true)}
 function renderArmoire(fresh){if(!store.univ){renderUnivers();return}autoWear();const C=cadeaux(),items=myItems(),w=wearNow();const U=UNIVERS[store.univ];
   const nameU=store.univ==='sportif'?`${U.name} · ${SPORTS[store.sport||'football'].name}`:U.name;
   const next=items.find(x=>x.prix>C.total);
@@ -1723,12 +1728,12 @@ function renderArmoire(fresh){if(!store.univ){renderUnivers();return}autoWear();
    ${fresh?'<div class="vtrip">Bravo ! Voici ton premier cadeau. Continue à réviser pour gagner les autres.</div>':''}
    ${next?`<div class="vtrip">Prochain cadeau : <b>${next.name}</b>, à ${next.prix} cadeau${next.prix>1?'x':''} (encore ${next.prix-C.total}).</div>`:'<div class="vtrip">Incroyable : tu as gagné tous les cadeaux de cet univers !</div>'}
    <details class="ahow"><summary>Comment gagner des cadeaux ?</summary><ul>
-    <li>3 étoiles à un thème (10 sur 10) : 1 cadeau par thème. <b>${C.t}</b> pour l'instant.</li>
-    <li>Le défi du jour réussi sans faute : 1 cadeau. <b>${C.d}</b> pour l'instant.</li>
-    <li>3 voyages du jour : 1 cadeau. <b>${C.v}</b> voyage${C.v>1?'s':''} pour l'instant.</li>
-    <li>Un atelier créatif terminé : 1 cadeau par jour. <b>${C.at}</b> pour l'instant.</li>
-    <li>5 jours où tu révises : 1 cadeau. <b>${C.days}</b> jour${C.days>1?'s':''} pour l'instant.</li></ul>
-    <p class="note">Tes erreurs réparées comptent aussi : elles peuvent te donner les 3 étoiles.</p></details>
+    <li>Obtenir 3 étoiles (sans faute) à un thème pour la première fois : 1 cadeau. <b>${C.t}</b> pour l'instant.</li>
+    <li>Le défi du jour réussi sans aucune faute : 1 cadeau. <b>${C.d}</b> pour l'instant.</li>
+    <li>L'atelier créatif du jour terminé : 1 cadeau. <b>${C.a}</b> pour l'instant.</li>
+    <li>Tous les 5 voyages du jour : 1 cadeau. <b>${C.vv}</b> voyage${C.vv>1?'s':''} pour l'instant.</li>
+    <li>Tous les 7 jours de révision : 1 cadeau. <b>${C.dd}</b> jour${C.dd>1?'s':''} pour l'instant.</li></ul>
+    <p class="note">Seuls les exploits faits depuis que tu as ouvert l'armoire comptent. Les plus beaux objets demandent plusieurs semaines d'efforts !</p></details>
    <div class="igrid">${grid}</div>
    <div class="row"><button class="valid" id="aUniv" style="background:#7E58C2">Changer d'univers</button>${store.univ==='sportif'?'<button class="valid" id="aSport" style="background:#E8833A">Changer de sport</button>':''}<button class="btn2" id="aHome">Accueil</button></div>`;
   for(const b of document.querySelectorAll('.icard:not(.lock)'))b.onclick=()=>{const x=ALL_ITEMS[b.dataset.i];store.wear=store.wear||{};if(store.wear[x.slot]===x.id)delete store.wear[x.slot];else store.wear[x.slot]=x.id;save();updatePlume();renderArmoire()};
@@ -1959,7 +1964,7 @@ function renderAtelier(id,k=0){const a=id?atById(id):atToday();const tA=atToday(
   if($('atPrev'))$('atPrev').onclick=()=>renderAtelier(a.id,k-1);if($('atNext'))$('atNext').onclick=()=>renderAtelier(a.id,k+1);
   if($('atPrint'))$('atPrint').onclick=()=>printColoriage(a);if($('atPlanche'))$('atPlanche').onclick=printPlanche;
   if($('atDone'))$('atDone').onclick=()=>{store.atDone=store.atDone||{};store.atDone[a.id]=1;let msg;
-    if(!doneToday){const cb=store.univ?cadeaux().total:0;store.ateliers=store.ateliers||{};store.ateliers[today()]=a.id;store.days=store.days||{};store.days[today()]=1;save();
+    if(!doneToday){const cb=store.univ?cadeaux().total:0;store.ateliers=store.ateliers||{};store.ateliers[today()]=a.id;if(store.univ)addGift('a:'+today());store.days=store.days||{};store.days[today()]=1;save();
       msg=`<div class="vtrip">Bravo, quel artiste ! Ton atelier du jour est terminé.${store.univ?'':' Choisis un univers dans l\'armoire de Plume pour gagner des cadeaux.'}</div>${store.univ?giftHTML(cb)||'<div class="giftbox"><b>+1 cadeau !</b> Encore un peu pour le prochain objet de Plume.</div>':''}`}
     else{save();msg='<div class="vtrip">Bravo ! Tu as déjà gagné ton cadeau d\'atelier aujourd\'hui. Reviens demain pour un nouvel atelier.</div>'}
     $('atMsg').innerHTML=msg;$('atDone').disabled=true};
@@ -2107,15 +2112,15 @@ function modeColor(m){return m==='erreurs'?'#7E58C2':m==='defi'?'#2F6FDB':m==='r
 async function finish(){
   const n=Q.length;const k=starsFor(score,n);const ms=Date.now()-t0;
   if(mode==='erreurs'){let upd='';
-    if(redoCtx&&redoCtx.counts){const before=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const cadB=store.univ?cadeaux().total:0;const old=store.best[redoCtx.origin]??0;redoCtx.score=Math.min(redoCtx.total,redoCtx.score+score);if(redoCtx.score>old)store.best[redoCtx.origin]=redoCtx.score;setPend(redoCtx.origin,redoCtx.total,redoCtx.score,miss);save();
+    if(redoCtx&&redoCtx.counts){const before=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const cadB=store.univ?cadeaux().total:0;const old=store.best[redoCtx.origin]??0;redoCtx.score=Math.min(redoCtx.total,redoCtx.score+score);if(redoCtx.score>old){store.best[redoCtx.origin]=redoCtx.score;if(store.univ&&old<redoCtx.total&&redoCtx.score>=redoCtx.total)addGift('t:'+redoCtx.origin)}setPend(redoCtx.origin,redoCtx.total,redoCtx.score,miss);save();
       const k2=starsFor(store.best[redoCtx.origin],redoCtx.total);const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
       upd=`<div style="background:#EFE8FB;border-radius:18px;padding:12px 16px;width:100%"><b style="font-family:'Baloo 2',Nunito,sans-serif;font-size:20px">${esc(modeName(redoCtx.origin))}</b><div style="font-weight:800">Avec tes corrections, ton score passe à ${redoCtx.score} / ${redoCtx.total}${redoCtx.score>old?' : c\'est ton nouveau record !':' (ton record reste '+old+' / '+redoCtx.total+').'}</div><div class="bigst" aria-label="${k2} étoiles">${starStr(k2)}</div>${newT.length?`<div style="font-weight:800">Nouveau trophée : ${newT.map(t=>esc(t.name)).join(' · ')}</div>`:''}</div>`}
     else if(redoCtx)upd=`<div style="font-weight:800;color:var(--soft)">${redoCtx.origin==='defi'?'Pour le défi du jour, seul le premier essai compte : ton score du défi ne change pas.':'Pour le voyage du jour, seul le premier essai compte.'}</div>${giftHTML(cadB)}`;
     $('endCard').innerHTML=`<h2 style="font-size:30px">Je refais mes erreurs</h2><div class="score">${score} / ${n}</div><div style="font-size:22px;font-weight:800">${score===n?'Toutes tes erreurs sont réparées, bravo !':'Encore un petit effort : relis bien les explications.'}</div>${upd}<div class="row">${miss.length?'<button class="valid" id="redo2" style="background:#7E58C2">Encore une fois</button>':''}<button class="btn2" id="home2">Accueil</button></div>`;$('home2').onclick=renderHome;const mm=miss.slice();if($('redo2'))$('redo2').onclick=()=>{Q=mm.map(m=>({t:m.t,q:m.q}));qi=0;score=0;miss=[];t0=Date.now();show('quiz');renderQ()};show('end');return}
   const before0=new Set(trophies().filter(t=>t.ok).map(t=>t.id));const cadBefore=store.univ?cadeaux().total:0;
-  clearProg(mode);store.best[mode]=Math.max(store.best[mode]??0,score);store.tries[mode]=(store.tries[mode]||0)+1;
+  const prevBest=store.best[mode]??0;clearProg(mode);store.best[mode]=Math.max(prevBest,score);if(store.univ&&prevBest<n&&score>=n&&mode!=='defi'&&mode!=='voyage')addGift('t:'+mode);store.tries[mode]=(store.tries[mode]||0)+1;
   store.days=store.days||{};store.days[today()]=1;const ds=stamp();store.last[mode]=ds;store.hist.unshift({d:ds,m:mode,s:score,n});store.hist=store.hist.slice(0,30);
-  const before=before0;const first=mode==='defi'&&store.defiDone[today()]==null;if(mode==='defi'&&first)store.defiDone[today()]=score;const firstV=mode==='voyage'&&(store.voyages||{})[today()]==null;if(firstV){store.voyages=store.voyages||{};store.voyages[today()]=score}if(mode!=='defi'&&mode!=='voyage')setPend(mode,n,score,miss);save();const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
+  const before=before0;const first=mode==='defi'&&store.defiDone[today()]==null;if(mode==='defi'&&first){store.defiDone[today()]=score;if(store.univ&&score>=n)addGift('d:'+today())}const firstV=mode==='voyage'&&(store.voyages||{})[today()]==null;if(firstV){store.voyages=store.voyages||{};store.voyages[today()]=score}if(mode!=='defi'&&mode!=='voyage')setPend(mode,n,score,miss);save();const newT=trophies().filter(t=>t.ok&&!before.has(t.id));
   const word=k===3?'Parfait, champion !':k===2?'Très bien joué !':k===1?'C\'est un bon début !':'On recommence ensemble ?';
   const mins=Math.floor(ms/60000),secs=Math.round(ms/1000)%60;
   $('endCard').innerHTML=`<h2 style="font-size:30px">${modeName(mode)}</h2><div class="score">${score} / ${n}</div><div class="bigst" aria-label="${k} étoiles">${starStr(k)}</div><div style="font-size:22px;font-weight:800">${word}</div>
