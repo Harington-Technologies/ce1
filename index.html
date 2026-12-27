@@ -615,9 +615,9 @@ const clockT=pre=>((Math.round(CLK[pre].t)%720)+720)%720;
 const clockCmp=(t,target)=>`<div class="clkcmp"><div>${clockSVG(Math.floor(t/60),t%60,104)}<small>Ton horloge</small></div><div>${clockSVG(Math.floor(target/60),target%60,104)}<small>La bonne horloge</small></div></div>`;
 
 /* les situations de la journée */
-const SIT_PILE=[['se réveille',7,'am'],['part à l\'école',8,'am'],['mange à la cantine',12,'pm'],['prend son bain',6,'soir'],['se couche',8,'soir']];
-const SIT_DEMI=[['commence l\'école',8,'am','L\'école commence'],['va à la piscine',9,'am'],['mange à la cantine',11,'am'],['lit une histoire',7,'pm']];
-const SIT_PM=[['goûte',16],['rentre de l\'école',17],['va au parc',15],['fait ses devoirs',18],['dîne',19]];
+const SIT_PILE=[['se réveille',7,'am'],['part à l\'école',8,'am'],['mange à la cantine',12,'pm'],['prend son petit-déjeuner',8,'am'],['va au marché',10,'am']];
+const SIT_DEMI=[['commence l\'école',8,'am','L\'école commence'],['va à la piscine',9,'am'],['mange à la cantine',11,'am'],['va à la bibliothèque',10,'am']];
+const SIT_PM=[['goûte',16],['rentre de l\'école',17],['va au parc',15],['fait ses devoirs',18],['prend son bain',18],['dîne',19],['se couche',20]];
 
 const HEURE_STEPS=[
  {id:'heure1',g:'maths',name:"L'heure pile",ex:'3 h, 7 h, 11 h',c:'#7E58C2',ic:'1',gen:[
@@ -625,7 +625,7 @@ const HEURE_STEPS=[
   ()=>{const h=R(1,12);return clockQ(`Place les aiguilles pour qu'il soit <b>${h} h</b>.`,h*60,`Pour ${h} h pile, la grande aiguille bleue va sur le 12 et la petite aiguille rouge sur le ${h}.`)},
   ()=>{const h=R(1,12);return num(`La petite aiguille est sur le ${h} et la grande sur le 12. Quelle heure est-il ?`,h,`La petite aiguille montre l'heure : ${h}. La grande sur le 12, c'est l'heure pile : ${h} h.`,{suffix:' h'})},
   ()=>{const h=pick([1,2,4,5,7,8,9,10,11]);return choice(`À ${h} h pile, sur quel nombre est la grande aiguille ?`,'12',['6',`${h}`],`À l'heure pile, la grande aiguille bleue est toujours sur le 12. C'est la petite aiguille qui montre le ${h}.`)},
-  ()=>{const [v,h,p]=pick(SIT_PILE);const N=prenom();return choice(`${N} ${v}. Regarde l'horloge : quelle heure est-il ?`,`${h} h`,[`${nxt(h)} h`,`12 h`===`${h} h`?'6 h':'12 h',`${h} h 30`].filter((x,i,a)=>x!==`${h} h`&&a.indexOf(x)===i),`La petite aiguille est sur le ${h}, la grande sur le 12 : il est ${h} h ${p==='am'?'du matin':h===12?'(midi)':'du soir'}.`,{vis:clockV(h,0,{sky:p})})}]},
+  ()=>{const [v,h,p]=pick(SIT_PILE);const N=prenom();return choice(`${N} ${v}. Regarde l'horloge : quelle heure est-il ?`,`${h} h`,[`${nxt(h)} h`,`12 h`===`${h} h`?'6 h':'12 h',`${h} h 30`].filter((x,i,a)=>x!==`${h} h`&&a.indexOf(x)===i),`La petite aiguille est sur le ${h}, la grande sur le 12 : il est ${h} h ${h===12?'(midi)':'du matin'}.`,{vis:clockV(h,0,{sky:p})})}]},
  {id:'heure2',g:'maths',name:'Et demie',ex:'4 h 30, 9 h 30',c:'#2F6FDB',ic:'2',gen:[
   ()=>{const h=R(1,12);return choice('Quelle heure est-il ?',`${h} h 30`,[`${h} h 6`,`${nxt(h)} h 30`,`${h} h`],`La grande aiguille bleue est sur le 6 : elle a fait la moitié du tour, c'est « et demie », 30 minutes. La petite aiguille est entre le ${h} et le ${nxt(h)} : on lit le premier nombre, ${h}. Il est ${h} h 30.`,{vis:clockV(h,30)})},
   ()=>{const h=R(1,12);return clockQ(`Place les aiguilles pour qu'il soit <b>${h} h 30</b>.`,h*60+30,`Pour ${h} h 30, la grande aiguille va sur le 6 (une demi-heure). La petite aiguille est alors entre le ${h} et le ${nxt(h)}.`)},
@@ -636,8 +636,8 @@ const HEURE_STEPS=[
   ()=>{const h=R(1,11);return choice(`${h} h de l'après-midi, c'est quelle heure ?`,`${h+12} h`,[`${h} h`,`${h+10} h`],`Après midi, on continue à compter : on ajoute 12. ${h} + 12 = ${h+12}, donc ${h+12} h. Regarde la frise : sous le ${h+12}, il y a le ${h}.`,{vis:friseSVG(h+12)})},
   ()=>{const H=R(13,23);return num(`Il est ${H} h. Sur l'horloge, la petite aiguille montre quel nombre ?`,H-12,`L'horloge n'a que 12 nombres. J'enlève 12 : ${H} − 12 = ${H-12}. Sur la frise, sous le ${H}, on lit ${H-12}.`,{vis:friseSVG(H)})},
   ()=>{const H=pick([8,9,10,11,13,14,15,16,17]);return choice(`À ${H} h, c'est…`,H<12?'le matin':"l'après-midi",[H<12?"l'après-midi":'le matin','la nuit'],H<12?`${H} est plus petit que 12 (midi) : c'est le matin.`:`${H} est plus grand que 12 (midi) : c'est l'après-midi.`)},
-  ()=>{const [v,H]=pick(SIT_PM),N=prenom();return clockQ(`${N} ${v} à <b>${H} h</b>. Place les aiguilles sur l'horloge.`,(H-12)*60,`${H} h, c'est ${H-12} h de l'après-midi (${H} − 12 = ${H-12}). La petite aiguille va sur le ${H-12}, la grande sur le 12.`)},
-  ()=>{const [v,H]=pick(SIT_PM),N=prenom();return choice(`L'après-midi, ${N} ${v}. Regarde l'horloge : quelle heure est-il ?`,`${H} h`,[`${H-12} h du matin`,`${H-2} h`],`La petite aiguille est sur le ${H-12} et c'est l'après-midi : ${H-12} + 12 = ${H}, donc ${H} h.`,{vis:clockV(H-12,0,{sky:'pm'})})}]},
+  ()=>{const [v,H]=pick(SIT_PM),N=prenom();return clockQ(`${N} ${v} à <b>${H} h</b>. Place les aiguilles sur l'horloge.`,(H-12)*60,`${H} h, c'est ${H-12} h ${H>=18?'du soir':'de l\'après-midi'} (${H} − 12 = ${H-12}). La petite aiguille va sur le ${H-12}, la grande sur le 12.`)},
+  ()=>{const [v,H]=pick(SIT_PM),N=prenom();const so=H>=18;return choice(`${so?'Le soir':'L\'après-midi'}, ${N} ${v}. Regarde l'horloge : quelle heure est-il ?`,`${H} h`,[`${H-12} h du matin`,`${H-2} h`],`La petite aiguille est sur le ${H-12} et c'est ${so?'le soir':'l\'après-midi'} : ${H-12} + 12 = ${H}, donc ${H} h.`,{vis:clockV(H-12,0,{sky:so?'soir':'pm'})})}]},
  {id:'heure4',g:'maths',name:'Les durées',ex:'1 h = 60 min',c:'#1F8A70',ic:'4',gen:[
   ()=>pick([num('1 heure = ? minutes',60,'La grande aiguille fait un tour complet en 1 heure : 60 minutes.',{suffix:' min'}),num('1 demi-heure = ? minutes',30,'Une demi-heure, c\'est la moitié d\'une heure : 30 minutes.',{suffix:' min'})]),
   ()=>{const h=R(8,17);return choice(`Le film commence à ${h} h et dure 1 heure. Il finit à quelle heure ?`,`${h+1} h`,[`${h} h 30`,`${h+2} h`],`${h} h + 1 heure = ${h+1} h.`)},
