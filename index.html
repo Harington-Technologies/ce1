@@ -312,11 +312,11 @@ function clockSVG(h,m,size=170,o={}){let t='',n='';
   return `<svg width="${size}" height="${size}" viewBox="-4 -4 108 108" role="img" aria-label="Horloge"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#7E58C2" stroke-width="3.5"/><path d="${t}" stroke="#7E58C2" stroke-width="2" stroke-linecap="round"/><g font-family="Baloo 2,sans-serif" font-weight="800" font-size="10.5" fill="#1F2433" text-anchor="middle">${n}</g><path d="M50 50L${50+17*Math.sin(ha)} ${50-17*Math.cos(ha)}" stroke="#E04A6B" stroke-width="7" stroke-linecap="round"/><path d="M50 50L${50+25.5*Math.sin(ma)} ${50-25.5*Math.cos(ma)}" stroke="#2F4FB0" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#1F2433"/>${o.sky?skyIcon(o.sky):''}</svg>`}
 const skyIcon=k=>k==='soir'?'<g transform="translate(88,12)"><circle r="9" fill="#FFF3C4" stroke="#C9A24A"/><circle cx="4" cy="-3" r="8" fill="#fff"/></g>':`<g transform="translate(88,12)"><circle r="7" fill="${k==='am'?'#FFD23F':'#FFA94D'}"/>${[0,1,2,3,4,5,6,7].map(i=>`<line x1="${9*Math.cos(i*.785)}" y1="${9*Math.sin(i*.785)}" x2="${12*Math.cos(i*.785)}" y2="${12*Math.sin(i*.785)}" stroke="${k==='am'?'#FFD23F':'#FFA94D'}" stroke-width="2"/>`).join('')}</g>`;
 
-/* écrire l'heure sans ambiguïté : soleil ou lune sur l'horloge, « du matin », « de l'après-midi », « du soir » à l'écrit */
+/* soleil ou lune sur l'horloge pour savoir si c'est le matin ou l'après-midi */
 const skyOf=H=>{H=((H%24)+24)%24;return H>=7&&H<18?(H<12?'am':'pm'):'soir'};
-/* l'heure écrite : sur 24 heures ; le matin, à l'écrit seul, on précise « du matin » */
+/* l'heure écrite sur 24 heures : 7 h, c'est le matin ; 19 h, c'est le soir */
 const f24=(H,m=0,pad=false)=>{H=((H%24)+24)%24;return `${H} h${m?' '+(pad?String(m).padStart(2,'0'):m):''}`};
-const tx=(H,m=0,pad=false)=>{H=((H%24)+24)%24;if(H===12&&!m)return 'midi';return f24(H,m,pad)+(H<12?' du matin':'')};
+const tx=(H,m=0,pad=false)=>{H=((H%24)+24)%24;if(H===12&&!m)return 'midi';return f24(H,m,pad)};
 const clk=(H,m=0,size=170)=>clockSVG(H%12,m,size,{sky:skyOf(H)});
 const rH=(half=0)=>{let H;do{H=R(7,21)}while(H===12&&half);return H};
 const choiceU=(prompt,good,bad,tip,o={})=>choice(prompt,good,[...new Set(bad)].filter(x=>x!==good).slice(0,3),tip,o);
