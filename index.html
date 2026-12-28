@@ -69,6 +69,17 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB020;outline-offse
 .sbv{display:inline-block;background:#fff;color:#1F2433;border-radius:999px;padding:0 9px;margin:0 2px;font-weight:800}
 .sbloop{padding:6px 0 0 0}.sbloop>div:first-child,.sbloop>div:not(.sbin):not(.sbend){padding:0 12px 4px}.sbin{margin-left:16px;display:flex;flex-direction:column;gap:3px;padding:3px 0}.sbend{height:12px}
 .progv{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.atmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.atmode{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 6px;font:inherit;color:var(--ink);cursor:pointer;text-align:center}.atmode b{font-size:16px}.atmode small{color:var(--soft);font-weight:700;font-size:12.5px;line-height:1.2}
+@media (max-width:420px){.atmodes{grid-template-columns:1fr}.atmode{flex-direction:row;gap:8px;text-align:left;justify-content:flex-start}}
+.colwrap,.trwrap{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}.colsvg{width:100%;height:100%;display:block;touch-action:manipulation}.creg{cursor:pointer}
+.trwrap #trGuide,.trwrap canvas{position:absolute;inset:0;width:100%;height:100%}.trwrap canvas{touch-action:none;cursor:crosshair}.trnum{font:800 15px Nunito,sans-serif;color:#E8833A;text-align:center}
+.palette{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:440px;margin:0 auto}.pc{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}.pc.on{box-shadow:0 0 0 3px #1F2433;transform:scale(1.15)}
+.trtools{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.tt,.sz,.bds,.bdtab{min-height:40px;padding:0 12px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer}.tt.on,.sz.on,.bds.on,.bdtab.on{border-color:#7E58C2;background:#F1EAFB}
+.bdtitle{box-sizing:border-box;width:100%;max-width:420px;display:block;margin:0 auto;font:800 20px "Baloo 2",Nunito,sans-serif;text-align:center;padding:8px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.bdthumbs{display:flex;gap:6px;justify-content:center}.bdth{position:relative;width:min(84px,21vw);padding:2px;min-height:0;border-radius:10px;border:3px solid var(--line);background:#fff;cursor:pointer}.bdth.on{border-color:#7E58C2}.bdth svg{width:100%;display:block}.bdth span{position:absolute;top:2px;left:4px;font:800 12px Nunito;background:#fff;border-radius:6px;padding:0 4px}
+.bdpanelw{width:100%;max-width:560px;margin:0 auto}.bdpanel{width:100%;display:block;border-radius:6px;touch-action:none;background:#fff}.bdi{cursor:grab}
+.bdsel{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:44px}.bdsel input{box-sizing:border-box;min-width:0;flex:1 1 200px;max-width:340px;font:700 17px Nunito,sans-serif;padding:8px 10px;border:3px solid #7E58C2;border-radius:12px}.bds{font-size:13px;min-height:36px;padding:0 9px}
+.bdtabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.bdtools{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;width:100%}.bdt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;min-height:0;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.bdt svg{width:100%;max-height:70px}.bdt small{font-weight:700;font-size:12px;line-height:1.1}.bdtxt{font:900 18px Impact,"Arial Black",sans-serif;justify-content:center;min-height:56px;-webkit-text-stroke:1px #1F2433}
 </style>
 </head>
 <body>
@@ -770,7 +781,7 @@ function merge(a,b){const m=emptyStore();a=Object.assign(emptyStore(),a||{});b=O
   for(const k of new Set([...Object.keys(a.best),...Object.keys(b.best)]))m.best[k]=Math.max(a.best[k]??0,b.best[k]??0);
   for(const k of new Set([...Object.keys(a.tries),...Object.keys(b.tries)]))m.tries[k]=Math.max(a.tries[k]||0,b.tries[k]||0);
   m.last={...a.last,...b.last};for(const k of new Set([...Object.keys(a.prog),...Object.keys(b.prog)])){const x=a.prog[k],y=b.prog[k];const w=!x?y:!y?x:((y.at||0)>=(x.at||0)?y:x);if(w&&w.d===today())m.prog[k]=w}for(const k of new Set([...Object.keys(a.pend),...Object.keys(b.pend)])){const x=a.pend[k],y=b.pend[k];const w=!x?y:!y?x:((y.at||0)>=(x.at||0)?y:x);if(w&&w.d===today()&&w.qs&&w.qs.length)m.pend[k]=w}m.defiDone={...a.defiDone,...b.defiDone};m.voyages={...a.voyages,...b.voyages};
-  m.days={...a.days,...b.days};m.ateliers={...a.ateliers,...b.ateliers};m.atDone={...a.atDone,...b.atDone};m.univ=b.univ||a.univ;m.sport=b.sport||a.sport;m.wear=b.univ?b.wear:a.wear;m.wornSeen=[...new Set([...(a.wornSeen||[]),...(b.wornSeen||[])])];m.seenCad=Math.max(a.seenCad||0,b.seenCad||0);m.gifts={...a.gifts,...b.gifts};m.cadBase=Math.max(a.cadBase||0,b.cadBase||0);m.giftV=Math.max(a.giftV||0,b.giftV||0)||undefined;m.giftStart=[a.giftStart,b.giftStart].filter(Boolean).sort()[0];
+  m.days={...a.days,...b.days};m.ateliers={...a.ateliers,...b.ateliers};m.atDone={...a.atDone,...b.atDone};{const c={...(a.colorings||{})};for(const[k,v]of Object.entries(b.colorings||{}))if(!c[k]||(v.t||0)>=(c[k].t||0))c[k]=v;m.colorings=c}m.univ=b.univ||a.univ;m.sport=b.sport||a.sport;m.wear=b.univ?b.wear:a.wear;m.wornSeen=[...new Set([...(a.wornSeen||[]),...(b.wornSeen||[])])];m.seenCad=Math.max(a.seenCad||0,b.seenCad||0);m.gifts={...a.gifts,...b.gifts};m.cadBase=Math.max(a.cadBase||0,b.cadBase||0);m.giftV=Math.max(a.giftV||0,b.giftV||0)||undefined;m.giftStart=[a.giftStart,b.giftStart].filter(Boolean).sort()[0];
   const seen=new Set();m.hist=[...b.hist,...a.hist].filter(h=>{const k=h.d+h.m+h.s;if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);return m}
 function loadStore(){store=Object.assign(emptyStore(),LS.get('ce1-store-'+(me?me.id:'x'),{}))}
 let saveTimer=null;
@@ -1876,6 +1887,114 @@ const DESSINS=[
   {t:'Termine avec un drapeau sur chaque toit. Le château est prêt !',d:'<path d="M42 32 V14 L58 20 L42 26 M158 32 V14 L174 20 L158 26"/>'}],
   fill:'<rect x="56" y="96" width="88" height="80" fill="#C9C3B0"/><rect x="26" y="70" width="32" height="106" fill="#B8B09A"/><rect x="142" y="70" width="32" height="106" fill="#B8B09A"/><path d="M22 72 L42 32 L62 72Z M138 72 L158 32 L178 72Z" fill="#2F6FDB"/><path d="M84 176 V144 Q100 124 116 144 V176Z" fill="#8A5A2B"/><path d="M42 14 L58 20 L42 26Z M158 14 L174 20 L158 26Z" fill="#D7263D"/>'}
 ];
+/* ===== Nouveaux modèles : plus riches, pour les grands, et liés au voyage du jour ===== */
+DESSINS.push(
+ {id:'d_licorne',name:'La licorne',dur:'20 min',lvl:'moyen',steps:[
+  {t:'Dessine la tête de profil : un grand ovale penché, avec un museau arrondi en bas à gauche.',d:'<path d="M70 150 Q46 150 44 128 Q42 104 66 86 Q90 60 122 62 Q146 66 150 92 L144 132"/>'},
+  {t:'Ajoute le cou qui descend vers la droite, en deux traits courbes.',d:'<path d="M144 132 Q150 160 172 186 M92 156 Q110 176 120 190"/>'},
+  {t:'Dessine une oreille pointue en haut de la tête.',d:'<path d="M126 64 L138 32 L146 70"/>'},
+  {t:'Ajoute la corne : un long triangle fin, avec des traits en biais pour la spirale.',d:'<path d="M108 64 L96 14 L120 62"/><path d="M100 30 L111 26 M102 40 L114 36 M105 50 L117 46"/>'},
+  {t:'Dessine un grand œil fermé avec des cils, une narine et un petit sourire.',d:'<path d="M98 96 Q108 104 118 96"/><path d="M100 99 l-4 5 M108 101 v6 M116 99 l4 5"/><circle cx="56" cy="130" r="3"/><path d="M50 142 Q58 146 66 142"/>'},
+  {t:'Ajoute la crinière : de grandes mèches ondulées le long du cou.',d:'<path d="M146 70 Q172 74 164 96 Q186 102 172 124 Q194 134 176 152 Q192 168 178 184"/><path d="M146 70 Q150 92 152 118 Q160 140 168 160"/>'},
+  {t:'Termine avec des étoiles et des petits cœurs autour de la licorne. Magique !',d:'<path d="M30 40 l4 8 l8 2 l-6 6 l2 8 l-8 -4 l-8 4 l2 -8 l-6 -6 l8 -2Z"/><path d="M170 30 q-6 -8 -12 -2 q-4 6 12 16 q16 -10 12 -16 q-6 -6 -12 2"/><circle cx="40" cy="80" r="3"/><circle cx="180" cy="60" r="3"/>'}],
+  fill:'<path d="M70 150 Q46 150 44 128 Q42 104 66 86 Q90 60 122 62 Q146 66 150 92 L144 132 Q150 160 172 186 L120 190 Q110 176 92 156Z" fill="#FFF4FA"/><path d="M126 64 L138 32 L146 70Z" fill="#F7C6DD"/><path d="M108 64 L96 14 L120 62Z" fill="#F5C518"/><path d="M146 70 Q172 74 164 96 Q186 102 172 124 Q194 134 176 152 Q192 168 178 184 L168 160 Q160 140 152 118 Q150 92 146 70Z" fill="#B48CF0"/><path d="M30 40 l4 8 l8 2 l-6 6 l2 8 l-8 -4 l-8 4 l2 -8 l-6 -6 l8 -2Z" fill="#F5C518"/><path d="M170 30 q-6 -8 -12 -2 q-4 6 12 16 q16 -10 12 -16 q-6 -6 -12 2Z" fill="#E84A9C"/>'},
+ {id:'d_dragon',name:'Le petit dragon',dur:'25 min',lvl:'moyen',steps:[
+  {t:'Dessine un gros ventre rond, un peu en forme de poire, au milieu de la feuille.',d:'<path d="M78 180 Q50 160 60 124 Q70 96 100 96 Q132 98 138 130 Q144 166 116 182Z"/>'},
+  {t:'Pose une grosse tête ronde au-dessus, légèrement à droite.',d:'<circle cx="112" cy="70" r="32"/>'},
+  {t:'Ajoute un museau arrondi qui dépasse à droite, avec deux narines.',d:'<path d="M136 62 Q166 60 166 78 Q164 94 138 90"/><circle cx="156" cy="70" r="2.5"/><circle cx="160" cy="80" r="2.5"/>'},
+  {t:'Dessine deux grands yeux ronds et deux petites cornes sur la tête.',d:'<circle cx="104" cy="62" r="10"/><circle cx="106" cy="64" r="4"/><path d="M96 42 L90 22 L106 38 M124 40 L132 20 L134 44"/>'},
+  {t:'Ajoute une aile de chauve-souris dans le dos, avec trois pointes.',d:'<path d="M64 112 Q30 80 20 96 Q30 104 26 116 Q40 114 40 128 Q52 122 60 134"/><path d="M64 112 L32 100 M62 122 L40 120"/>'},
+  {t:'Dessine la longue queue qui s\'enroule, avec une pointe en flèche au bout.',d:'<path d="M80 178 Q40 192 30 170 Q24 156 40 154"/><path d="M40 154 L30 144 L50 146Z"/>'},
+  {t:'Ajoute les pattes et les rayures du ventre.',d:'<path d="M84 180 v12 h18 v-10 M110 180 v12 h18 v-14"/><path d="M80 120 Q100 116 120 120 M76 138 Q100 134 124 138 M78 156 Q100 152 122 156"/><path d="M60 128 Q46 140 58 150 M130 120 Q150 126 144 140"/>'},
+  {t:'Termine avec une petite flamme qui sort du museau. Il est prêt !',d:'<path d="M166 74 Q182 64 178 54 Q190 62 186 74 Q196 70 194 82 Q186 94 168 86"/>'}],
+  fill:'<path d="M64 112 Q30 80 20 96 Q30 104 26 116 Q40 114 40 128 Q52 122 60 134Z" fill="#7E58C2"/><path d="M78 180 Q50 160 60 124 Q70 96 100 96 Q132 98 138 130 Q144 166 116 182Z" fill="#5EBB57"/><path d="M80 178 Q40 192 30 170 Q24 156 40 154 L60 160Z" fill="#5EBB57"/><path d="M40 154 L30 144 L50 146Z" fill="#E84A5F"/><circle cx="112" cy="70" r="32" fill="#5EBB57"/><path d="M136 62 Q166 60 166 78 Q164 94 138 90Z" fill="#8ED17D"/><circle cx="104" cy="62" r="10" fill="#fff"/><path d="M96 42 L90 22 L106 38Z M124 40 L132 20 L134 44Z" fill="#F5C518"/><path d="M166 74 Q182 64 178 54 Q190 62 186 74 Q196 70 194 82 Q186 94 168 86Z" fill="#FF8A1F"/><path d="M84 180 v12 h18 v-10Z M110 180 v12 h18 v-14Z" fill="#4AA544"/>'},
+ {id:'d_robot',name:'Le robot',dur:'20 min',lvl:'moyen',steps:[
+  {t:'Dessine un grand carré aux coins arrondis pour la tête.',d:'<rect x="64" y="30" width="72" height="56" rx="10"/>'},
+  {t:'Ajoute une antenne avec une boule au bout, et deux oreilles rondes sur les côtés.',d:'<path d="M100 30 V14"/><circle cx="100" cy="10" r="5"/><rect x="54" y="48" width="10" height="20" rx="3"/><rect x="136" y="48" width="10" height="20" rx="3"/>'},
+  {t:'Dessine deux grands yeux ronds et une bouche en grille.',d:'<circle cx="84" cy="54" r="10"/><circle cx="116" cy="54" r="10"/><circle cx="84" cy="54" r="4"/><circle cx="116" cy="54" r="4"/><rect x="80" y="70" width="40" height="10" rx="2"/><path d="M90 70 v10 M100 70 v10 M110 70 v10"/>'},
+  {t:'Sous la tête, dessine un petit cou et un grand rectangle pour le corps.',d:'<rect x="92" y="86" width="16" height="8"/><rect x="58" y="94" width="84" height="64" rx="8"/>'},
+  {t:'Ajoute un écran sur le ventre avec un cœur, et trois boutons.',d:'<rect x="70" y="104" width="40" height="30" rx="4"/><path d="M90 126 q-12 -8 -8 -14 q4 -4 8 2 q4 -6 8 -2 q4 6 -8 14"/><circle cx="126" cy="110" r="5"/><circle cx="126" cy="126" r="5"/><circle cx="126" cy="142" r="5"/>'},
+  {t:'Dessine les bras en accordéon, avec une pince au bout de chaque bras.',d:'<path d="M58 104 L40 112 L52 120 L34 128 L46 136"/><path d="M46 136 q-12 4 -10 14 M46 136 q4 10 -4 16"/><path d="M142 104 L160 112 L148 120 L166 128 L154 136"/><path d="M154 136 q12 4 10 14 M154 136 q-4 10 4 16"/>'},
+  {t:'Termine avec les jambes et de gros pieds. Bip bip !',d:'<rect x="70" y="158" width="14" height="20"/><rect x="116" y="158" width="14" height="20"/><path d="M60 188 Q60 178 76 178 H90 V188Z M110 188 V178 H124 Q140 178 140 188Z"/>'}],
+  fill:'<rect x="64" y="30" width="72" height="56" rx="10" fill="#C9D2DC"/><circle cx="100" cy="10" r="5" fill="#E84A5F"/><rect x="54" y="48" width="10" height="20" rx="3" fill="#9AA8B5"/><rect x="136" y="48" width="10" height="20" rx="3" fill="#9AA8B5"/><circle cx="84" cy="54" r="10" fill="#5BC0F0"/><circle cx="116" cy="54" r="10" fill="#5BC0F0"/><rect x="58" y="94" width="84" height="64" rx="8" fill="#9AA8B5"/><rect x="70" y="104" width="40" height="30" rx="4" fill="#1F2433"/><path d="M90 126 q-12 -8 -8 -14 q4 -4 8 2 q4 -6 8 -2 q4 6 -8 14Z" fill="#E84A5F"/><circle cx="126" cy="110" r="5" fill="#F5C518"/><circle cx="126" cy="126" r="5" fill="#3FB37F"/><circle cx="126" cy="142" r="5" fill="#E84A5F"/><path d="M60 188 Q60 178 76 178 H90 V188Z M110 188 V178 H124 Q140 178 140 188Z" fill="#3E4A61"/>'},
+ {id:'d_renard',name:'Le renard',dur:'20 min',lvl:'moyen',steps:[
+  {t:'Dessine la tête : un triangle aux coins arrondis, la pointe vers le bas.',d:'<path d="M58 40 Q100 28 142 40 Q140 70 100 98 Q60 70 58 40Z"/>'},
+  {t:'Ajoute deux grandes oreilles pointues.',d:'<path d="M62 44 L58 10 L86 34 M138 44 L142 10 L114 34"/>'},
+  {t:'Dessine les joues blanches de chaque côté du museau.',d:'<path d="M62 50 Q74 72 100 76 Q126 72 138 50"/>'},
+  {t:'Ajoute deux yeux en amande et une petite truffe au bout du museau.',d:'<path d="M78 52 q6 -6 12 0 q-6 4 -12 0 M110 52 q6 -6 12 0 q-6 4 -12 0"/><ellipse cx="100" cy="92" rx="6" ry="4"/>'},
+  {t:'Dessine le corps assis sous la tête, comme une goutte d\'eau.',d:'<path d="M82 92 Q56 140 70 182 H130 Q144 140 118 92"/>'},
+  {t:'Ajoute le poitrail blanc et les pattes avant.',d:'<path d="M88 100 Q100 140 112 100"/><path d="M84 182 V160 M98 182 V158 M104 182 V158 M118 182 V160"/>'},
+  {t:'Termine avec une grande queue touffue, avec le bout blanc. Joli renard !',d:'<path d="M128 176 Q186 176 182 120 Q178 96 160 104 Q172 132 140 150"/><path d="M178 112 Q166 112 164 124 Q172 118 182 120"/>'}],
+  fill:'<path d="M128 176 Q186 176 182 120 Q178 96 160 104 Q172 132 140 150Z" fill="#E8762A"/><path d="M178 112 Q166 112 164 124 Q172 118 182 120 Q180 112 178 112Z" fill="#fff"/><path d="M82 92 Q56 140 70 182 H130 Q144 140 118 92Z" fill="#E8762A"/><path d="M88 100 Q100 140 112 100Z" fill="#FFF8EE"/><path d="M58 40 Q100 28 142 40 Q140 70 100 98 Q60 70 58 40Z" fill="#E8762A"/><path d="M62 44 L58 10 L86 34Z M138 44 L142 10 L114 34Z" fill="#D0601A"/><path d="M62 50 Q74 72 100 76 Q126 72 138 50 Q140 70 100 98 Q60 70 62 50Z" fill="#FFF8EE"/><ellipse cx="100" cy="92" rx="6" ry="4" fill="#1F2433"/>'},
+ {id:'d_voilier',name:'Le voilier',dur:'15 min',lvl:'moyen',steps:[
+  {t:'Dessine la coque du bateau : un trapèze, plus large en haut qu\'en bas.',d:'<path d="M30 130 H170 L150 160 H50Z"/>'},
+  {t:'Plante un grand mât au milieu de la coque.',d:'<path d="M100 130 V24"/>'},
+  {t:'Ajoute la grande voile à droite du mât, en triangle.',d:'<path d="M104 30 L104 124 L162 124Z"/>'},
+  {t:'Dessine une voile plus petite à gauche du mât.',d:'<path d="M96 46 L96 124 L50 124Z"/>'},
+  {t:'Ajoute un drapeau en haut du mât et des hublots ronds sur la coque.',d:'<path d="M100 24 L120 18 L100 12"/><circle cx="70" cy="144" r="5"/><circle cx="100" cy="144" r="5"/><circle cx="130" cy="144" r="5"/>'},
+  {t:'Dessine les vagues sous le bateau.',d:'<path d="M10 166 q15 -10 30 0 q15 10 30 0 q15 -10 30 0 q15 10 30 0 q15 -10 30 0 q15 10 30 0"/><path d="M10 184 q15 -10 30 0 q15 10 30 0 q15 -10 30 0 q15 10 30 0 q15 -10 30 0 q15 10 30 0"/>'},
+  {t:'Termine avec un soleil, un nuage et une mouette. Bon vent !',d:'<circle cx="30" cy="34" r="12"/><path d="M140 40 q8 -14 20 -6 q12 -6 16 6 q8 2 4 10 h-40 q-6 -6 0 -10Z"/><path d="M40 80 q6 -6 12 0 q6 -6 12 0"/>'}],
+  fill:'<rect x="0" y="162" width="200" height="38" fill="#5BA9E6"/><path d="M30 130 H170 L150 160 H50Z" fill="#B5652B"/><path d="M104 30 L104 124 L162 124Z" fill="#fff"/><path d="M96 46 L96 124 L50 124Z" fill="#F4EEDD"/><path d="M100 24 L120 18 L100 12Z" fill="#D7263D"/><circle cx="30" cy="34" r="12" fill="#FFD23F"/><path d="M140 40 q8 -14 20 -6 q12 -6 16 6 q8 2 4 10 h-40 q-6 -6 0 -10Z" fill="#fff"/>'},
+ {id:'d_tournesol',name:'Le tournesol',dur:'15 min',lvl:'moyen',steps:[
+  {t:'Dessine un rond au centre, en haut de la feuille : c\'est le cœur de la fleur.',d:'<circle cx="100" cy="72" r="26"/>'},
+  {t:'Dessine des pétales tout autour, comme des gouttes. Commence en haut, en bas, à gauche et à droite.',d:'<path d="M100 46 Q90 22 100 10 Q110 22 100 46 M100 98 Q90 122 100 134 Q110 122 100 98 M74 72 Q50 62 38 72 Q50 82 74 72 M126 72 Q150 62 162 72 Q150 82 126 72"/>'},
+  {t:'Ajoute des pétales entre les premiers, en diagonale.',d:'<path d="M82 54 Q64 32 50 34 Q54 50 82 54 M118 54 Q136 32 150 34 Q146 50 118 54 M82 90 Q64 112 50 110 Q54 94 82 90 M118 90 Q136 112 150 110 Q146 94 118 90"/>'},
+  {t:'Dessine un quadrillage de petits points dans le cœur : ce sont les graines.',d:'<path d="M84 64 l32 0 M80 74 l40 0 M84 84 l32 0 M92 50 l0 44 M100 48 l0 48 M108 50 l0 44"/>'},
+  {t:'Dessine la longue tige qui descend.',d:'<path d="M98 134 Q96 160 100 196 M104 134 Q102 160 106 196"/>'},
+  {t:'Ajoute deux grandes feuilles sur la tige. Elle est belle !',d:'<path d="M100 166 Q70 150 54 162 Q74 180 100 172 M104 152 Q136 136 152 148 Q132 166 104 158"/>'}],
+  fill:'<path d="M100 46 Q90 22 100 10 Q110 22 100 46Z M100 98 Q90 122 100 134 Q110 122 100 98Z M74 72 Q50 62 38 72 Q50 82 74 72Z M126 72 Q150 62 162 72 Q150 82 126 72Z" fill="#F5C518"/><path d="M82 54 Q64 32 50 34 Q54 50 82 54Z M118 54 Q136 32 150 34 Q146 50 118 54Z M82 90 Q64 112 50 110 Q54 94 82 90Z M118 90 Q136 112 150 110 Q146 94 118 90Z" fill="#FFB020"/><circle cx="100" cy="72" r="26" fill="#7A4E2D"/><path d="M98 134 Q96 160 100 196 H106 Q102 160 104 134Z" fill="#3FA055"/><path d="M100 166 Q70 150 54 162 Q74 180 100 172Z M104 152 Q136 136 152 148 Q132 166 104 158Z" fill="#5EBB57"/>'},
+ {id:'d_visage',name:'Un visage bien proportionné',dur:'30 min',lvl:'grand',steps:[
+  {t:'Dessine un grand ovale, un peu plus étroit en bas : c\'est la forme du visage. Trace léger, au crayon.',d:'<path d="M100 22 Q148 22 150 86 Q150 150 100 178 Q50 150 50 86 Q52 22 100 22Z"/>'},
+  {g:1,t:'Trace un trait vertical au milieu, puis un trait horizontal à mi-hauteur : <b>les yeux se placent sur ce trait</b>, pas plus haut !',d:'<path d="M100 22 V178 M50 92 H150" stroke-dasharray="5 5"/>'},
+  {t:'Dessine les deux yeux sur la ligne. Entre les deux yeux, il y a la place d\'un troisième œil.',d:'<path d="M66 92 Q76 82 88 92 Q76 98 66 92 M112 92 Q124 82 134 92 Q124 98 112 92"/><circle cx="77" cy="91" r="4"/><circle cx="123" cy="91" r="4"/>'},
+  {t:'Le bas du nez se place à mi-chemin entre les yeux et le menton. Dessine-le simplement.',d:'<path d="M100 104 Q96 124 92 130 Q100 136 108 130"/>'},
+  {t:'La bouche se place au tiers entre le nez et le menton. Ajoute les sourcils au-dessus des yeux.',d:'<path d="M84 148 Q100 156 116 148 M84 148 Q100 144 116 148"/><path d="M64 80 Q76 72 90 78 M110 78 Q124 72 136 80"/>'},
+  {t:'Les oreilles vont de la ligne des yeux jusqu\'au bas du nez, de chaque côté.',d:'<path d="M50 90 Q40 92 42 108 Q44 126 54 128 M150 90 Q160 92 158 108 Q156 126 146 128"/>'},
+  {t:'Ajoute les cheveux : ils couvrent le haut de la tête, au-dessus du front. Puis le cou et les épaules.',d:'<path d="M50 90 Q44 24 100 16 Q156 24 150 90 Q140 50 110 44 Q80 56 52 74"/><path d="M80 168 V188 M120 168 V188 M80 188 Q60 190 40 200 M120 188 Q140 190 160 200"/>'},
+  {t:'Bravo ! Efface les traits de construction. Tu sais maintenant placer les yeux au milieu du visage, comme les vrais dessinateurs.',d:''}],
+  fill:'<path d="M100 22 Q148 22 150 86 Q150 150 100 178 Q50 150 50 86 Q52 22 100 22Z" fill="#F7D6B8"/><path d="M50 90 Q44 24 100 16 Q156 24 150 90 Q140 50 110 44 Q80 56 52 74Z" fill="#5B3A29"/><path d="M84 148 Q100 156 116 148 Q100 144 84 148Z" fill="#D9606E"/>'},
+ {id:'d_perspective',name:'La route en perspective',dur:'30 min',lvl:'grand',steps:[
+  {t:'Trace une ligne horizontale un peu au-dessus du milieu de la feuille : c\'est la <b>ligne d\'horizon</b>.',d:'<path d="M0 86 H200"/>'},
+  {t:'Place un point au milieu de cette ligne : c\'est le <b>point de fuite</b>. Tout ce qui s\'éloigne va vers lui.',d:'<circle cx="100" cy="86" r="3"/>'},
+  {t:'Trace les deux bords de la route : deux traits qui partent du bas de la feuille et se rejoignent au point de fuite.',d:'<path d="M20 200 L100 86 L180 200"/>'},
+  {t:'Dessine les pointillés du milieu de la route : ils deviennent plus petits et plus serrés en s\'éloignant.',d:'<path d="M100 196 V176 M100 160 V146 M100 134 V124 M100 115 V108 M100 102 V98"/>'},
+  {t:'Ajoute des arbres le long de la route : grands au premier plan, de plus en plus petits vers l\'horizon.',d:'<path d="M14 160 V196 M8 160 Q14 120 20 160Z"/><path d="M46 120 V142 M42 120 Q46 98 50 120Z"/><path d="M68 98 V108 M66 98 Q68 88 70 98Z"/><path d="M186 160 V196 M180 160 Q186 120 192 160Z"/><path d="M154 120 V142 M150 120 Q154 98 158 120Z"/><path d="M132 98 V108 M130 98 Q132 88 134 98Z"/>'},
+  {t:'Dessine des montagnes derrière l\'horizon et un soleil. Tu as créé de la profondeur !',d:'<path d="M0 86 L30 56 L56 86 M120 86 L156 44 L200 86"/><circle cx="56" cy="30" r="12"/>'}],
+  fill:'<rect x="0" y="0" width="200" height="86" fill="#CDEBFA"/><rect x="0" y="86" width="200" height="114" fill="#9BCB6A"/><path d="M20 200 L100 86 L180 200Z" fill="#B9B0A0"/><path d="M0 86 L30 56 L56 86Z M120 86 L156 44 L200 86Z" fill="#8E9AAF"/><circle cx="56" cy="30" r="12" fill="#FFD23F"/><path d="M8 160 Q14 120 20 160Z M42 120 Q46 98 50 120Z M66 98 Q68 88 70 98Z M180 160 Q186 120 192 160Z M150 120 Q154 98 158 120Z M130 98 Q132 88 134 98Z" fill="#2F8F45"/>'},
+ {id:'d_pyramides',name:'Les pyramides d\'Égypte',dur:'15 min',lvl:'moyen',voy:'eg',steps:[
+  {t:'Trace une ligne de sable un peu ondulée en bas de la feuille.',d:'<path d="M0 150 Q50 140 100 150 T200 146"/>'},
+  {t:'Dessine une grande pyramide : un triangle posé sur le sable.',d:'<path d="M60 148 L120 52 L180 148"/>'},
+  {t:'Trace une arête du sommet vers le bas : la pyramide a l\'air en 3D.',d:'<path d="M120 52 L140 148"/>'},
+  {t:'Ajoute une petite pyramide devant, à gauche.',d:'<path d="M16 150 L52 92 L88 148 M52 92 L62 148"/>'},
+  {t:'Dessine un palmier à droite : un tronc courbé et de grandes feuilles.',d:'<path d="M182 152 Q188 120 180 96"/><path d="M180 96 q-16 -8 -26 4 M180 96 q-6 -16 -20 -18 M180 96 q14 -12 24 -4 M180 96 q16 4 18 18"/>'},
+  {t:'Termine avec un grand soleil. Tu es en Égypte !',d:'<circle cx="40" cy="40" r="16"/><path d="M40 14 V8 M40 66 V72 M14 40 H8 M66 40 H72 M22 22 l-4 -4 M58 58 l4 4 M58 22 l4 -4 M22 58 l-4 4"/>'}],
+  fill:'<rect x="0" y="0" width="200" height="150" fill="#FFE3B0"/><path d="M0 150 Q50 140 100 150 T200 146 V200 H0Z" fill="#F2C46D"/><path d="M60 148 L120 52 L140 148Z" fill="#E3B45F"/><path d="M120 52 L180 148 L140 148Z" fill="#C99A47"/><path d="M16 150 L52 92 L62 148Z" fill="#EBC175"/><path d="M52 92 L88 148 L62 148Z" fill="#D4A858"/><circle cx="40" cy="40" r="16" fill="#FFD23F"/>'},
+ {id:'d_fuji',name:'Le mont Fuji',dur:'15 min',lvl:'moyen',voy:'jp',steps:[
+  {t:'Dessine une grande montagne au sommet plat, au milieu de la feuille.',d:'<path d="M14 160 L84 60 H116 L186 160"/>'},
+  {t:'Trace la neige au sommet : une ligne en zigzag sous le haut de la montagne.',d:'<path d="M70 80 L80 92 L90 82 L100 94 L110 82 L120 92 L130 80"/>'},
+  {t:'Ajoute un grand soleil rond, derrière la montagne à gauche.',d:'<path d="M30 70 A22 22 0 1 1 64 72"/>'},
+  {t:'Dessine une branche de cerisier qui arrive par la droite.',d:'<path d="M200 20 Q170 30 150 50 M174 30 Q170 16 160 12"/>'},
+  {t:'Ajoute des fleurs de cerisier : cinq petits pétales ronds autour d\'un point.',d:'<circle cx="150" cy="50" r="6"/><circle cx="160" cy="12" r="5"/><circle cx="176" cy="38" r="5"/><circle cx="140" cy="62" r="4"/>'},
+  {t:'Termine avec un lac au pied de la montagne. Bienvenue au Japon !',d:'<path d="M0 172 H200 M20 184 H60 M90 190 H130 M150 182 H190"/>'}],
+  fill:'<rect x="0" y="0" width="200" height="160" fill="#FFE3EA"/><path d="M30 70 A22 22 0 1 1 64 72Z" fill="#E8384F"/><path d="M14 160 L84 60 H116 L186 160Z" fill="#5E7FA8"/><path d="M84 60 H116 L130 80 L120 92 L110 82 L100 94 L90 82 L80 92 L70 80Z" fill="#fff"/><rect x="0" y="160" width="200" height="40" fill="#7EC8F0"/><circle cx="150" cy="50" r="6" fill="#F7A8C2"/><circle cx="160" cy="12" r="5" fill="#F7A8C2"/><circle cx="176" cy="38" r="5" fill="#F7A8C2"/><circle cx="140" cy="62" r="4" fill="#F7A8C2"/>'},
+ {id:'d_moulin',name:'Le moulin à vent',dur:'20 min',lvl:'moyen',voy:'nl',steps:[
+  {t:'Dessine le corps du moulin : un trapèze, plus étroit en haut.',d:'<path d="M78 180 L88 80 H112 L122 180Z"/>'},
+  {t:'Ajoute un toit en pointe arrondie.',d:'<path d="M84 82 Q100 54 116 82"/>'},
+  {t:'Dessine le centre des ailes : un petit rond sous le toit.',d:'<circle cx="100" cy="82" r="6"/>'},
+  {t:'Dessine les quatre ailes en croix, comme un grand X.',d:'<path d="M96 78 L44 26 L34 36 L92 86 M104 78 L156 26 L166 36 L108 86 M96 86 L44 138 L34 128 L92 78 M104 86 L156 138 L166 128 L108 78"/>'},
+  {t:'Ajoute le quadrillage sur chaque aile, comme une échelle.',d:'<path d="M54 36 L46 44 M64 46 L56 54 M74 56 L66 64 M146 36 L154 44 M136 46 L144 54 M126 56 L134 64 M54 128 L46 120 M64 118 L56 110 M146 128 L154 120 M136 118 L144 110"/>'},
+  {t:'Termine avec une porte, une fenêtre et des tulipes. Bienvenue aux Pays-Bas !',d:'<path d="M92 180 V160 Q100 150 108 160 V180"/><circle cx="100" cy="118" r="6"/><path d="M20 190 V172 M40 190 V170 M160 190 V172 M180 190 V170"/><path d="M14 172 q0 -12 6 -10 q6 -2 6 10Z M34 170 q0 -12 6 -10 q6 -2 6 10Z M154 172 q0 -12 6 -10 q6 -2 6 10Z M174 170 q0 -12 6 -10 q6 -2 6 10Z"/><path d="M0 190 H200"/>'}],
+  fill:'<path d="M78 180 L88 80 H112 L122 180Z" fill="#9C5B3A"/><path d="M84 82 Q100 54 116 82Z" fill="#5B3A29"/><path d="M96 78 L44 26 L34 36 L92 86Z M104 78 L156 26 L166 36 L108 86Z M96 86 L44 138 L34 128 L92 78Z M104 86 L156 138 L166 128 L108 78Z" fill="#F4EEDD"/><path d="M14 172 q0 -12 6 -10 q6 -2 6 10Z M154 172 q0 -12 6 -10 q6 -2 6 10Z" fill="#E84A5F"/><path d="M34 170 q0 -12 6 -10 q6 -2 6 10Z M174 170 q0 -12 6 -10 q6 -2 6 10Z" fill="#F5B82E"/><path d="M92 180 V160 Q100 150 108 160 V180Z" fill="#5B3A29"/>'},
+ {id:'d_eiffel',name:'La tour Eiffel',dur:'20 min',lvl:'moyen',lieu:0,steps:[
+  {t:'Dessine les deux grands pieds de la tour : deux arches qui s\'écartent en bas.',d:'<path d="M48 190 Q70 150 80 120 M152 190 Q130 150 120 120 M70 190 Q100 150 130 190"/>'},
+  {t:'Trace le premier étage : un rectangle allongé au-dessus des pieds.',d:'<rect x="74" y="112" width="52" height="8"/>'},
+  {t:'Dessine la partie du milieu qui se resserre, jusqu\'au deuxième étage.',d:'<path d="M80 112 Q90 90 92 70 M120 112 Q110 90 108 70"/><rect x="88" y="64" width="24" height="6"/>'},
+  {t:'Trace la longue pointe jusqu\'en haut.',d:'<path d="M92 64 Q98 40 99 18 M108 64 Q102 40 101 18 M100 18 V6"/>'},
+  {t:'Ajoute une petite arche sous le premier étage et une barre au milieu de la pointe.',d:'<path d="M84 140 Q100 124 116 140"/><path d="M95 40 H105"/>'},
+  {t:'Termine avec la Seine, des arbres et un drapeau tout en haut. Bonjour Paris !',d:'<path d="M0 196 H200"/><circle cx="24" cy="178" r="12"/><path d="M24 190 V196"/><circle cx="176" cy="178" r="12"/><path d="M176 190 V196"/><path d="M100 6 L112 10 L100 14"/>'}],
+  fill:'<rect x="0" y="0" width="200" height="196" fill="#DDF1FF"/><path d="M48 190 Q70 150 80 120 L74 112 H126 L120 120 Q130 150 152 190 H130 Q100 150 70 190Z M80 112 Q90 90 92 70 H108 Q110 90 120 112Z M92 64 Q98 40 99 18 H101 Q102 40 108 64Z" fill="#8A6A47"/><circle cx="24" cy="178" r="12" fill="#3FA055"/><circle cx="176" cy="178" r="12" fill="#3FA055"/><path d="M100 6 L112 10 L100 14Z" fill="#2F6FDB"/>'}
+);
+
 
 /* ===== Atelier : pliages (repère 200 × 200) ===== */
 const PF='#9FD8FF',PB='#4F9FD6',PO='stroke="#1F2433" stroke-width="2.5" stroke-linejoin="round"';
@@ -1923,6 +2042,15 @@ const PLIAGES=[
   {t:'Pour la tige, plie la feuille verte plusieurs fois dans la longueur pour faire une longue bande. Ajoute une feuille en triangle.',s:PAP('M94 20 H106 V180 H94Z','#3FB37F')+PAP('M106 120 L150 90 L106 140Z','#2F9E44')},
   {t:'Colle la fleur en haut de la tige. Tu peux faire un bouquet de plusieurs couleurs !',s:PAP('M98 90 H104 V190 H98Z','#3FB37F')+PAP('M104 150 L140 126 L104 166Z','#2F9E44')+PAP('M80 40 H120 L100 100Z','#F5A3C7')+PAP('M100 100 L80 40 L62 20Z','#E84A9C')+PAP('M100 100 L120 40 L138 20Z','#E84A9C')}]}
 ];
+/* Pliages animés : le rabat part de sa place et vient se poser le long du pli */
+const PLI_ANIM={
+ p_avion:{1:{base:PAP('M60 60 L100 20 L140 60 V180 H60Z'),a:[{p:[[100,20],[60,60],[100,60]],l:[[100,20],[60,60]]},{p:[[100,20],[140,60],[100,60]],l:[[100,20],[140,60]]}],after:FOLD('M100 60 V180')},
+          2:{base:PAP('M60 104 L100 20 L140 104 V180 H60Z'),a:[{from:[[100,20],[60,60],[60,104]],p:[[100,20],[100,104],[60,104]],l:[[100,20],[60,104]]},{from:[[100,20],[140,60],[140,104]],p:[[100,20],[100,104],[140,104]],l:[[100,20],[140,104]]}],after:FOLD('M100 104 V180')}},
+ p_chapeau:{2:{base:PAP('M30 130 V110 L100 40 L170 110 V130 H30Z'),a:[{p:[[30,110],[100,40],[100,110]],l:[[100,40],[30,110]]},{p:[[170,110],[100,40],[100,110]],l:[[100,40],[170,110]]}],after:PAP('M30 110 H170 V150 H30Z')+FOLD('M30 130 H170')}},
+ p_cocotte:{1:{base:PAP('M100 30 L170 100 L100 170 L30 100Z'),a:[{p:[[100,30],[170,100],[100,100]],l:[[100,30],[170,100]]},{p:[[170,100],[100,170],[100,100]],l:[[170,100],[100,170]]},{p:[[100,170],[30,100],[100,100]],l:[[100,170],[30,100]]},{p:[[30,100],[100,30],[100,100]],l:[[30,100],[100,30]]}]}},
+ p_chien:{2:{base:PAP('M50 50 H150 L112 140 H88Z')+PAP('M50 50 L30 120 L64 70Z',PB)+PAP('M150 50 L170 120 L136 70Z',PB),a:[{from:[[88,140],[112,140],[100,170]],p:[[88,140],[112,140],[100,118]],l:[[88,140],[112,140]]}]}}};
+for(const P of PLIAGES){const A=PLI_ANIM[P.id];if(A)for(const k in A)Object.assign(P.steps[k],A[k])}
+
 
 /* ===== Atelier : la BD (6e et 5e), repère 300 × 200 ===== */
 const BOX=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#1F2433" stroke-width="2.5"/>`;
@@ -1975,47 +2103,217 @@ const BD=[
 const SUJETS=['le jour où mon chat a parlé','une tempête à l\'école','un extraterrestre à la cantine','le gâteau qui disparaît','une sortie au zoo qui tourne mal','le robot qui voulait être humain','une course contre la montre','le trésor dans le grenier','la panne de courant','le premier jour de vacances','un concours de cuisine raté','la journée où tout allait à l\'envers','un voyage dans le temps','le chien qui ne voulait pas se laver'];
 
 /* ===== L'atelier du jour ===== */
+/* ===== L'atelier du jour, version 2 : dessiner, colorier et créer à l'écran ===== */
 const AT_TYPE={dessin:'Dessin pas à pas',pliage:'Pliage',bd:'Bande dessinée'};
 const AT_ALL=[...DESSINS.map(x=>({...x,type:'dessin'})),...PLIAGES.map(x=>({...x,type:'pliage'})),...BD.map(x=>({...x,type:'bd'}))];
 const atById=id=>AT_ALL.find(x=>x.id===id);
 const isCollege=()=>['6e','5e'].includes((me&&me.grade)||'');
-function atList(){const D=DESSINS.map(x=>x.id),P=PLIAGES.map(x=>x.id),B=BD.map(x=>x.id),out=[];
-  if(isCollege()){for(let i=0;i<Math.max(B.length,D.length);i++){if(B[i])out.push(B[i]);if(D[i])out.push(D[i])}}
+const isPetit=()=>['CP','CE1'].includes((me&&me.grade)||'CE1');
+function atList(){const lv=x=>isPetit()?x.lvl!=='grand':true;const D=DESSINS.filter(x=>!x.voy&&x.lieu==null&&lv(x)).map(x=>x.id),P=PLIAGES.map(x=>x.id),B=BD.map(x=>x.id),out=[];
+  if(isCollege()){const DG=DESSINS.filter(x=>!x.voy&&x.lieu==null&&x.lvl).map(x=>x.id);for(let i=0;i<Math.max(B.length,DG.length);i++){if(B[i])out.push(B[i]);if(DG[i])out.push(DG[i])}}
   else for(let i=0;i<Math.max(D.length,P.length);i++){if(D[i])out.push(D[i]);if(P[i])out.push(P[i])}return out}
-const atToday=()=>{const L=atList();return atById(L[dayNum()%L.length])};
+function atToday(){const v=todayVoyage();const link=DESSINS.find(x=>x.voy===v.m[0])||DESSINS.find(x=>x.lieu===v.li);if(link&&!isCollege())return {...atById(link.id),voyLink:1};const L=atList();return atById(L[dayNum()%L.length])}
 const sujetToday=()=>SUJETS[dayNum()%SUJETS.length];
-const OUT=(d,w=3.5)=>`<g fill="none" stroke="#1F2433" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+const OUT=(d,w=3.5)=>`<g fill="none" stroke="#1F2433" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${d}</g>`;
 const drawIn=d=>d.replace(/<(path|circle|ellipse|rect)\b/g,'<$1 pathLength="1" class="drawin"');
-function atStepSVG(a,k){if(a.type==='dessin'){const n=a.steps.length;if(k>=n)return `<svg class="atsvg" viewBox="0 0 200 200">${a.fill}${OUT(a.steps.map(s=>s.d).join(''))}</svg>`;
+const finalD=a=>a.steps.filter(s=>!s.g).map(s=>s.d).join('');
+const COLORS=['#1F2433','#FFFFFF','#E84A5F','#F28C38','#F5C518','#FFE27A','#3FB37F','#8ED17D','#2F6FDB','#5BC0F0','#7E58C2','#E84A9C','#F7C6DD','#8A5A2B','#F2D59B','#9AA8B5'];
+/* --- étapes (papier) --- */
+function atStepSVG(a,k){if(a.type==='dessin'){const n=a.steps.length;if(k>=n)return `<svg class="atsvg" viewBox="0 0 200 200">${a.fill}${OUT(finalD(a))}</svg>`;
     const prev=a.steps.slice(0,k).map(s=>s.d).join('');return `<svg class="atsvg" viewBox="0 0 200 200">${OUT(prev)}<g fill="none" stroke="#E04A6B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${drawIn(a.steps[k].d)}</g></svg>`}
-  if(a.type==='pliage')return `<svg class="atsvg" viewBox="0 0 200 200">${ARRDEF}${a.steps[k].s}</svg>`;
+  if(a.type==='pliage')return `<svg class="atsvg" viewBox="0 0 200 200">${ARRDEF}${foldAnim(a.steps[k])}</svg>`;
   return `<svg class="atsvg bd" viewBox="0 0 300 200">${ARRDEF}${a.steps[k].s}</svg>`}
-function atText(a,k){if(a.type==='dessin'&&k>=a.steps.length)return 'Bravo, ton dessin est fini ! Colorie-le avec tes couleurs préférées. Tu peux aussi imprimer le coloriage.';return a.steps[k].t.replace('{SUJET}',sujetToday())}
+/* --- pliage animé : le rabat se replie le long du pli --- */
+function reflect([x,y],[[x1,y1],[x2,y2]]){const dx=x2-x1,dy=y2-y1,t=((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy),px=x1+t*dx,py=y1+t*dy;return [2*px-x,2*py-y]}
+const ptsD=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join(' L')+' Z';
+function foldAnim(st){if(!st.a)return st.s;return st.base+st.a.map((f,i)=>{const from=f.from||f.p.map(q=>reflect(q,f.l));return `<path d="${ptsD(from)}" fill="${PF}" stroke="#1F2433" stroke-width="2.5" stroke-linejoin="round"><animate attributeName="d" from="${ptsD(from)}" to="${ptsD(f.p)}" begin="${0.4+i*1.3}s" dur="1.2s" fill="freeze" calcMode="spline" keySplines=".4 0 .2 1" keyTimes="0;1"/><set attributeName="fill" to="${f.c||PB}" begin="${0.4+i*1.3+0.6}s" fill="freeze"/></path>`}).join('')+(st.after||'')}
+const f0=st=>st.a.map(f=>`M${f.l[0][0]} ${f.l[0][1]} L${f.l[1][0]} ${f.l[1][1]}`).join(' ');
+function atText(a,k){if(a.type==='dessin'&&k>=a.steps.length)return 'Bravo, ton dessin est fini ! Colorie-le avec tes couleurs préférées, sur papier ou sur l\'écran.';return a.steps[k].t.replace('{SUJET}',sujetToday())}
 function printPage(html){$('printArea').innerHTML=html;setTimeout(()=>window.print(),80)}
-function printColoriage(a){printPage(`<div class="pr-page"><h1>${esc(a.name)}</h1><p>Prénom : ____________________</p><svg viewBox="0 0 200 200" style="width:100%;max-height:78vh">${OUT(a.steps.map(s=>s.d).join(''),2.6)}</svg><p class="pr-foot">Colorie-moi ! · L'atelier de Plume · ce1.harrypilot.fr</p></div>`)}
-function printPlanche(){printPage(`<div class="pr-page"><h1>Ma BD : ${esc(sujetToday())}</h1><p>Auteur : ____________________ &nbsp;&nbsp; Titre : ______________________________</p><svg viewBox="0 0 210 260" style="width:100%;max-height:82vh"><g fill="none" stroke="#000" stroke-width="1.2"><rect x="4" y="4" width="98" height="122"/><rect x="108" y="4" width="98" height="122"/><rect x="4" y="132" width="98" height="122"/><rect x="108" y="132" width="98" height="122"/></g></svg></div>`)}
+function printColoriage(a,colored){printPage(`<div class="pr-page"><h1>${esc(a.name)}</h1><p>Prénom : ${colored?esc((me&&me.first_name)||''):'____________________'}</p><svg viewBox="0 0 200 200" style="width:100%;max-height:78vh">${colored?colorSVGInner(a,true):OUT(finalD(a),2.6)}</svg><p class="pr-foot">L'atelier de Plume · ce1.harrypilot.fr</p></div>`)}
+/* --- le cadeau de l'atelier --- */
+function atFinish(a,box){store.atDone=store.atDone||{};store.atDone[a.id]=1;const doneToday=(store.ateliers||{})[today()]!=null;let msg;
+  if(!doneToday){const cb=store.univ?cadeaux().total:0;store.ateliers=store.ateliers||{};store.ateliers[today()]=a.id;if(store.univ)addGift('a:'+today());store.days=store.days||{};store.days[today()]=1;save();
+    msg=`<div class="vtrip">Bravo, quel artiste ! Ton atelier du jour est terminé.${store.univ?'':' Choisis un univers dans l\'armoire de Plume pour gagner des cadeaux.'}</div>${store.univ?giftHTML(cb)||'<div class="giftbox"><b>+1 cadeau !</b> Encore un peu pour le prochain objet de Plume.</div>':''}`}
+  else{save();msg='<div class="vtrip">Bravo ! Tu as déjà gagné ton cadeau d\'atelier aujourd\'hui. Reviens demain pour un nouvel atelier.</div>'}
+  box.innerHTML=msg}
+/* --- coloriage à l'écran (on touche une zone pour la remplir) --- */
+function regionsOf(a){const doc=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${a.fill}</svg>`,'image/svg+xml');return [...doc.documentElement.children].map(e=>{e.removeAttribute('fill');return e.outerHTML.replace(' xmlns="http://www.w3.org/2000/svg"','')})}
+function colorSVGInner(a,print){const C=(store.colorings||{})[a.id]||{};const R=regionsOf(a);return `<rect class="creg" data-r="bg" x="0" y="0" width="200" height="200" fill="${C.bg||'#FFFFFF'}"/>`+R.map((r,i)=>r.replace(/^<(\w+)/,`<$1 class="creg" data-r="${i}" fill="${C[i]||'#FFFFFF'}"`)).join('')+OUT(finalD(a),print?2.8:3.2)}
+function renderColorier(a){let cur=COLORS[2];
+  const draw=()=>{$('colSvg').innerHTML=colorSVGInner(a)};
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(24px,6vw,34px);text-align:center">Je colorie : ${esc(a.name)}</h1>
+   <p class="note" style="text-align:center">Choisis une couleur, puis touche une partie du dessin pour la remplir. Touche le fond pour colorier le ciel !</p>
+   <div class="colwrap"><svg id="colSvg" class="colsvg" viewBox="0 0 200 200"></svg></div>
+   <div class="palette" id="pal">${COLORS.map(c=>`<button class="pc${c===cur?' on':''}" data-c="${c}" style="background:${c}" aria-label="Couleur"></button>`).join('')}</div>
+   <div class="row"><button class="btn2" id="colClear">Tout effacer</button><button class="valid" id="colPrint" style="background:#2F6FDB">Imprimer mon coloriage</button></div>
+   <div class="row"><button class="valid" id="colDone" style="background:#3FB37F">J'ai fini !</button><button class="btn2" id="colBack">Retour à l'atelier</button></div><div id="atMsg"></div>`;
+  draw();
+  $('colSvg').onclick=e=>{const r=e.target.closest('.creg');if(!r)return;store.colorings=store.colorings||{};const C=store.colorings[a.id]=store.colorings[a.id]||{};C[r.dataset.r]=cur;C.t=Date.now();r.setAttribute('fill',cur);save()};
+  for(const b of document.querySelectorAll('.pc'))b.onclick=()=>{cur=b.dataset.c;document.querySelectorAll('.pc').forEach(x=>x.classList.toggle('on',x===b))};
+  $('colClear').onclick=()=>{if(store.colorings)delete store.colorings[a.id];save();draw()};
+  $('colPrint').onclick=()=>printColoriage(a,true);$('colDone').onclick=()=>atFinish(a,$('atMsg'));$('colBack').onclick=()=>renderAtelier(a.id);show('voyage');scrollTo(0,0)}
+/* --- dessiner au doigt par-dessus le modèle --- */
+const GAL_KEY=()=>'ce1-galerie-'+(me?me.id:'x');
+const galGet=()=>{try{return JSON.parse(localStorage.getItem(GAL_KEY())||'[]')}catch(e){return []}};
+function galAdd(item){let g=galGet().filter(x=>x.key!==item.key);g.unshift(item);while(g.length){try{localStorage.setItem(GAL_KEY(),JSON.stringify(g.slice(0,20)));break}catch(e){g.pop()}}}
+function renderTracer(a){const n=a.steps.length;let k=0,ops=[],tool='pen',color='#1F2433',size=2.2,guide=true;
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(24px,6vw,34px);text-align:center">Je dessine : ${esc(a.name)}</h1>
+   <div class="trnum" id="trNum"></div><p class="attxt" id="trTxt"></p>
+   <div class="trwrap" id="trWrap"><svg id="trGuide" viewBox="0 0 200 200"></svg><canvas id="trCan"></canvas></div>
+   <div class="trtools"><button class="tt on" data-t="pen">✏️ Crayon</button><button class="tt" data-t="fill">🪣 Remplir</button><button class="tt" data-t="eraser">🧽 Gomme</button><button class="tt" id="trUndo">↩️ Annuler</button></div>
+   <div class="palette" id="trPal">${COLORS.map(c=>`<button class="pc${c===color?' on':''}" data-c="${c}" style="background:${c}" aria-label="Couleur"></button>`).join('')}</div>
+   <div class="row" style="gap:6px"><button class="sz" data-s="1.2">fin</button><button class="sz on" data-s="2.2">moyen</button><button class="sz" data-s="4.5">gros</button><label class="note" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="trG" checked> voir le modèle</label></div>
+   <div class="row" id="trNav"></div><div id="atMsg"></div>`;
+  const can=$('trCan'),wrap=$('trWrap'),ctx=can.getContext('2d');let W=0;
+  const fit=()=>{const r=wrap.getBoundingClientRect(),d=window.devicePixelRatio||1;W=Math.round(r.width*d);can.width=W;can.height=W;buildWall();redraw()};
+  const P=v=>v/200*W;
+  function stroke(o){ctx.save();ctx.globalCompositeOperation=o.t==='eraser'?'destination-out':'source-over';ctx.strokeStyle=o.c;ctx.lineWidth=P(o.s);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();o.p.forEach(([x,y],i)=>i?ctx.lineTo(P(x),P(y)):ctx.moveTo(P(x),P(y)));if(o.p.length===1)ctx.lineTo(P(o.p[0][0])+0.1,P(o.p[0][1]));ctx.stroke();ctx.restore()}
+  function flood(o){const img=ctx.getImageData(0,0,W,W),d=img.data,sx=Math.floor(P(o.x)),sy=Math.floor(P(o.y));if(sx<0||sy<0||sx>=W||sy>=W)return;const i0=(sy*W+sx)*4;const t=[d[i0],d[i0+1],d[i0+2],d[i0+3]];
+    const hex=o.c.replace('#',''),fc=[parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16),255];if(Math.abs(t[0]-fc[0])+Math.abs(t[1]-fc[1])+Math.abs(t[2]-fc[2])<8&&t[3]===255)return;
+    const same=i=>{const a=d[i+3];if(t[3]<60)return a<110;return a>60&&Math.abs(d[i]-t[0])+Math.abs(d[i+1]-t[1])+Math.abs(d[i+2]-t[2])<90};
+    const wl=guide&&wall&&wall.length===W*W?wall:null;const st=[[sx,sy]],seen=new Uint8Array(W*W);if(wl)for(let q=0;q<W*W;q++)if(wl[q])seen[q]=1;if(seen[sy*W+sx])return;while(st.length){let [x,y]=st.pop();let i=y*W+x;while(x>=0&&!seen[i]&&same(i*4)){x--;i--}x++;i++;let up=false,dn=false;
+      while(x<W&&!seen[i]&&same(i*4)){seen[i]=1;const j=i*4;d[j]=fc[0];d[j+1]=fc[1];d[j+2]=fc[2];d[j+3]=255;
+        if(y>0){const u=i-W;if(!seen[u]&&same(u*4)){if(!up){st.push([x,y-1]);up=true}}else up=false}
+        if(y<W-1){const v=i+W;if(!seen[v]&&same(v*4)){if(!dn){st.push([x,y+1]);dn=true}}else dn=false}x++;i++}}
+    ctx.putImageData(img,0,0)}
+  let wall=null;function buildWall(){const im=new Image(),w=W;im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=w;const x=c.getContext('2d');x.drawImage(im,0,0,w,w);const d=x.getImageData(0,0,w,w).data,m=new Uint8Array(w*w);for(let q=0;q<w*w;q++)m[q]=d[q*4+3]>40?1:0;if(w===W)wall=m};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${w}" height="${w}"><g fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${finalD(a)}</g></svg>`)}
+  function redraw(){ctx.clearRect(0,0,W,W);for(const o of ops)o.t==='fill'?flood(o):stroke(o)}
+  function showStep(){const done=k>=n;$('trNum').textContent=done?'Colorie ton dessin !':`Étape ${k+1} sur ${n}`;$('trTxt').innerHTML=done?'Ton dessin est fini ! Choisis « Remplir » et touche une zone pour la colorier, ou colorie au crayon. Les traits du modèle t\'aident à ne pas déborder.':a.steps[k].t+' <b>Trace par-dessus le trait rose.</b>';
+    const prev=a.steps.slice(0,Math.min(k,n)).map(s=>s.d).join('');$('trGuide').innerHTML=guide?`<g fill="none" stroke="#D5DAE2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${prev}</g>`+(done?'':`<g fill="none" stroke="#F49AB0" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round">${a.steps[k].d}</g>`):'';
+    $('trNav').innerHTML=(k?'<button class="btn2" id="trPrev">Étape précédente</button>':'')+(done?'<button class="valid" id="trSave" style="background:#2F6FDB">Garder dans ma galerie</button><button class="valid" id="trDone" style="background:#3FB37F">J\'ai fini !</button>':'<button class="valid" id="trNext" style="background:#E8833A">Étape suivante</button>')+'<button class="btn2" id="trBack">Retour</button>';
+    if($('trPrev'))$('trPrev').onclick=()=>{k--;showStep()};if($('trNext'))$('trNext').onclick=()=>{k++;if(k>=n)setTool('fill');showStep()};
+    if($('trSave'))$('trSave').onclick=()=>{saveGal();$('atMsg').innerHTML='<div class="vtrip">Ton dessin est rangé dans ta galerie (sur cet appareil).</div>'};
+    if($('trDone'))$('trDone').onclick=()=>{saveGal();atFinish(a,$('atMsg'))};$('trBack').onclick=()=>renderAtelier(a.id)}
+  function saveGal(){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);x.drawImage(can,0,0,600,600);galAdd({key:'tr-'+a.id+'-'+today(),type:'dessin',name:a.name,date:today(),png:c.toDataURL('image/jpeg',0.82)})}
+  function setTool(t){tool=t;document.querySelectorAll('.tt[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+  let curOp=null;const pos=e=>{const r=can.getBoundingClientRect();return [(e.clientX-r.left)/r.width*200,(e.clientY-r.top)/r.height*200]};
+  can.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);if(tool==='fill'){const o={t:'fill',x:p[0],y:p[1],c:color};ops.push(o);flood(o);return}can.setPointerCapture(e.pointerId);curOp={t:tool,c:color,s:tool==='eraser'?size*3:size,p:[p]};ops.push(curOp);stroke(curOp)});
+  can.addEventListener('pointermove',e=>{if(!curOp)return;const p=pos(e),l=curOp.p[curOp.p.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<0.6)return;curOp.p.push(p);ctx.save();ctx.globalCompositeOperation=curOp.t==='eraser'?'destination-out':'source-over';ctx.strokeStyle=curOp.c;ctx.lineWidth=P(curOp.s);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(P(l[0]),P(l[1]));ctx.lineTo(P(p[0]),P(p[1]));ctx.stroke();ctx.restore()});
+  const up=()=>{curOp=null};can.addEventListener('pointerup',up);can.addEventListener('pointercancel',up);
+  document.querySelectorAll('.tt[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));$('trUndo').onclick=()=>{ops.pop();redraw()};
+  document.querySelectorAll('#trPal .pc').forEach(b=>b.onclick=()=>{color=b.dataset.c;if(tool==='eraser')setTool('pen');document.querySelectorAll('#trPal .pc').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{size=+b.dataset.s;document.querySelectorAll('.sz').forEach(x=>x.classList.toggle('on',x===b))});
+  $('trG').onchange=e=>{guide=e.target.checked;showStep()};
+  show('voyage');scrollTo(0,0);requestAnimationFrame(()=>{fit();showStep()});window.onresize=()=>{if(document.body.contains(can))fit()}}
+/* --- l'écran de l'atelier --- */
 function renderAtelier(id,k=0){const a=id?atById(id):atToday();const tA=atToday();const isToday=a.id===tA.id;
   const n=a.type==='dessin'?a.steps.length+1:a.steps.length;k=Math.max(0,Math.min(k,n-1));const last=k===n-1;
-  const doneToday=(store.ateliers||{})[today()]!=null;
   const mat=a.mat||(a.type==='dessin'?'une feuille blanche, un crayon à papier, une gomme, des crayons de couleur':'');
+  const intro=a.type==='dessin'&&k===0&&id!=='__steps';
   $('voyCard').innerHTML=`<h1 style="font-size:clamp(26px,6vw,38px);text-align:center">${isToday?'L\'atelier du jour':'L\'atelier de Plume'}</h1>
-   <div class="athead"><span class="atbadge at-${a.type}">${AT_TYPE[a.type]}</span><h2>${esc(a.name)}</h2><small>⏱ ${a.dur} · ${esc(mat)}${a.id==='p_cocotte'?' · un adulte peut t\'aider à couper le carré':''}</small></div>
+   <div class="athead"><span class="atbadge at-${a.type}">${AT_TYPE[a.type]}</span>${isToday&&tA.voyLink?'<span class="atbadge" style="background:#1F8A70">En lien avec le voyage du jour</span>':''}<h2>${esc(a.name)}</h2><small>⏱ ${a.dur} · ${esc(mat)}${a.id==='p_cocotte'?' · un adulte peut t\'aider à couper le carré':''}</small></div>
+   ${a.type==='dessin'?`<div class="atmodes"><button class="atmode" id="mPaper"><b>📄 Sur papier</b><small>Je suis les étapes avec mon crayon</small></button><button class="atmode" id="mTrace"><b>✏️ Sur l'écran</b><small>Je trace au doigt par-dessus le modèle</small></button><button class="atmode" id="mColor"><b>🎨 Je colorie</b><small>Je colorie le dessin sur l'écran</small></button></div>`:''}
    <div class="ldots">${Array.from({length:n},(_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div>
-   <div class="atstep"><div class="atnum">${a.type==='dessin'&&last?'Colorie !':'Étape '+(k+1)+' sur '+n}</div>${atStepSVG(a,k)}<p class="attxt">${atText(a,k)}</p></div>
+   <div class="atstep"><div class="atnum">${a.type==='dessin'&&last?'Colorie !':'Étape '+(k+1)+' sur '+n}</div>${atStepSVG(a,k)}<p class="attxt">${atText(a,k)}</p>${a.type==='pliage'&&a.steps[k].a?'<button class="btn2" id="atReplay">Revoir le geste</button>':''}</div>
    <div class="row">${k?'<button class="btn2" id="atPrev">Précédent</button>':''}${last?'':'<button class="valid" id="atNext" style="background:#E8833A">Étape suivante</button>'}</div>
-   ${last?`<div class="row">${a.type==='dessin'?'<button class="valid" id="atPrint" style="background:#2F6FDB">Imprimer le coloriage</button>':''}${a.type==='bd'?'<button class="valid" id="atPlanche" style="background:#2F6FDB">Imprimer la planche</button>':''}<button class="valid" id="atDone" style="background:#3FB37F">J'ai fini !</button></div><div id="atMsg"></div>`:''}
-   <div class="row"><button class="btn2" id="atAll">Tous les ateliers</button><button class="btn2" id="atHome">Accueil</button></div>`;
+   ${last?`<div class="row">${a.type==='dessin'?'<button class="valid" id="atPrint" style="background:#2F6FDB">Imprimer le coloriage</button>':''}${a.type==='bd'?'<button class="valid" id="atBDE" style="background:#7E58C2">Créer ma BD sur l\'écran</button><button class="valid" id="atPlanche" style="background:#2F6FDB">Imprimer une planche vide</button>':''}<button class="valid" id="atDone" style="background:#3FB37F">J'ai fini !</button></div><div id="atMsg"></div>`:''}
+   <div class="row"><button class="btn2" id="atAll">Tous les ateliers</button><button class="btn2" id="atGal">Ma galerie</button><button class="btn2" id="atHome">Accueil</button></div>`;
   if($('atPrev'))$('atPrev').onclick=()=>renderAtelier(a.id,k-1);if($('atNext'))$('atNext').onclick=()=>renderAtelier(a.id,k+1);
-  if($('atPrint'))$('atPrint').onclick=()=>printColoriage(a);if($('atPlanche'))$('atPlanche').onclick=printPlanche;
-  if($('atDone'))$('atDone').onclick=()=>{store.atDone=store.atDone||{};store.atDone[a.id]=1;let msg;
-    if(!doneToday){const cb=store.univ?cadeaux().total:0;store.ateliers=store.ateliers||{};store.ateliers[today()]=a.id;if(store.univ)addGift('a:'+today());store.days=store.days||{};store.days[today()]=1;save();
-      msg=`<div class="vtrip">Bravo, quel artiste ! Ton atelier du jour est terminé.${store.univ?'':' Choisis un univers dans l\'armoire de Plume pour gagner des cadeaux.'}</div>${store.univ?giftHTML(cb)||'<div class="giftbox"><b>+1 cadeau !</b> Encore un peu pour le prochain objet de Plume.</div>':''}`}
-    else{save();msg='<div class="vtrip">Bravo ! Tu as déjà gagné ton cadeau d\'atelier aujourd\'hui. Reviens demain pour un nouvel atelier.</div>'}
-    $('atMsg').innerHTML=msg;$('atDone').disabled=true};
-  $('atAll').onclick=renderAtelierList;$('atHome').onclick=renderHome;show('voyage')}
+  if($('atReplay'))$('atReplay').onclick=()=>renderAtelier(a.id,k);
+  if($('mPaper'))$('mPaper').onclick=()=>renderAtelier(a.id,0);if($('mTrace'))$('mTrace').onclick=()=>renderTracer(a);if($('mColor'))$('mColor').onclick=()=>renderColorier(a);
+  if($('atPrint'))$('atPrint').onclick=()=>printColoriage(a);if($('atPlanche'))$('atPlanche').onclick=printPlanche;if($('atBDE'))$('atBDE').onclick=()=>renderBDE();
+  if($('atDone'))$('atDone').onclick=()=>atFinish(a,$('atMsg'));
+  $('atAll').onclick=renderAtelierList;$('atGal').onclick=renderGalerie;$('atHome').onclick=renderHome;show('voyage');scrollTo(0,0)}
+function printPlanche(){printPage(`<div class="pr-page"><h1>Ma BD : ${esc(sujetToday())}</h1><p>Auteur : ____________________ &nbsp;&nbsp; Titre : ______________________________</p><svg viewBox="0 0 210 260" style="width:100%;max-height:82vh"><g fill="none" stroke="#000" stroke-width="1.2"><rect x="4" y="4" width="98" height="122"/><rect x="108" y="4" width="98" height="122"/><rect x="4" y="132" width="98" height="122"/><rect x="108" y="132" width="98" height="122"/></g></svg></div>`)}
 function renderAtelierList(){const order=isCollege()?['bd','dessin','pliage']:['dessin','pliage','bd'];const done=store.atDone||{};
-  $('voyCard').innerHTML=`<h1 style="font-size:clamp(26px,6vw,38px);text-align:center">Tous les ateliers</h1>`+order.map(t=>`<h3 class="vh3">${AT_TYPE[t]}${t==='bd'?' <small style="font-weight:700;color:var(--soft)">(conseillé à partir de la 6e)</small>':''}</h3><div class="igrid">${AT_ALL.filter(a=>a.type===t).map(a=>`<button class="icard" data-a="${a.id}">${atStepSVG(a,a.type==='dessin'?a.steps.length:a.steps.length-1).replace('class="atsvg','class="iprev')}<b>${esc(a.name)}</b><small>${done[a.id]?'Fait ✓':a.dur}</small></button>`).join('')}</div>`).join('')+`<div class="row"><button class="valid" id="alToday" style="background:#E8833A">L'atelier du jour</button><button class="btn2" id="alHome">Accueil</button></div>`;
-  for(const b of document.querySelectorAll('.icard[data-a]'))b.onclick=()=>renderAtelier(b.dataset.a);$('alToday').onclick=()=>renderAtelier();$('alHome').onclick=renderHome;show('voyage');scrollTo(0,0)}
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(26px,6vw,38px);text-align:center">Tous les ateliers</h1>
+   <button class="valid" id="alBDE" style="background:#7E58C2">💬 Créer ma BD sur l'écran</button>`+order.map(t=>`<h3 class="vh3">${AT_TYPE[t]}${t==='bd'?' <small style="font-weight:700;color:var(--soft)">(conseillé à partir de la 6e)</small>':''}</h3><div class="igrid">${AT_ALL.filter(a=>a.type===t).map(a=>`<button class="icard" data-a="${a.id}">${atStepSVG(a,a.type==='dessin'?a.steps.length:a.steps.length-1).replace('class="atsvg','class="iprev').replace(/<animate[^>]*\/>|<set[^>]*\/>/g,'')}<b>${esc(a.name)}</b><small>${done[a.id]?'Fait ✓':a.dur}${a.lvl==='grand'?' · grands':''}</small></button>`).join('')}</div>`).join('')+`<div class="row"><button class="valid" id="alToday" style="background:#E8833A">L'atelier du jour</button><button class="btn2" id="alGal">Ma galerie</button><button class="btn2" id="alHome">Accueil</button></div>`;
+  for(const b of document.querySelectorAll('.icard[data-a]'))b.onclick=()=>renderAtelier(b.dataset.a);$('alBDE').onclick=()=>renderBDE();$('alToday').onclick=()=>renderAtelier();$('alGal').onclick=renderGalerie;$('alHome').onclick=renderHome;show('voyage');scrollTo(0,0)}
+/* --- ma galerie --- */
+function renderGalerie(){const col=Object.entries(store.colorings||{}).filter(([id])=>atById(id)).sort((x,y)=>(y[1].t||0)-(x[1].t||0));const g=galGet();const bd=bdGet();
+  const cards=[...col.map(([id])=>`<button class="icard" data-col="${id}"><svg class="iprev" viewBox="0 0 200 200">${colorSVGInner(atById(id))}</svg><b>${esc(atById(id).name)}</b><small>Coloriage</small></button>`),
+   ...g.map((x,i)=>`<button class="icard" data-g="${i}"><img class="iprev" src="${x.png}" alt=""><b>${esc(x.name)}</b><small>Dessin · ${x.date.split('-').reverse().join('/')}</small></button>`),
+   ...(bd.panels.some(p=>p.items.length||p.bg)?[`<button class="icard" data-bd="1"><svg class="iprev" viewBox="0 0 300 200">${bdPanelSVG(bd.panels[0],true)}</svg><b>${esc(bd.title||'Ma BD')}</b><small>Bande dessinée</small></button>`]:[])];
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(26px,6vw,38px);text-align:center">Ma galerie</h1><p class="note" style="text-align:center">Tes créations restent sur cet appareil, elles ne sont pas envoyées sur internet. Tes coloriages te suivent sur tous tes appareils.</p>
+   ${cards.length?`<div class="igrid">${cards.join('')}</div>`:'<div class="vtrip">Ta galerie est encore vide. Fais un atelier sur l\'écran pour la remplir !</div>'}
+   <div class="row"><button class="valid" id="gaAt" style="background:#E8833A">L'atelier du jour</button><button class="btn2" id="gaHome">Accueil</button></div>`;
+  for(const b of document.querySelectorAll('[data-col]'))b.onclick=()=>renderColorier(atById(b.dataset.col));
+  for(const b of document.querySelectorAll('[data-g]'))b.onclick=()=>{const x=g[+b.dataset.g];$('voyCard').innerHTML=`<h1 style="text-align:center;font-size:30px">${esc(x.name)}</h1><img src="${x.png}" alt="" style="width:min(420px,90vw);display:block;margin:auto;border-radius:16px;border:3px solid var(--line)"><div class="row"><button class="valid" id="gpP" style="background:#2F6FDB">Imprimer</button><button class="btn2" id="gpD">Supprimer</button><button class="btn2" id="gpB">Retour</button></div>`;$('gpP').onclick=()=>printPage(`<div class="pr-page"><h1>${esc(x.name)}</h1><img src="${x.png}" style="width:100%;max-height:80vh;object-fit:contain"></div>`);$('gpD').onclick=()=>{const L=galGet();L.splice(+b.dataset.g,1);localStorage.setItem(GAL_KEY(),JSON.stringify(L));renderGalerie()};$('gpB').onclick=renderGalerie};
+  for(const b of document.querySelectorAll('[data-bd]'))b.onclick=()=>renderBDE();
+  $('gaAt').onclick=()=>renderAtelier();$('gaHome').onclick=renderHome;show('voyage');scrollTo(0,0)}
+
+/* ===== Le créateur de BD : 4 cases, décors, personnages, bulles ===== */
+const BDE_BG={
+ ville:{n:'La ville',s:'<rect width="300" height="200" fill="#CDEBFA"/>'+[[0,70,50,'#B8C4D6'],[46,50,44,'#9FB0C8'],[86,90,40,'#C9D2DC'],[122,40,50,'#A9B7CC'],[168,80,44,'#B8C4D6'],[208,56,46,'#9FB0C8'],[250,86,50,'#C9D2DC']].map(([x,y,w,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${170-y}" fill="${c}"/>`+Array.from({length:Math.floor((170-y)/20)*2},(_,k)=>`<rect x="${x+8+(k%2)*(w/2)}" y="${y+8+Math.floor(k/2)*20}" width="${w/4}" height="10" fill="#fff" opacity=".8"/>`).join('')).join('')+'<rect y="170" width="300" height="30" fill="#8C96A6"/><path d="M0 185 H300" stroke="#fff" stroke-width="3" stroke-dasharray="16 12"/>'},
+ foret:{n:'La forêt',s:'<rect width="300" height="200" fill="#DDF3E0"/><rect y="160" width="300" height="40" fill="#7CBF6A"/>'+[[20,1.3],[70,1],[120,1.5],[200,1.1],[260,1.4],[160,0.8]].map(([x,s])=>`<g transform="translate(${x},166) scale(${s})"><rect x="-5" y="-30" width="10" height="30" fill="#8A5A2B"/><path d="M0 -100 L30 -50 H16 L36 -24 H-36 L-16 -50 H-30Z" fill="#2F8F45"/></g>`).join('')},
+ plage:{n:'La plage',s:'<rect width="300" height="200" fill="#9FD8F7"/><circle cx="250" cy="40" r="22" fill="#FFD23F"/><rect y="110" width="300" height="40" fill="#2E9BD6"/><path d="M0 150 Q150 136 300 150 V200 H0Z" fill="#F2D59B"/><path d="M20 126 q10 -6 20 0 q10 6 20 0 M180 120 q10 -6 20 0 q10 6 20 0" stroke="#fff" stroke-width="2" fill="none"/>'},
+ classe:{n:'La classe',s:'<rect width="300" height="200" fill="#F6EBD7"/><rect x="40" y="24" width="220" height="96" rx="4" fill="#2E5E4E" stroke="#8A5A2B" stroke-width="8"/><path d="M60 60 q20 -14 40 0 M140 50 h60 M140 70 h40" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><rect y="164" width="300" height="36" fill="#C99A6A"/><rect x="40" y="124" width="220" height="6" fill="#8A5A2B"/>'},
+ espace:{n:'L\'espace',s:'<rect width="300" height="200" fill="#121A44"/>'+Array.from({length:40},(_,i)=>`<circle cx="${(i*67)%300}" cy="${(i*41)%200}" r="${1+(i%3)*0.6}" fill="#fff" opacity=".8"/>`).join('')+'<circle cx="240" cy="50" r="26" fill="#E8913A"/><ellipse cx="240" cy="50" rx="40" ry="8" fill="none" stroke="#F5D08A" stroke-width="4"/><path d="M0 175 Q150 160 300 175 V200 H0Z" fill="#9AA0AE"/>'},
+ maison:{n:'La maison',s:'<rect width="300" height="200" fill="#FBE7D3"/><rect x="200" y="30" width="70" height="60" fill="#BFE6FF" stroke="#fff" stroke-width="6"/><path d="M235 30 V90 M200 60 H270" stroke="#fff" stroke-width="4"/><rect y="160" width="300" height="40" fill="#C98A5A"/><rect x="20" y="110" width="120" height="50" rx="10" fill="#E84A5F"/><rect x="14" y="100" width="20" height="60" rx="8" fill="#C93A4F"/><rect x="126" y="100" width="20" height="60" rx="8" fill="#C93A4F"/>'},
+ neige:{n:'La montagne',s:'<rect width="300" height="200" fill="#DDEFFC"/><path d="M0 150 L80 50 L140 120 L200 40 L300 150Z" fill="#8E9AAF"/><path d="M60 74 L80 50 L98 72 L88 68 L80 76 L72 68Z M180 62 L200 40 L220 64 L208 60 L200 70 L192 60Z" fill="#fff"/><rect y="150" width="300" height="50" fill="#fff"/>'},
+ nuit:{n:'La nuit',s:'<rect width="300" height="200" fill="#1B2350"/><circle cx="60" cy="44" r="20" fill="#FFF3C4"/><circle cx="68" cy="38" r="18" fill="#1B2350"/>'+Array.from({length:24},(_,i)=>`<circle cx="${(i*53)%300}" cy="${(i*29)%120}" r="1.4" fill="#fff"/>`).join('')+'<rect y="160" width="300" height="40" fill="#2C3E2E"/><rect x="190" y="90" width="70" height="70" fill="#3E4A61"/><path d="M182 92 L225 60 L268 92Z" fill="#2B3448"/><rect x="214" y="112" width="20" height="18" fill="#FFD66B"/>'},
+ vide:{n:'Sans décor',s:'<rect width="300" height="200" fill="#fff"/>'}};
+const FX=(e)=>`<g transform="translate(0,-62) scale(1.15)">${FACE[e]||FACE.joie}</g>`;
+const BDE_PERSO={
+ garcon:{n:'Un garçon',s:e=>`<path d="M-16 0 V-20 M16 0 V-20" stroke="#2B3448" stroke-width="9" stroke-linecap="round"/><path d="M-20 -18 Q-22 -46 0 -46 Q22 -46 20 -18Z" fill="#2F6FDB"/><path d="M-20 -40 L-30 -20 M20 -40 L30 -20" stroke="#2F6FDB" stroke-width="8" stroke-linecap="round"/><circle cy="-62" r="18" fill="#FFE0BD" stroke="#1F2433" stroke-width="1.5"/><path d="M-18 -66 Q-16 -84 0 -82 Q16 -84 18 -66 Q8 -76 -18 -66Z" fill="#5B3A29"/>${FX(e)}`},
+ fille:{n:'Une fille',s:e=>`<path d="M-10 0 V-14 M10 0 V-14" stroke="#FFE0BD" stroke-width="7" stroke-linecap="round"/><path d="M-24 -12 L-14 -46 H14 L24 -12Z" fill="#E84A9C"/><path d="M-14 -42 L-26 -22 M14 -42 L26 -22" stroke="#FFE0BD" stroke-width="7" stroke-linecap="round"/><path d="M16 -70 Q34 -66 30 -44 Q24 -56 16 -58Z" fill="#8A5A2B"/><circle cy="-62" r="18" fill="#FFE0BD" stroke="#1F2433" stroke-width="1.5"/><path d="M-19 -62 Q-18 -84 0 -82 Q18 -84 19 -62 Q10 -74 -19 -62Z" fill="#8A5A2B"/>${FX(e)}`},
+ plume:{n:'Plume',s:e=>`<g transform="translate(-48,-92) scale(.42)"><use href="#owlRaw"/></g>`},
+ robot:{n:'Un robot',s:e=>`<rect x="-14" y="-18" width="8" height="18" fill="#6E7D8C"/><rect x="6" y="-18" width="8" height="18" fill="#6E7D8C"/><rect x="-20" y="-46" width="40" height="30" rx="5" fill="#9AA8B5" stroke="#1F2433" stroke-width="1.5"/><rect x="-20" y="-80" width="40" height="34" rx="6" fill="#C9D2DC" stroke="#1F2433" stroke-width="1.5"/><path d="M0 -80 V-88" stroke="#1F2433" stroke-width="2"/><circle cy="-90" r="3" fill="#E84A5F"/>${FX(e)}`},
+ chat:{n:'Un chat',s:e=>`<path d="M14 -10 Q36 -8 32 -34" stroke="#F5A55A" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cy="-20" rx="18" ry="20" fill="#F5A55A" stroke="#1F2433" stroke-width="1.5"/><path d="M-17 -72 L-14 -90 L-2 -78 M17 -72 L14 -90 L2 -78" fill="#F5A55A" stroke="#1F2433" stroke-width="1.5"/><circle cy="-62" r="18" fill="#F5A55A" stroke="#1F2433" stroke-width="1.5"/>${FX(e)}<path d="M-8 -54 L-22 -56 M8 -54 L22 -56" stroke="#1F2433" stroke-width="1"/>`},
+ alien:{n:'Un extraterrestre',s:e=>`<path d="M-10 0 V-16 M10 0 V-16" stroke="#5EBB57" stroke-width="7" stroke-linecap="round"/><ellipse cy="-30" rx="16" ry="18" fill="#5EBB57" stroke="#1F2433" stroke-width="1.5"/><path d="M-8 -78 L-16 -96 M8 -78 L16 -96" stroke="#5EBB57" stroke-width="3"/><circle cx="-16" cy="-97" r="4" fill="#F5C518"/><circle cx="16" cy="-97" r="4" fill="#F5C518"/><circle cy="-62" r="20" fill="#7FD46F" stroke="#1F2433" stroke-width="1.5"/>${FX(e)}`}};
+const BDE_OBJ={soleil:'<circle r="20" fill="#FFD23F"/>',arbre:'<rect x="-5" y="-30" width="10" height="30" fill="#8A5A2B"/><circle cy="-44" r="22" fill="#3FA055"/>',ballon:'<circle cy="-14" r="14" fill="#fff" stroke="#1F2433" stroke-width="2"/><path d="M-6 -18 h12 l-6 8Z" fill="#1F2433"/>',cadeau:'<rect x="-16" y="-28" width="32" height="28" fill="#E84A5F"/><rect x="-3" y="-28" width="6" height="28" fill="#F5C518"/><path d="M-12 -34 q12 -8 12 6 q0 -14 12 -6" stroke="#F5C518" stroke-width="4" fill="none"/>',gateau:'<rect x="-22" y="-24" width="44" height="24" rx="4" fill="#F7C6DD"/><path d="M-22 -18 q11 8 22 0 q11 8 22 0" stroke="#fff" stroke-width="4" fill="none"/><rect x="-2" y="-36" width="4" height="12" fill="#5BC0F0"/><path d="M0 -44 q4 4 0 8 q-4 -4 0 -8" fill="#FFB020"/>',fusee:'<path d="M0 -60 Q14 -44 14 -20 V0 H-14 V-20 Q-14 -44 0 -60Z" fill="#F4F4F8" stroke="#1F2433" stroke-width="1.5"/><circle cy="-30" r="6" fill="#5BC0F0"/><path d="M-14 -10 L-24 4 H-14Z M14 -10 L24 4 H14Z" fill="#E84A5F"/>',coeur:'<path d="M0 0 q-24 -16 -16 -30 q8 -10 16 0 q8 -10 16 0 q8 14 -16 30" fill="#E84A5F"/>',eclair:'<path d="M4 -40 L-12 -12 H0 L-6 10 L14 -20 H2 L10 -40Z" fill="#F5C518" stroke="#1F2433" stroke-width="1.5"/>'};
+const EXPRS=[['joie','😀 joie'],['triste','😢 triste'],['colere','😠 colère'],['peur','😨 peur'],['surprise','😮 surprise']];
+const BD_KEY=()=>'ce1-bd-'+(me?me.id:'x');
+const bdNew=()=>({title:'',panels:[0,1,2,3].map(()=>({bg:'',items:[]}))});
+const bdGet=()=>{try{return JSON.parse(localStorage.getItem(BD_KEY()))||bdNew()}catch(e){return bdNew()}};
+const bdSave=bd=>{try{localStorage.setItem(BD_KEY(),JSON.stringify(bd))}catch(e){}};
+function bubbleSVG(it,sel){const w=it.w||110,h=it.h||44,txt=esc(it.text||'…');const lines=wrapTxt(it.text||'…',Math.max(8,Math.floor(w/7.2)));const ty=-(lines.length-1)*7;
+  const tx=lines.map((l,i)=>`<tspan x="0" dy="${i?14:0}">${esc(l)}</tspan>`).join('');
+  let shape;if(it.k==='pensee')shape=`<ellipse rx="${w/2}" ry="${h/2}" fill="#fff" stroke="#1F2433" stroke-width="2"/><circle cx="${-w/4}" cy="${h/2+8}" r="5" fill="#fff" stroke="#1F2433" stroke-width="2"/><circle cx="${-w/3}" cy="${h/2+18}" r="3" fill="#fff" stroke="#1F2433" stroke-width="2"/>`;
+  else if(it.k==='cri'){let p='';for(let i=0;i<18;i++){const a=i*Math.PI/9,r=i%2?0.82:1.12;p+=`${i?'L':'M'}${(w/2*r*Math.cos(a)).toFixed(1)} ${(h/2*r*Math.sin(a)).toFixed(1)}`}shape=`<path d="${p}Z" fill="#FFF3B0" stroke="#1F2433" stroke-width="2"/>`}
+  else{const tl=it.tail||'g';const tx0=tl==='g'?-w/4:w/4;shape=`<path d="M${-w/2+10} ${-h/2} H${w/2-10} Q${w/2} ${-h/2} ${w/2} ${-h/2+10} V${h/2-10} Q${w/2} ${h/2} ${w/2-10} ${h/2} H${tx0+8} L${tx0-(tl==='g'?14:-14)} ${h/2+16} L${tx0-4} ${h/2} H${-w/2+10} Q${-w/2} ${h/2} ${-w/2} ${h/2-10} V${-h/2+10} Q${-w/2} ${-h/2} ${-w/2+10} ${-h/2}Z" fill="#fff" stroke="#1F2433" stroke-width="2"/>`}
+  return `${shape}<text y="${ty+5}" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Comic Sans MS,Chalkboard SE,Arial" fill="#1F2433">${tx}</text>`}
+function wrapTxt(t,max){const words=String(t).split(/\s+/),out=[];let cur='';for(const w of words){if((cur+' '+w).trim().length>max&&cur){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}if(cur)out.push(cur);return out.slice(0,4)}
+function itemSVG(it,i,sel){const s=it.s||1,f=it.flip?-1:1;let inner='';
+  if(it.t==='perso')inner=BDE_PERSO[it.k].s(it.e||'joie');else if(it.t==='obj')inner=BDE_OBJ[it.k];else if(it.t==='bulle')inner=bubbleSVG(it);
+  else if(it.t==='ono')inner=`<text text-anchor="middle" font-size="30" font-weight="900" font-family="Impact,Arial Black,Arial" fill="${it.c||'#E84A5F'}" stroke="#1F2433" stroke-width="2" paint-order="stroke" transform="rotate(-8)">${esc(it.text||'BOUM !')}</text>`;
+  const bb=sel?`<rect x="-${it.t==='bulle'?(it.w||110)/2+6:44}" y="${it.t==='perso'?-100:it.t==='bulle'?-(it.h||44)/2-6:-44}" width="${it.t==='bulle'?(it.w||110)+12:88}" height="${it.t==='perso'?104:it.t==='bulle'?(it.h||44)+12:60}" fill="none" stroke="#7E58C2" stroke-width="2" stroke-dasharray="5 4"/>`:'';
+  return `<g class="bdi" data-i="${i}" transform="translate(${it.x},${it.y}) scale(${(it.t==='bulle'?1:f)*s},${s})">${inner}${bb}</g>`}
+function bdPanelSVG(p,thumb,sel=-1){return `${(BDE_BG[p.bg]||BDE_BG.vide).s}${p.items.map((it,i)=>itemSVG(it,i,i===sel)).join('')}<rect width="300" height="200" fill="none" stroke="#1F2433" stroke-width="${thumb?4:3}"/>`}
+function renderBDE(){let bd=bdGet(),cp=0,sel=-1,tab='decor';
+  const P=()=>bd.panels[cp];
+  const paint=()=>{$('bdPanel').innerHTML=bdPanelSVG(P(),false,sel);$('bdThumbs').innerHTML=bd.panels.map((p,i)=>`<button class="bdth${i===cp?' on':''}" data-p="${i}"><svg viewBox="0 0 300 200">${bdPanelSVG(p,true)}</svg><span>${i+1}</span></button>`).join('');
+    document.querySelectorAll('.bdth').forEach(b=>b.onclick=()=>{cp=+b.dataset.p;sel=-1;paint();tools()});selBar();bdSave(bd)};
+  const add=it=>{P().items.push(it);sel=P().items.length-1;paint();tools()};
+  function tools(){const T={decor:Object.entries(BDE_BG).map(([k,b])=>`<button class="bdt" data-bg="${k}"><svg viewBox="0 0 300 200">${b.s}</svg><small>${b.n}</small></button>`).join(''),
+    perso:Object.entries(BDE_PERSO).map(([k,c])=>`<button class="bdt" data-pe="${k}"><svg viewBox="-50 -105 100 110">${c.s('joie')}</svg><small>${c.n}</small></button>`).join(''),
+    bulle:[['parole','Parole'],['pensee','Pensée'],['cri','Cri']].map(([k,n])=>`<button class="bdt" data-bu="${k}"><svg viewBox="-70 -40 140 90">${bubbleSVG({k,text:n,w:110,h:44})}</svg><small>Bulle de ${n.toLowerCase()}</small></button>`).join(''),
+    ono:['BOUM !','PAF !','SPLASH','VROUM','DRING','ZZZ','OUPS !','WOUAH !'].map((o,i)=>`<button class="bdt bdtxt" data-on="${o}" style="color:${COLORS[[2,3,8,6,4,10,11,9][i]]}">${o}</button>`).join(''),
+    obj:Object.entries(BDE_OBJ).map(([k,s])=>`<button class="bdt" data-ob="${k}"><svg viewBox="-40 -70 80 80">${s}</svg><small>${{soleil:'Soleil',arbre:'Arbre',ballon:'Ballon',cadeau:'Cadeau',gateau:'Gâteau',fusee:'Fusée',coeur:'Cœur',eclair:'Éclair'}[k]}</small></button>`).join('')};
+    $('bdTools').innerHTML=T[tab];document.querySelectorAll('.bdtab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+    document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{P().bg=b.dataset.bg;paint()});
+    document.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>add({t:'perso',k:b.dataset.pe,e:'joie',x:90+P().items.filter(i=>i.t==='perso').length*80,y:186,s:1}));
+    document.querySelectorAll('[data-bu]').forEach(b=>b.onclick=()=>{add({t:'bulle',k:b.dataset.bu,text:b.dataset.bu==='cri'?'Au secours !':b.dataset.bu==='pensee'?'Hmm…':'Bonjour !',x:150,y:44,w:120,h:46,tail:'g'});setTimeout(()=>$('bdText')&&$('bdText').select(),50)});
+    document.querySelectorAll('[data-on]').forEach(b=>b.onclick=()=>add({t:'ono',text:b.dataset.on,x:150,y:100,c:b.style.color,s:1}));
+    document.querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>add({t:'obj',k:b.dataset.ob,x:150,y:150,s:1}))}
+  function selBar(){const it=P().items[sel];const bar=$('bdSel');if(!it){bar.innerHTML='<span class="note">Touche un élément de la case pour le déplacer ou le modifier.</span>';return}
+    bar.innerHTML=`${it.t==='bulle'||it.t==='ono'?`<input id="bdText" maxlength="60" value="${esc(it.text||'')}" aria-label="Texte">`:''}${it.t==='perso'&&it.k!=='plume'?EXPRS.map(([k,l])=>`<button class="bds${it.e===k?' on':''}" data-ex="${k}">${l}</button>`).join(''):''}
+      <button class="bds" data-a="big">➕ Plus grand</button><button class="bds" data-a="small">➖ Plus petit</button>${it.t==='bulle'?'<button class="bds" data-a="wide">↔️ Plus large</button><button class="bds" data-a="tail">↪️ Pointe</button>':'<button class="bds" data-a="flip">🔄 Retourner</button>'}<button class="bds" data-a="front">⬆️ Devant</button><button class="bds" data-a="del">🗑️ Supprimer</button>`;
+    if($('bdText'))$('bdText').oninput=e=>{it.text=e.target.value;$('bdPanel').innerHTML=bdPanelSVG(P(),false,sel);bdSave(bd)};
+    bar.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{it.e=b.dataset.ex;paint()});
+    bar.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='big')it.t==='bulle'?(it.h=Math.min(90,(it.h||44)+8)):(it.s=Math.min(2.2,(it.s||1)*1.15));if(a==='small')it.t==='bulle'?(it.h=Math.max(30,(it.h||44)-8)):(it.s=Math.max(0.4,(it.s||1)/1.15));if(a==='wide')it.w=(it.w||110)>=200?90:(it.w||110)+30;if(a==='tail')it.tail=it.tail==='d'?'g':'d';if(a==='flip')it.flip=!it.flip;if(a==='front'){P().items.splice(sel,1);P().items.push(it);sel=P().items.length-1}if(a==='del'){P().items.splice(sel,1);sel=-1}paint()})}
+  $('voyCard').innerHTML=`<h1 style="font-size:clamp(24px,6vw,34px);text-align:center">Je crée ma BD</h1>
+   <input id="bdTitle" class="bdtitle" maxlength="50" placeholder="Le titre de ta BD" value="${esc(bd.title||'')}">
+   <p class="note" style="text-align:center">Idée du jour : <i>${esc(sujetToday())}</i></p>
+   <div class="bdthumbs" id="bdThumbs"></div>
+   <div class="bdpanelw"><svg id="bdPanel" class="bdpanel" viewBox="0 0 300 200"></svg></div>
+   <div class="bdsel" id="bdSel"></div>
+   <div class="bdtabs">${[['decor','🏙️ Décor'],['perso','🙂 Personnages'],['bulle','💬 Bulles'],['ono','💥 Bruits'],['obj','🎁 Objets']].map(([k,l])=>`<button class="bdtab" data-tab="${k}">${l}</button>`).join('')}</div>
+   <div class="bdtools" id="bdTools"></div>
+   <div class="row"><button class="valid" id="bdPrint" style="background:#2F6FDB">Imprimer ma BD</button><button class="valid" id="bdDone" style="background:#3FB37F">J'ai fini !</button></div>
+   <div class="row"><button class="btn2" id="bdNew">Nouvelle BD</button><button class="btn2" id="bdBack">Retour</button></div><div id="atMsg"></div>`;
+  document.querySelectorAll('.bdtab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;tools()});
+  $('bdTitle').oninput=e=>{bd.title=e.target.value;bdSave(bd)};
+  const svg=$('bdPanel');let drag=null;const pt=e=>{const r=svg.getBoundingClientRect();return [(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*200]};
+  svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.bdi');if(!g){sel=-1;paint();return}e.preventDefault();sel=+g.dataset.i;const it=P().items[sel];const [x,y]=pt(e);drag={dx:x-it.x,dy:y-it.y};svg.setPointerCapture(e.pointerId);$('bdPanel').innerHTML=bdPanelSVG(P(),false,sel);selBar()});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const it=P().items[sel];const [x,y]=pt(e);it.x=Math.max(0,Math.min(300,x-drag.dx));it.y=Math.max(0,Math.min(200,y-drag.dy));$('bdPanel').innerHTML=bdPanelSVG(P(),false,sel)});
+  const up=()=>{if(drag){drag=null;paint()}};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  $('bdPrint').onclick=()=>printPage(`<div class="pr-page"><h1>${esc(bd.title||'Ma BD')}</h1><p>par ${esc((me&&me.first_name)||'')}</p><svg viewBox="0 0 610 420" style="width:100%">${bd.panels.map((p,i)=>`<g transform="translate(${(i%2)*310},${Math.floor(i/2)*210})">${bdPanelSVG(p,true)}</g>`).join('')}</svg></div>`);
+  $('bdDone').onclick=()=>{bdSave(bd);atFinish(atById('b_cases'),$('atMsg'))};
+  $('bdNew').onclick=()=>{if(confirmBox('Commencer une nouvelle BD ? L\'ancienne sera effacée.')){bd=bdNew();bdSave(bd);renderBDE()}};
+  $('bdBack').onclick=()=>renderAtelier();show('voyage');scrollTo(0,0);paint();tools()}
+function confirmBox(t){return window.confirm(t)}
 
 function renderHome(){applyGrade();updatePlume();
   {const a=atToday();$('atSub').textContent=`Aujourd'hui : ${a.name} (${AT_TYPE[a.type].toLowerCase()})`+((store.ateliers||{})[today()]!=null?' · fait ✓':'')}
